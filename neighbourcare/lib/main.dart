@@ -13,6 +13,8 @@ import 'services/auth_service.dart';
 import 'services/locale_provider.dart';
 import 'services/font_size_provider.dart';
 
+import 'features/home/home_screen.dart';
+
 final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 
 Future<void> main() async {
@@ -90,7 +92,8 @@ class MyApp extends StatelessWidget {
           child: InitWrapper(child: child ?? const SizedBox.shrink()),
         );
       },
-      home: const DiscoverCalgaryPage(),
+      //home: const DiscoverCalgaryPage(),
+      home: const HomeScreen(),
     );
   }
 }

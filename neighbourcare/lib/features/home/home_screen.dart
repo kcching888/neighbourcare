@@ -2,77 +2,147 @@ import 'package:flutter/material.dart';
 
 import '../../data/models/home_models.dart';
 import '../../data/repositories/home_repository.dart';
-import 'widgets/community_header.dart';
-import 'widgets/search_bar.dart';
-import 'widgets/status_tiles.dart';
-import 'widgets/category_chips.dart';
-import 'widgets/traffic_card.dart';
-import 'widgets/weather_card.dart';
-import 'widgets/deal_card.dart';
-import 'widgets/dining_card.dart';
-import 'widgets/job_card.dart';
-import 'widgets/event_card.dart';
-import 'widgets/provider_card.dart';
+import '../../pages/client_profile_page.dart';
+import '../../pages/discover_calgary_page.dart';
+import '../../pages/job_list_page.dart';
+import '../../pages/local_savings_page.dart';
+import '../../pages/services_booking_page.dart';
+import '../../pages/traffic_page.dart';
+import '../../pages/weather_forum_page.dart';
+import '../../pages/weather_forecast_page.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
+
+  @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _selectedIndex = 0;
+
+  void _onTabSelected(int index) {
+    setState(() {
+      _selectedIndex = index;
+    });
+
+    if (index == 1) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const DiscoverCalgaryPage()),
+      );
+    } else if (index == 2) {
+      _openPostSheet();
+    } else if (index == 3) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const ServicesBookingPage()),
+      );
+    } else if (index == 4) {
+      Navigator.of(context).push(
+        MaterialPageRoute(builder: (_) => const ClientProfilePage()),
+      );
+    }
+  }
+
+  void _openPostSheet() {
+    showModalBottomSheet(
+      context: context,
+      builder: (_) => const _PostActionSheet(),
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
     final repository = HomeRepository();
 
     return Scaffold(
+      appBar: AppBar(
+        title: const Text('NeighbourCare'),
+        actions: [
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.notifications_outlined),
+          ),
+          IconButton(
+            onPressed: () {},
+            icon: const Icon(Icons.settings_outlined),
+          ),
+        ],
+      ),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
             const SliverToBoxAdapter(
-              child: CommunityHeader(
+              child: _CommunityHeader(
                 communityName: 'Skyview Ranch',
                 sector: 'NE Calgary',
               ),
             ),
-            const SliverToBoxAdapter(child: HomeSearchBar()),
-            const SliverToBoxAdapter(child: StatusTiles()),
-            const SliverToBoxAdapter(child: CategoryChips()),
+            const SliverToBoxAdapter(child: _HomeSearchBar()),
+            const SliverToBoxAdapter(child: _StatusTiles()),
+            const SliverToBoxAdapter(child: _CategoryChips()),
 
             const SliverToBoxAdapter(
-              child: SectionHeader(title: 'Traffic near you'),
+              child: _SectionHeader(
+                title: 'Traffic near you',
+                destination: TrafficPage(),
+              ),
             ),
             SliverToBoxAdapter(
               child: FutureBuilder<List<TrafficAlert>>(
                 future: repository.getTrafficAlerts(),
                 builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  final alerts = snapshot.data ?? const [];
+
+                  if (alerts.isEmpty) {
+                    return const _EmptyCard(text: 'No traffic alerts nearby.');
                   }
 
                   return Column(
-                    children: snapshot.data!
+                    children: alerts
                         .take(2)
-                        .map((alert) => TrafficCard(alert: alert))
+                        .map((alert) => _TrafficCard(alert: alert))
                         .toList(),
                   );
                 },
               ),
             ),
 
-            const SliverToBoxAdapter(child: WeatherCard()),
+            const SliverToBoxAdapter(child: _WeatherCard()),
 
             const SliverToBoxAdapter(
-              child: SectionHeader(title: 'Deals ending soon'),
+              child: _SectionHeader(
+                title: 'Deals ending soon',
+                destination: LocalSavingsPage(),
+              ),
             ),
             SliverToBoxAdapter(
               child: FutureBuilder<List<LocalDeal>>(
                 future: repository.getDeals(),
                 builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  final deals = snapshot.data ?? const [];
+
+                  if (deals.isEmpty) {
+                    return const _EmptyCard(text: 'No deals available yet.');
                   }
 
                   return Column(
-                    children: snapshot.data!
+                    children: deals
                         .take(2)
-                        .map((deal) => DealCard(deal: deal))
+                        .map((deal) => _DealCard(deal: deal))
                         .toList(),
                   );
                 },
@@ -80,10 +150,13 @@ class HomeScreen extends StatelessWidget {
             ),
 
             const SliverToBoxAdapter(
-              child: SectionHeader(title: 'Dining & food'),
+              child: _SectionHeader(
+                title: 'Dining & food',
+                destination: WeatherForumPage(),
+              ),
             ),
             const SliverToBoxAdapter(
-              child: DiningCard(
+              child: _DiningCard(
                 title: 'New Cantonese restaurant opened in NE Calgary',
                 author: 'Community',
                 timeAgo: '2 hours ago',
@@ -93,10 +166,13 @@ class HomeScreen extends StatelessWidget {
             ),
 
             const SliverToBoxAdapter(
-              child: SectionHeader(title: 'Jobs & hiring'),
+              child: _SectionHeader(
+                title: 'Jobs & hiring',
+                destination: JobListPage(),
+              ),
             ),
             const SliverToBoxAdapter(
-              child: JobCard(
+              child: _JobCard(
                 title: 'Weekend delivery driver',
                 company: 'Local delivery company',
                 location: 'NE Calgary',
@@ -105,10 +181,13 @@ class HomeScreen extends StatelessWidget {
             ),
 
             const SliverToBoxAdapter(
-              child: SectionHeader(title: 'Events this week'),
+              child: _SectionHeader(
+                title: 'Events this week',
+                destination: WeatherForumPage(),
+              ),
             ),
             const SliverToBoxAdapter(
-              child: EventCard(
+              child: _EventCard(
                 title: 'U/D Night Market',
                 dateText: 'Wed, Nov 26',
                 location: 'Calgary',
@@ -117,50 +196,282 @@ class HomeScreen extends StatelessWidget {
             ),
 
             const SliverToBoxAdapter(
-              child: SectionHeader(title: 'Trusted nearby services'),
+              child: _SectionHeader(
+                title: 'Trusted nearby services',
+              ),
             ),
             SliverToBoxAdapter(
               child: FutureBuilder<List<ServiceProvider>>(
                 future: repository.getNearbyProviders(),
                 builder: (context, snapshot) {
-                  if (!snapshot.hasData) {
-                    return const Center(child: CircularProgressIndicator());
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  final providers = snapshot.data ?? const [];
+
+                  if (providers.isEmpty) {
+                    return const _EmptyCard(
+                      text: 'No nearby service providers yet.',
+                    );
                   }
 
                   return Column(
-                    children: snapshot.data!
+                    children: providers
                         .take(2)
-                        .map((provider) => ProviderCard(provider: provider))
+                        .map((provider) => _ProviderCard(provider: provider))
                         .toList(),
                   );
                 },
               ),
             ),
 
-            const SliverPadding(
-              padding: EdgeInsets.only(bottom: 96),
-            ),
+            const SliverPadding(padding: EdgeInsets.only(bottom: 96)),
           ],
         ),
       ),
       floatingActionButton: FloatingActionButton.extended(
-        onPressed: () {
-          showModalBottomSheet(
-            context: context,
-            builder: (_) => const PostActionSheet(),
-          );
-        },
+        onPressed: _openPostSheet,
         label: const Text('Post / Request'),
         icon: const Icon(Icons.add),
+      ),
+      bottomNavigationBar: NavigationBar(
+        selectedIndex: _selectedIndex,
+        onDestinationSelected: _onTabSelected,
+        destinations: const [
+          NavigationDestination(
+            icon: Icon(Icons.home_outlined),
+            selectedIcon: Icon(Icons.home),
+            label: 'Home',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.search),
+            label: 'Explore',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.add_circle_outline),
+            selectedIcon: Icon(Icons.add_circle),
+            label: 'Post',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.calendar_month_outlined),
+            selectedIcon: Icon(Icons.calendar_month),
+            label: 'Bookings',
+          ),
+          NavigationDestination(
+            icon: Icon(Icons.person_outline),
+            selectedIcon: Icon(Icons.person),
+            label: 'Profile',
+          ),
+        ],
       ),
     );
   }
 }
 
-class SectionHeader extends StatelessWidget {
-  final String title;
+class _CommunityHeader extends StatelessWidget {
+  final String communityName;
+  final String sector;
 
-  const SectionHeader({super.key, required this.title});
+  const _CommunityHeader({
+    required this.communityName,
+    required this.sector,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
+      child: Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  communityName,
+                  style: Theme.of(context).textTheme.headlineSmall?.copyWith(
+                        fontWeight: FontWeight.bold,
+                      ),
+                ),
+                Text(sector),
+              ],
+            ),
+          ),
+          TextButton(onPressed: () {}, child: const Text('Change')),
+        ],
+      ),
+    );
+  }
+}
+
+class _HomeSearchBar extends StatelessWidget {
+  const _HomeSearchBar();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: TextField(
+        readOnly: true,
+        onTap: () {},
+        decoration: const InputDecoration(
+          hintText: 'Search services, deals, dining, jobs, events…',
+          prefixIcon: Icon(Icons.search),
+          border: OutlineInputBorder(),
+        ),
+      ),
+    );
+  }
+}
+
+class _StatusTiles extends StatelessWidget {
+  const _StatusTiles();
+
+  @override
+  Widget build(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        children: [
+          Expanded(
+            child: _StatusTile(
+              icon: Icons.wb_sunny,
+              title: '12°C',
+              subtitle: 'Sunny',
+              color: Colors.orange,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const WeatherForecastPage(),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _StatusTile(
+              icon: Icons.traffic,
+              title: '3',
+              subtitle: 'Traffic alerts',
+              color: Colors.red,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const TrafficPage(),
+                  ),
+                );
+              },
+            ),
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: _StatusTile(
+              icon: Icons.local_offer,
+              title: '5',
+              subtitle: 'Deals',
+              color: Colors.green,
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => const LocalSavingsPage(),
+                  ),
+                );
+              },
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _StatusTile extends StatelessWidget {
+  final IconData icon;
+  final String title;
+  final String subtitle;
+  final Color color;
+  final VoidCallback onTap;
+
+  const _StatusTile({
+    required this.icon,
+    required this.title,
+    required this.subtitle,
+    required this.color,
+    required this.onTap,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: onTap,
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: Column(
+            children: [
+              Icon(icon, color: color),
+              const SizedBox(height: 4),
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              Text(
+                subtitle,
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _CategoryChips extends StatelessWidget {
+  const _CategoryChips();
+
+  @override
+  Widget build(BuildContext context) {
+    const categories = [
+      'All',
+      'Traffic',
+      'Weather',
+      'Deals',
+      'Dining',
+      'Jobs',
+      'Events',
+      'Community',
+      'Services',
+    ];
+
+    return SizedBox(
+      height: 48,
+      child: ListView.separated(
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        scrollDirection: Axis.horizontal,
+        itemCount: categories.length,
+        separatorBuilder: (_, __) => const SizedBox(width: 8),
+        itemBuilder: (context, index) {
+          return ChoiceChip(
+            label: Text(categories[index]),
+            selected: index == 0,
+            onSelected: (_) {},
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _SectionHeader extends StatelessWidget {
+  final String title;
+  final Widget? destination;
+
+  const _SectionHeader({required this.title, this.destination});
 
   @override
   Widget build(BuildContext context) {
@@ -176,22 +487,294 @@ class SectionHeader extends StatelessWidget {
                   ),
             ),
           ),
-          TextButton(
-            onPressed: () {},
-            child: const Text('See all'),
-          ),
+          if (destination != null)
+            TextButton(
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(builder: (_) => destination!),
+                );
+              },
+              child: const Text('See all'),
+            ),
         ],
       ),
     );
   }
 }
 
-class PostActionSheet extends StatelessWidget {
-  const PostActionSheet({super.key});
+class _TrafficCard extends StatelessWidget {
+  final TrafficAlert alert;
+
+  const _TrafficCard({required this.alert});
 
   @override
   Widget build(BuildContext context) {
-    final actions = [
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: ListTile(
+        leading: const Icon(Icons.traffic, color: Colors.red),
+        title: Text(alert.title),
+        subtitle: Text(alert.description),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const TrafficPage()),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _WeatherCard extends StatelessWidget {
+  const _WeatherCard();
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: InkWell(
+        borderRadius: BorderRadius.circular(12),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const WeatherForecastPage()),
+          );
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(16),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  const Icon(Icons.wb_sunny, color: Colors.orange),
+                  const SizedBox(width: 8),
+                  Text(
+                    '12°C · Sunny',
+                    style: Theme.of(context).textTheme.titleLarge,
+                  ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              const Text('High 16°C · Low 3°C'),
+              const SizedBox(height: 12),
+              const Row(
+                mainAxisAlignment: MainAxisAlignment.spaceAround,
+                children: [
+                  _WeatherPeriod(label: 'Morning', value: '8°C'),
+                  _WeatherPeriod(label: 'Noon', value: '14°C'),
+                  _WeatherPeriod(label: 'Evening', value: '6°C'),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _WeatherPeriod extends StatelessWidget {
+  final String label;
+  final String value;
+
+  const _WeatherPeriod({required this.label, required this.value});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      children: [
+        Text(label),
+        const SizedBox(height: 4),
+        Text(value, style: Theme.of(context).textTheme.titleMedium),
+      ],
+    );
+  }
+}
+
+class _DealCard extends StatelessWidget {
+  final LocalDeal deal;
+
+  const _DealCard({required this.deal});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: ListTile(
+        leading: const Icon(Icons.local_offer, color: Colors.green),
+        title: Text(deal.title),
+        subtitle: Text(
+          '${deal.businessName} · ${deal.description}\n'
+          '${deal.distanceKm.toStringAsFixed(1)} km away',
+        ),
+        isThreeLine: true,
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const LocalSavingsPage()),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _DiningCard extends StatelessWidget {
+  final String title;
+  final String author;
+  final String timeAgo;
+  final int likes;
+  final int comments;
+
+  const _DiningCard({
+    required this.title,
+    required this.author,
+    required this.timeAgo,
+    required this.likes,
+    required this.comments,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: ListTile(
+        leading: const Icon(Icons.restaurant, color: Colors.deepOrange),
+        title: Text(title),
+        subtitle: Text(
+          '$author · $timeAgo · $likes likes · $comments comments',
+        ),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const WeatherForumPage()),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _JobCard extends StatelessWidget {
+  final String title;
+  final String company;
+  final String location;
+  final String pay;
+
+  const _JobCard({
+    required this.title,
+    required this.company,
+    required this.location,
+    required this.pay,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: ListTile(
+        leading: const Icon(Icons.work, color: Colors.blue),
+        title: Text(title),
+        subtitle: Text('$company · $location\n$pay'),
+        isThreeLine: true,
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const JobListPage()),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _EventCard extends StatelessWidget {
+  final String title;
+  final String dateText;
+  final String location;
+  final bool isFree;
+
+  const _EventCard({
+    required this.title,
+    required this.dateText,
+    required this.location,
+    required this.isFree,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: ListTile(
+        leading: const Icon(Icons.event, color: Colors.purple),
+        title: Text(title),
+        subtitle: Text('$dateText · $location'),
+        trailing: Chip(label: Text(isFree ? 'Free' : 'Paid')),
+        onTap: () {
+          Navigator.of(context).push(
+            MaterialPageRoute(builder: (_) => const WeatherForumPage()),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class _ProviderCard extends StatelessWidget {
+  final ServiceProvider provider;
+
+  const _ProviderCard({required this.provider});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: ListTile(
+        leading: const Icon(Icons.handyman, color: Colors.teal),
+        title: Text(provider.name),
+        subtitle: Text(
+          '${provider.category} · ${provider.rating.toStringAsFixed(1)} ★ '
+          '(${provider.reviewCount} reviews)\n'
+          '${provider.distanceKm.toStringAsFixed(1)} km away',
+        ),
+        isThreeLine: true,
+        trailing: FilledButton(
+          onPressed: () {
+            Navigator.of(context).push(
+              MaterialPageRoute(builder: (_) => const ServicesBookingPage()),
+            );
+          },
+          child: const Text('Book'),
+        ),
+      ),
+    );
+  }
+}
+
+class _EmptyCard extends StatelessWidget {
+  final String text;
+
+  const _EmptyCard({required this.text});
+
+  @override
+  Widget build(BuildContext context) {
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Text(text),
+      ),
+    );
+  }
+}
+
+class _PostActionSheet extends StatelessWidget {
+  const _PostActionSheet();
+
+  @override
+  Widget build(BuildContext context) {
+    const actions = [
       ('Request a service', Icons.handyman),
       ('Create community post', Icons.campaign),
       ('Share a deal', Icons.local_offer),

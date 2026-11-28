@@ -2,15 +2,17 @@ import '../models/home_models.dart';
 
 class HomeRepository {
   Future<List<TrafficAlert>> getTrafficAlerts() async {
-    await Future.delayed(const Duration(milliseconds: 400));
+    await Future.delayed(const Duration(milliseconds: 300));
 
-    return const [
+    final now = DateTime.now();
+
+    return [
       TrafficAlert(
         id: 'traffic-1',
         title: 'Deerfoot Tr S at Memorial Dr',
         description: 'Collision · right lane closed',
         severity: 'high',
-        updatedAt: null as dynamic,
+        updatedAt: now.subtract(const Duration(minutes: 8)),
         source: 'City of Calgary',
       ),
       TrafficAlert(
@@ -18,7 +20,7 @@ class HomeRepository {
         title: 'Crowchild Tr NW',
         description: 'Construction · reduced speed',
         severity: 'medium',
-        updatedAt: null as dynamic,
+        updatedAt: now.subtract(const Duration(hours: 1)),
         source: 'City of Calgary',
       ),
     ];
