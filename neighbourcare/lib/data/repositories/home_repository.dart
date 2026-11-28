@@ -1,29 +1,30 @@
 import '../models/home_models.dart';
+import '../../services/traffic_service.dart';
 
 class HomeRepository {
+  final TrafficService _trafficService = TrafficService();
+
   Future<List<TrafficAlert>> getTrafficAlerts() async {
-    await Future.delayed(const Duration(milliseconds: 300));
+    final incidents = await _trafficService.fetchCurrentIncidents();
 
-    final now = DateTime.now();
+    return incidents.map((incident) {
+      final updatedAt = incident.modifiedDateTime ??
+          incident.startDateTime ??
+          DateTime.now();
 
-    return [
-      TrafficAlert(
-        id: 'traffic-1',
-        title: 'Deerfoot Tr S at Memorial Dr',
-        description: 'Collision · right lane closed',
-        severity: 'high',
-        updatedAt: now.subtract(const Duration(minutes: 8)),
+      final severity = _estimateSeverity(incident);
+
+      return TrafficAlert(
+        id: _createIncidentId(incident),
+        title: incident.incidentInfo.isNotEmpty
+            ? incident.incidentInfo
+            : 'Traffic incident',
+        description: _buildDescription(incident),
+        severity: severity,
+        updatedAt: updatedAt,
         source: 'City of Calgary',
-      ),
-      TrafficAlert(
-        id: 'traffic-2',
-        title: 'Crowchild Tr NW',
-        description: 'Construction · reduced speed',
-        severity: 'medium',
-        updatedAt: now.subtract(const Duration(hours: 1)),
-        source: 'City of Calgary',
-      ),
-    ];
+      );
+    }).toList();
   }
 
   Future<List<LocalDeal>> getDeals() async {
@@ -73,5 +74,55 @@ class HomeRepository {
         isVerified: true,
       ),
     ];
+  }
+
+  String _buildDescription(TrafficIncident incident) {
+    final parts = <String>[];
+
+    if (incident.quadrant.isNotEmpty) {
+      parts.add(incident.quadrant);
+    }
+
+    if (incident.description.isNotEmpty) {
+      parts.add(incident.description);
+    }
+
+    if (parts.isEmpty) {
+      return 'Traffic update from the City of Calgary.';
+    }
+
+    return parts.join(' · ');
+  }
+
+  String _estimateSeverity(TrafficIncident incident) {
+    final text =
+        '${incident.incidentInfo} ${incident.description}'.toLowerCase();
+
+    if (text.contains('collision') ||
+        text.contains('crash') ||
+        text.contains('closure') ||
+        text.contains('blocked')) {
+      return 'high';
+    }
+
+    if (text.contains('construction') ||
+        text.contains('maintenance') ||
+        text.contains('delay')) {
+      return 'medium';
+    }
+
+    return 'low';
+  }
+
+  String _createIncidentId(TrafficIncident incident) {
+    final key = [
+      incident.incidentInfo,
+      incident.description,
+      incident.quadrant,
+      incident.startDateTime?.toIso8601String() ?? '',
+      incident.modifiedDateTime?.toIso8601String() ?? '',
+    ].join('|');
+
+    return key.hashCode.toString();
   }
 }
