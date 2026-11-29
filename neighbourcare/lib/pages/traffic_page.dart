@@ -7,7 +7,12 @@ import 'package:provider/provider.dart';
 import '../services/locale_provider.dart';
 import '../services/font_size_provider.dart';
 import '../l10n/app_localizations.dart';
+
 import '../services/traffic_service.dart';
+import '../widgets/construction_section.dart';
+import '../widgets/traffic_cameras_section.dart';
+import '../services/community_service.dart';
+
 import '../widgets/top_banner_widget.dart';
 import 'login_page.dart';
 
@@ -25,17 +30,39 @@ class TrafficPage extends StatefulWidget {
 
 class _TrafficPageState extends State<TrafficPage> {
   final _trafficService = TrafficService();
+  final _communityService = CommunityService();
 
   late Future<List<TrafficIncident>> _trafficFuture;
   TrafficViewMode _viewMode = TrafficViewMode.list;
   String _selectedFilter = 'All';
   DateTime? _lastRefreshedAt;
 
+  List<CommunityLocation> _communities = [];
+  CommunityLocation? _community;
+
   @override
   void initState() {
     super.initState();
     _trafficFuture = _trafficService.fetchCurrentIncidents();
     _lastRefreshedAt = DateTime.now();
+    _loadCommunities();
+  }
+
+  Future<void> _loadCommunities() async {
+    try {
+      final communities = await _communityService.fetchCommunities();
+      final savedCode = await CommunityPreference.load();
+
+      if (!mounted) return;
+
+      setState(() {
+        _communities = communities;
+        _community =
+            communities.where((c) => c.code == savedCode).firstOrNull;
+      });
+    } catch (_) {
+      // Community choice is optional; the page still works without it.
+    }
   }
 
   Future<void> _refresh() async {
@@ -79,6 +106,23 @@ class _TrafficPageState extends State<TrafficPage> {
 
     return '${local.month}/${local.day}/${local.year} '
         '$hour:$minute $period';
+  }
+
+  double? _incidentDistanceKm(TrafficIncident incident) {
+    final community = _community;
+
+    if (community == null ||
+        incident.latitude == null ||
+        incident.longitude == null) {
+      return null;
+    }
+
+    return distanceKm(
+      community.latitude,
+      community.longitude,
+      incident.latitude!,
+      incident.longitude!,
+    );
   }
 
   @override
@@ -132,12 +176,20 @@ class _TrafficPageState extends State<TrafficPage> {
           ];
 
           final filteredIncidents = _selectedFilter == 'All'
-              ? incidents
+              ? List<TrafficIncident>.of(incidents)
               : incidents
                   .where(
                     (incident) => incident.incidentInfo == _selectedFilter,
                   )
                   .toList();
+
+          if (_community != null) {
+            filteredIncidents.sort((a, b) {
+              final distanceA = _incidentDistanceKm(a) ?? double.infinity;
+              final distanceB = _incidentDistanceKm(b) ?? double.infinity;
+              return distanceA.compareTo(distanceB);
+            });
+          }
 
           return RefreshIndicator(
             onRefresh: _refresh,
@@ -168,7 +220,7 @@ class _TrafficPageState extends State<TrafficPage> {
                       const SizedBox(height: 6),
                       Text(
                         '${AppLocalizations.of(context)!.currentIncidentsShown(filteredIncidents.length)} '
-'${_lastRefreshedAt == null ? AppLocalizations.of(context)!.loadingTrafficUpdates : AppLocalizations.of(context)!.lastRefreshedPrefix(_formatDateTime(_lastRefreshedAt))}',
+                        '${_lastRefreshedAt == null ? AppLocalizations.of(context)!.loadingTrafficUpdates : AppLocalizations.of(context)!.lastRefreshedPrefix(_formatDateTime(_lastRefreshedAt))}',
                         style: TextStyle(
                           color: Colors.grey.shade700,
                           fontSize: 13,
@@ -178,14 +230,50 @@ class _TrafficPageState extends State<TrafficPage> {
                   ),
                 ),
                 const SizedBox(height: 16),
-                
+
+                // --- COMMUNITY PICKER ---
+                if (_communities.isNotEmpty) ...[
+                  DropdownMenu<CommunityLocation>(
+                    width: 320,
+                    label: const Text('My community'),
+                    leadingIcon: const Icon(Icons.home_outlined),
+                    enableFilter: true,
+                    requestFocusOnTap: true,
+                    initialSelection: _community,
+                    dropdownMenuEntries: _communities
+                        .map(
+                          (c) => DropdownMenuEntry<CommunityLocation>(
+                            value: c,
+                            label: c.name,
+                          ),
+                        )
+                        .toList(),
+                    onSelected: (value) {
+                      if (value == null) return;
+                      CommunityPreference.save(value.code);
+                      setState(() => _community = value);
+                    },
+                  ),
+                  if (_community != null) ...[
+                    const SizedBox(height: 6),
+                    Text(
+                      'Showing nearest to ${_community!.name} first',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: Colors.grey.shade700,
+                      ),
+                    ),
+                  ],
+                  const SizedBox(height: 16),
+                ],
+
                 // --- VIEW TOGGLE ROW ---
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
                     Text(
                       AppLocalizations.of(context)!.viewModeLabel,
-                      style: TextStyle(
+                      style: const TextStyle(
                         fontWeight: FontWeight.bold,
                         fontSize: 16,
                       ),
@@ -246,8 +334,16 @@ class _TrafficPageState extends State<TrafficPage> {
                     (incident) => _TrafficIncidentCard(
                       incident: incident,
                       formatDateTime: _formatDateTime,
+                      distanceFromCommunity: _incidentDistanceKm(incident),
                     ),
                   ),
+                const SizedBox(height: 20),
+                ConstructionSection(
+                  center: _community?.center,
+                  communityName: _community?.name,
+                ),
+                const SizedBox(height: 20),
+                TrafficCamerasSection(center: _community?.center),
                 const SizedBox(height: 8),
                 Card(
                   child: Padding(
@@ -257,7 +353,7 @@ class _TrafficPageState extends State<TrafficPage> {
                       children: [
                         Text(
                           AppLocalizations.of(context)!.officialSourceLabel,
-                          style: TextStyle(fontWeight: FontWeight.bold),
+                          style: const TextStyle(fontWeight: FontWeight.bold),
                         ),
                         const SizedBox(height: 6),
                         Text(
@@ -293,10 +389,12 @@ class _TrafficPageState extends State<TrafficPage> {
 class _TrafficIncidentCard extends StatelessWidget {
   final TrafficIncident incident;
   final String Function(DateTime?) formatDateTime;
+  final double? distanceFromCommunity;
 
   const _TrafficIncidentCard({
     required this.incident,
     required this.formatDateTime,
+    this.distanceFromCommunity,
   });
 
   @override
@@ -308,6 +406,10 @@ class _TrafficIncidentCard extends StatelessWidget {
     final description = incident.description.isEmpty
         ? AppLocalizations.of(context)!.trafficIncidentReported
         : incident.description;
+
+    final distanceText = distanceFromCommunity == null
+        ? ''
+        : ' · ${distanceFromCommunity!.toStringAsFixed(1)} km away';
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -333,7 +435,8 @@ class _TrafficIncidentCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '${incident.quadrant.isEmpty ? 'Calgary' : '${incident.quadrant} Calgary'}'
-                ' · Updated ${formatDateTime(incident.modifiedDateTime)}',
+                ' · Updated ${formatDateTime(incident.modifiedDateTime)}'
+                '$distanceText',
                 style: TextStyle(
                   fontSize: 12,
                   color: Colors.grey.shade600,
@@ -353,15 +456,15 @@ class _TrafficEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: EdgeInsets.symmetric(vertical: 48),
+      padding: const EdgeInsets.symmetric(vertical: 48),
       child: Column(
         children: [
-          Icon(
+          const Icon(
             Icons.check_circle_outline,
             size: 52,
             color: Color(0xFF0C7A6C),
           ),
-          SizedBox(height: 12),
+          const SizedBox(height: 12),
           Text(
             AppLocalizations.of(context)!.noCurrentTrafficIncidents,
             textAlign: TextAlign.center,
@@ -459,14 +562,14 @@ class _TrafficMap extends StatelessWidget {
       return const _TrafficEmptyState();
     }
 
-    final calgaryCentre = const LatLng(51.0447, -114.0719);
+    const calgaryCentre = LatLng(51.0447, -114.0719);
 
     return SizedBox(
       height: 460,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(16),
         child: FlutterMap(
-          options: MapOptions(
+          options: const MapOptions(
             initialCenter: calgaryCentre,
             initialZoom: 10.5,
           ),

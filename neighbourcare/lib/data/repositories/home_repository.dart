@@ -1,18 +1,48 @@
 import '../models/home_models.dart';
+import '../../services/community_service.dart';
+import '../../services/local_savings_service.dart' as savings;
 import '../../services/traffic_service.dart';
 
 class HomeRepository {
   final TrafficService _trafficService = TrafficService();
 
-  Future<List<TrafficAlert>> getTrafficAlerts() async {
-    final incidents = await _trafficService.fetchCurrentIncidents();
+  final savings.LocalSavingsService _localSavingsService =
+      savings.LocalSavingsService();
+
+  Future<List<TrafficAlert>> getTrafficAlerts({
+    CommunityLocation? community,
+  }) async {
+    final incidents = List<TrafficIncident>.of(
+      await _trafficService.fetchCurrentIncidents(),
+    );
+
+    double? distanceOf(TrafficIncident incident) {
+      if (community == null ||
+          incident.latitude == null ||
+          incident.longitude == null) {
+        return null;
+      }
+
+      return distanceKm(
+        community.latitude,
+        community.longitude,
+        incident.latitude!,
+        incident.longitude!,
+      );
+    }
+
+    if (community != null) {
+      incidents.sort((a, b) {
+        final distanceA = distanceOf(a) ?? double.infinity;
+        final distanceB = distanceOf(b) ?? double.infinity;
+        return distanceA.compareTo(distanceB);
+      });
+    }
 
     return incidents.map((incident) {
       final updatedAt = incident.modifiedDateTime ??
           incident.startDateTime ??
           DateTime.now();
-
-      final severity = _estimateSeverity(incident);
 
       return TrafficAlert(
         id: _createIncidentId(incident),
@@ -20,35 +50,64 @@ class HomeRepository {
             ? incident.incidentInfo
             : 'Traffic incident',
         description: _buildDescription(incident),
-        severity: severity,
+        severity: _estimateSeverity(incident),
         updatedAt: updatedAt,
         source: 'City of Calgary',
+        distanceFromCommunityKm: distanceOf(incident),
       );
     }).toList();
   }
 
   Future<List<LocalDeal>> getDeals() async {
-    await Future.delayed(const Duration(milliseconds: 300));
+    final realDeals = await _localSavingsService.fetchDeals();
 
-    return const [
-      LocalDeal(
-        id: 'deal-1',
-        title: 'Thai jasmine rice 18 lb',
-        businessName: 'T&T Supermarket',
-        description: 'Flyer special',
-        price: 16.97,
-        distanceKm: 2.4,
-        imageUrl: '',
-      ),
-      LocalDeal(
-        id: 'deal-2',
-        title: '20% off lunch',
-        businessName: 'Local Restaurant',
-        description: 'Monday to Friday',
-        distanceKm: 1.2,
-        imageUrl: '',
-      ),
-    ];
+    final featuredDeals = realDeals
+        .where((deal) => deal.hasVerifiedSavings)
+        .take(2)
+        .toList();
+
+    return featuredDeals.map(_toHomeDeal).toList();
+  }
+
+  LocalDeal _toHomeDeal(savings.LocalDeal deal) {
+    final descriptionParts = <String>[];
+
+    if (deal.units.isNotEmpty) {
+      descriptionParts.add(deal.units);
+    }
+
+    if (deal.offerDetails.isNotEmpty) {
+      descriptionParts.add(deal.offerDetails);
+    }
+
+    if (deal.productDescription.isNotEmpty) {
+      descriptionParts.add(deal.productDescription);
+    }
+
+    return LocalDeal(
+      id: _createDealId(deal),
+      title: deal.item,
+      businessName: deal.store,
+      description: descriptionParts.isEmpty
+          ? deal.savingsLabel
+          : descriptionParts.join(' · '),
+      price: deal.salePrice,
+      endsAt: deal.validUntil,
+      distanceKm: 0,
+      imageUrl: deal.imagePath,
+    );
+  }
+
+  String _createDealId(savings.LocalDeal deal) {
+    final key = [
+      deal.store,
+      deal.item,
+      deal.salePrice?.toString() ?? '',
+      deal.regularPrice?.toString() ?? '',
+      deal.validUntil?.toIso8601String() ?? '',
+    ].join('|');
+
+    return key.hashCode.toString();
   }
 
   Future<List<ServiceProvider>> getNearbyProviders() async {

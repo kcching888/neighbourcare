@@ -17,6 +17,7 @@ class TrafficAlert {
   final String severity;
   final DateTime updatedAt;
   final String source;
+  final double? distanceFromCommunityKm;
 
   const TrafficAlert({
     required this.id,
@@ -25,6 +26,7 @@ class TrafficAlert {
     required this.severity,
     required this.updatedAt,
     required this.source,
+    this.distanceFromCommunityKm,
   });
 }
 

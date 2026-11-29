@@ -75,4 +75,7 @@ Future<List<TrafficIncident>> fetchCurrentIncidents() async {
     rethrow;
   }
 }
+
+
 }
+

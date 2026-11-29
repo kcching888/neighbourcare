@@ -10,6 +10,8 @@ import '../../pages/services_booking_page.dart';
 import '../../pages/traffic_page.dart';
 import '../../pages/weather_forum_page.dart';
 import '../../pages/weather_forecast_page.dart';
+import '../../services/community_service.dart';
+import '../../widgets/community_picker_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -19,7 +21,83 @@ class HomeScreen extends StatefulWidget {
 }
 
 class _HomeScreenState extends State<HomeScreen> {
+  final HomeRepository _repository = HomeRepository();
+  final CommunityService _communityService = CommunityService();
+
   int _selectedIndex = 0;
+
+  List<CommunityLocation> _communities = [];
+  CommunityLocation? _community;
+
+  late Future<List<TrafficAlert>> _trafficFuture;
+  late Future<List<LocalDeal>> _dealsFuture;
+  late Future<List<ServiceProvider>> _providersFuture;
+
+  @override
+  void initState() {
+    super.initState();
+    _trafficFuture = _repository.getTrafficAlerts();
+    _dealsFuture = _repository.getDeals();
+    _providersFuture = _repository.getNearbyProviders();
+    _loadCommunities();
+  }
+
+  Future<bool> _loadCommunities() async {
+    try {
+      final communities = await _communityService.fetchCommunities();
+      final savedCode = await CommunityPreference.load();
+
+      if (!mounted) return false;
+
+      final saved =
+          communities.where((c) => c.code == savedCode).firstOrNull;
+
+      setState(() {
+        _communities = communities;
+        _community = saved;
+        _trafficFuture = _repository.getTrafficAlerts(community: saved);
+      });
+
+      return true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  Future<void> _changeCommunity() async {
+    if (_communities.isEmpty) {
+      final loaded = await _loadCommunities();
+
+      if (!loaded || _communities.isEmpty) {
+        if (!mounted) return;
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Could not load communities. Please try again.'),
+          ),
+        );
+        return;
+      }
+    }
+
+    if (!mounted) return;
+
+    final picked = await showCommunityPicker(
+      context: context,
+      communities: _communities,
+      selected: _community,
+    );
+
+    if (picked == null || !mounted) return;
+
+    await CommunityPreference.save(picked.code);
+
+    if (!mounted) return;
+
+    setState(() {
+      _community = picked;
+      _trafficFuture = _repository.getTrafficAlerts(community: picked);
+    });
+  }
 
   void _onTabSelected(int index) {
     setState(() {
@@ -52,7 +130,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final repository = HomeRepository();
+    final community = _community;
 
     return Scaffold(
       appBar: AppBar(
@@ -71,10 +149,13 @@ class _HomeScreenState extends State<HomeScreen> {
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: _CommunityHeader(
-                communityName: 'Skyview Ranch',
-                sector: 'NE Calgary',
+                communityName: community?.name ?? 'Choose your community',
+                sector: community == null || community.sector.isEmpty
+                    ? 'Tap Change to personalize your home page'
+                    : '${community.sector} Calgary',
+                onChange: _changeCommunity,
               ),
             ),
             const SliverToBoxAdapter(child: _HomeSearchBar()),
@@ -89,7 +170,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             SliverToBoxAdapter(
               child: FutureBuilder<List<TrafficAlert>>(
-                future: repository.getTrafficAlerts(),
+                future: _trafficFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Padding(
@@ -124,7 +205,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             SliverToBoxAdapter(
               child: FutureBuilder<List<LocalDeal>>(
-                future: repository.getDeals(),
+                future: _dealsFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Padding(
@@ -202,7 +283,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
             SliverToBoxAdapter(
               child: FutureBuilder<List<ServiceProvider>>(
-                future: repository.getNearbyProviders(),
+                future: _providersFuture,
                 builder: (context, snapshot) {
                   if (snapshot.connectionState == ConnectionState.waiting) {
                     return const Padding(
@@ -275,10 +356,12 @@ class _HomeScreenState extends State<HomeScreen> {
 class _CommunityHeader extends StatelessWidget {
   final String communityName;
   final String sector;
+  final VoidCallback onChange;
 
   const _CommunityHeader({
     required this.communityName,
     required this.sector,
+    required this.onChange,
   });
 
   @override
@@ -301,7 +384,7 @@ class _CommunityHeader extends StatelessWidget {
               ],
             ),
           ),
-          TextButton(onPressed: () {}, child: const Text('Change')),
+          TextButton(onPressed: onChange, child: const Text('Change')),
         ],
       ),
     );
@@ -509,12 +592,19 @@ class _TrafficCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final distance = alert.distanceFromCommunityKm;
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ListTile(
         leading: const Icon(Icons.traffic, color: Colors.red),
         title: Text(alert.title),
-        subtitle: Text(alert.description),
+        subtitle: Text(
+          distance == null
+              ? alert.description
+              : '${alert.description}\n${distance.toStringAsFixed(1)} km away',
+        ),
+        isThreeLine: distance != null,
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
           Navigator.of(context).push(
@@ -599,16 +689,20 @@ class _DealCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final hasDistance = deal.distanceKm > 0;
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ListTile(
         leading: const Icon(Icons.local_offer, color: Colors.green),
         title: Text(deal.title),
         subtitle: Text(
-          '${deal.businessName} · ${deal.description}\n'
-          '${deal.distanceKm.toStringAsFixed(1)} km away',
+          hasDistance
+              ? '${deal.businessName} · ${deal.description}\n'
+                  '${deal.distanceKm.toStringAsFixed(1)} km away'
+              : '${deal.businessName} · ${deal.description}',
         ),
-        isThreeLine: true,
+        isThreeLine: hasDistance,
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
           Navigator.of(context).push(
