@@ -15,6 +15,7 @@ import '../../services/local_savings_service.dart' as savings;
 import '../../services/weather_service.dart';
 import '../../utils/weather_colors.dart';
 import '../../widgets/community_picker_dialog.dart';
+import '../../widgets/app_settings_sheet.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -159,8 +160,8 @@ class _HomeScreenState extends State<HomeScreen> {
             onPressed: () {},
             icon: const Icon(Icons.notifications_outlined),
           ),
-          IconButton(
-            onPressed: () {},
+                    IconButton(
+            onPressed: () => showAppSettingsSheet(context),
             icon: const Icon(Icons.settings_outlined),
           ),
         ],
