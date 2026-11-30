@@ -13,6 +13,7 @@ import '../../pages/weather_forecast_page.dart';
 import '../../services/community_service.dart';
 import '../../services/local_savings_service.dart' as savings;
 import '../../services/weather_service.dart';
+import '../../utils/weather_colors.dart';
 import '../../widgets/community_picker_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -498,7 +499,9 @@ class _StatusTiles extends StatelessWidget {
                           ? '–'
                           : _tempLabel(weather.temp),
                   subtitle: weather?.condition ?? 'Weather',
-                  color: Colors.orange,
+                  color: weather == null
+                      ? Colors.grey
+                      : weatherIconColor(weather.condition),
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -775,7 +778,7 @@ class _WeatherCard extends StatelessWidget {
                 children: [
                   Icon(
                     WeatherService.getWeatherIcon(weather.condition),
-                    color: Colors.orange,
+                    color: weatherIconColor(weather.condition),
                   ),
                   const SizedBox(width: 8),
                   Expanded(

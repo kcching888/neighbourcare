@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
 
 class FontSizeProvider extends ChangeNotifier {
-  double _scaleFactor = 1.0; // 1.0 = Normal, 1.15 = Large, 1.3 = Extra Large
+  // User-selected scale. 1.0 = Normal, 1.3 = Large, 1.6 = Extra Large.
+  double _scaleFactor = 1.0;
 
   double get scaleFactor => _scaleFactor;
 
@@ -12,17 +13,12 @@ class FontSizeProvider extends ChangeNotifier {
     }
   }
 
-  // Inside FontSizeProvider class in lib/services/font_size_provider.dart
-
-void initForScreenSize(double screenWidth) {
-  if (screenWidth < 600) {
-    _scaleFactor = 0.9;
-  } else if (screenWidth > 1200) {
-    _scaleFactor = 1.1;
-  } else {
-    _scaleFactor = 1.0;
+  // Kept for compatibility. It no longer overrides the user's font-size
+  // choice; it only makes sure the scale is valid.
+  void initForScreenSize(double screenWidth) {
+    if (_scaleFactor < 1.0) {
+      _scaleFactor = 1.0;
+      notifyListeners();
+    }
   }
-  notifyListeners();
 }
-}
-

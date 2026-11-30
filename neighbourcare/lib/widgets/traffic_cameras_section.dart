@@ -51,7 +51,9 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
   double _distanceFor(TrafficCamera camera) {
     final center = widget.center;
 
-    if (center == null || camera.latitude == null || camera.longitude == null) {
+    if (center == null ||
+        camera.latitude == null ||
+        camera.longitude == null) {
       return double.infinity;
     }
 
@@ -60,6 +62,72 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
       center.longitude,
       camera.latitude!,
       camera.longitude!,
+    );
+  }
+
+  void _openCameraFullView(BuildContext context, TrafficCamera camera) {
+    final label = camera.name.isEmpty ? 'Traffic camera' : camera.name;
+
+    showDialog(
+      context: context,
+      barrierColor: Colors.black87,
+      builder: (dialogContext) {
+        return Dialog.fullscreen(
+          backgroundColor: Colors.black,
+          child: Stack(
+            children: [
+              Center(
+                child: InteractiveViewer(
+                  maxScale: 4.0,
+                  child: Image.network(
+                    camera.imageUrl,
+                    webHtmlElementStrategy: WebHtmlElementStrategy.prefer,
+                    fit: BoxFit.contain,
+                    errorBuilder: (_, error, __) {
+                      return const Center(
+                        child: Icon(
+                          Icons.videocam_off,
+                          color: Colors.white,
+                          size: 48,
+                        ),
+                      );
+                    },
+                  ),
+                ),
+              ),
+              Positioned(
+                top: 16,
+                left: 16,
+                right: 16,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Text(
+                        label,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          color: Colors.white,
+                          fontSize: 18,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
+                    IconButton(
+                      icon: const Icon(
+                        Icons.close,
+                        color: Colors.white,
+                        size: 30,
+                      ),
+                      onPressed: () => Navigator.of(dialogContext).pop(),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 
@@ -77,7 +145,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Current road-condition images from the City of Calgary.',
+          'Current road-condition images from the City of Calgary. Tap an image to enlarge.',
           style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
         ),
         const SizedBox(height: 12),
@@ -130,7 +198,8 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                         scrollDirection: Axis.horizontal,
                         padding: const EdgeInsets.only(bottom: 16),
                         itemCount: cameras.length,
-                        separatorBuilder: (_, __) => const SizedBox(width: 12),
+                        separatorBuilder: (_, __) =>
+                            const SizedBox(width: 12),
                         itemBuilder: (context, index) {
                           final camera = cameras[index];
                           final km = _distanceFor(camera);
@@ -149,21 +218,25 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Expanded(
-                                    child: Image.network(
-                                      camera.imageUrl,
-                                      webHtmlElementStrategy:
-                                          WebHtmlElementStrategy.prefer,
-                                      width: double.infinity,
-                                      fit: BoxFit.cover,
-                                      errorBuilder: (_, error, __) {
-                                        debugPrint(
-                                          'Camera image failed: '
-                                          '${camera.imageUrl} -> $error',
-                                        );
-                                        return const Center(
-                                          child: Icon(Icons.videocam_off),
-                                        );
-                                      },
+                                    child: GestureDetector(
+                                      onTap: () => _openCameraFullView(
+                                          context, camera),
+                                      child: Image.network(
+                                        camera.imageUrl,
+                                        webHtmlElementStrategy:
+                                            WebHtmlElementStrategy.prefer,
+                                        width: double.infinity,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, error, __) {
+                                          debugPrint(
+                                            'Camera image failed: '
+                                            '${camera.imageUrl} -> $error',
+                                          );
+                                          return const Center(
+                                            child: Icon(Icons.videocam_off),
+                                          );
+                                        },
+                                      ),
                                     ),
                                   ),
                                   Padding(

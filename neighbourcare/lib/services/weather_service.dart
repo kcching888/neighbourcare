@@ -111,35 +111,6 @@ class WeatherService {
     return Icons.wb_cloudy;
   }
 
-  // Converts an Environment Canada UTC stamp (e.g. 202611300300 or
-  // 20261130T030000Z) into a local 12-hour label such as "8 PM".
-  static String formatUtcStampToLocal(String stamp) {
-    final digits = stamp.replaceAll(RegExp(r'[^0-9]'), '');
-
-    if (digits.length < 10) {
-      return stamp;
-    }
-
-    final year = int.tryParse(digits.substring(0, 4));
-    final month = int.tryParse(digits.substring(4, 6));
-    final day = int.tryParse(digits.substring(6, 8));
-    final hour = int.tryParse(digits.substring(8, 10));
-    final minute =
-        digits.length >= 12 ? int.tryParse(digits.substring(10, 12)) ?? 0 : 0;
-
-    if (year == null || month == null || day == null || hour == null) {
-      return stamp;
-    }
-
-    final local = DateTime.utc(year, month, day, hour, minute).toLocal();
-    final hour12 = local.hour % 12 == 0 ? 12 : local.hour % 12;
-    final period = local.hour >= 12 ? 'PM' : 'AM';
-
-    return local.minute == 0
-        ? '$hour12 $period'
-        : '$hour12:${local.minute.toString().padLeft(2, '0')} $period';
-  }
-
   // Accepts language parameter to request correct feed version
   Future<WeatherInfo> fetchCurrentWeather({String lang = 'en'}) async {
     final rawData = await fetchEnvironmentCanadaRSS(lang: lang);
@@ -214,26 +185,51 @@ class WeatherService {
           ? (windDir.isNotEmpty ? '$windDir $windSpeed km/h' : '$windSpeed km/h')
           : 'N/A';
 
-      // 2. Hourly Forecast (24 Hours) - converted from UTC to local time
+      // 2. Hourly Forecast
+      // Times arrive in UTC (for example "202611300400"). Convert to local
+      // time, drop hours that have already passed, and keep the next 24.
       final List<Map<String, String>> hourlyList = [];
       final hourlyGroup =
           document.findAllElements('hourlyForecastGroup').firstOrNull;
+
       if (hourlyGroup != null) {
+        final now = DateTime.now();
+        final currentHourStart =
+            DateTime(now.year, now.month, now.day, now.hour);
+
         for (var h in hourlyGroup.findElements('hourlyForecast')) {
-          final time = h.getAttribute('dateTimeUTC') ?? '';
+          final rawTime = h.getAttribute('dateTimeUTC') ?? '';
+          final parsedUtc = _parseEcTime(rawTime);
+
+          if (parsedUtc == null) continue;
+
+          final localTime = parsedUtc.toLocal();
+
+          if (localTime.isBefore(currentHourStart)) continue;
+
           final conditionText =
               h.findElements('condition').firstOrNull?.innerText.trim() ?? '';
           final tempVal =
               h.findElements('temperature').firstOrNull?.innerText.trim() ??
                   '';
-          final popVal = h.findElements('lop').firstOrNull?.innerText.trim() ?? '';
+          final popVal =
+              h.findElements('lop').firstOrNull?.innerText.trim() ?? '';
+
+          final isCurrentHour = localTime.year == now.year &&
+              localTime.month == now.month &&
+              localTime.day == now.day &&
+              localTime.hour == now.hour;
 
           hourlyList.add({
-            'time': formatUtcStampToLocal(time),
+            'time': isCurrentHour ? 'Now' : _hourLabel(localTime),
+            'day': _dayLabel(localTime),
+            'hour24': localTime.hour.toString(),
             'condition': conditionText,
             'temp': tempVal.isNotEmpty ? '$tempVal°C' : '',
             'pop': popVal.isNotEmpty && popVal != '0' ? '$popVal%' : '',
           });
+
+          if (hourlyList.length >= 24) break;
         }
       }
 
@@ -250,10 +246,12 @@ class WeatherService {
                   .firstOrNull
                   ?.getAttribute('textForecastName') ??
               '';
-          final summary =
-              f.findElements('textSummary').firstOrNull?.innerText.trim() ??
-                  f.findElements('textSummary').firstOrNull?.innerText.trim() ??
-                  '';
+          final summary = f
+                  .findElements('textSummary')
+                  .firstOrNull
+                  ?.innerText
+                  .trim() ??
+              '';
           final tempNode = f
               .findElements('temperatures')
               .firstOrNull
@@ -270,11 +268,9 @@ class WeatherService {
             final isNight = lowerPeriod.contains('night') ||
                 lowerPeriod.contains('nuit');
 
-            // "Tonight" is the night counterpart of "Today".
             final normalizedPeriod =
                 lowerPeriod == 'tonight' ? 'Today' : period;
 
-            // Word boundaries keep "Tonight" from being cut down to "To".
             final dayKey = normalizedPeriod
                 .replaceAll(
                     RegExp(r'\b(night|nuit)\b', caseSensitive: false), '')
@@ -315,5 +311,43 @@ class WeatherService {
 
     throw Exception(
         'Environment Canada feed returned status ${response.statusCode}');
+  }
+
+  // Reads Environment Canada UTC timestamps in any of these shapes:
+  // "202611300400", "20261130040000", "2026-11-30T04:00:00Z".
+  static DateTime? _parseEcTime(String value) {
+    final digits = value.replaceAll(RegExp(r'[^0-9]'), '');
+
+    if (digits.length >= 12) {
+      final year = int.tryParse(digits.substring(0, 4));
+      final month = int.tryParse(digits.substring(4, 6));
+      final day = int.tryParse(digits.substring(6, 8));
+      final hour = int.tryParse(digits.substring(8, 10));
+      final minute = int.tryParse(digits.substring(10, 12));
+      final second =
+          digits.length >= 14 ? int.tryParse(digits.substring(12, 14)) : 0;
+
+      if (year != null &&
+          month != null &&
+          day != null &&
+          hour != null &&
+          minute != null &&
+          second != null) {
+        return DateTime.utc(year, month, day, hour, minute, second);
+      }
+    }
+
+    return DateTime.tryParse(value.trim())?.toUtc();
+  }
+
+  static String _hourLabel(DateTime localTime) {
+    final hour12 = localTime.hour % 12 == 0 ? 12 : localTime.hour % 12;
+    final period = localTime.hour >= 12 ? 'PM' : 'AM';
+    return '$hour12 $period';
+  }
+
+  static String _dayLabel(DateTime localTime) {
+    const days = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
+    return days[localTime.weekday - 1];
   }
 }

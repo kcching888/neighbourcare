@@ -45,22 +45,13 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Watching providers ensures MyApp and its builder/ MaterialApp rebuild instantly when locale or font size changes
     final localeProvider = context.watch<LocaleProvider>();
     final fontSizeProvider = context.watch<FontSizeProvider>();
 
-
-    /*
-    final screenWidth = MediaQuery.of(context).size.width;
-    final bool isMobile = screenWidth < 700;
-
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      context.read<FontSizeProvider>().initForScreenSize(screenWidth);
-    });
-*/
     return MaterialApp(
       navigatorKey: navigatorKey,
-      onGenerateTitle: (context) => AppLocalizations.of(context)!.calgaryCommunityHub,
+      onGenerateTitle: (context) =>
+          AppLocalizations.of(context)!.calgaryCommunityHub,
       debugShowCheckedModeBanner: false,
       theme: ThemeData(
         colorScheme: ColorScheme.fromSeed(seedColor: Colors.deepPurple),
@@ -73,34 +64,35 @@ class MyApp extends StatelessWidget {
       localizationsDelegates: AppLocalizations.localizationsDelegates,
       builder: (context, child) {
         final mediaQuery = MediaQuery.of(context);
-        
-        // Detect mobile based on platform target or narrower screen widths
-        final bool isMobilePlatform = defaultTargetPlatform == TargetPlatform.iOS || 
-                                     defaultTargetPlatform == TargetPlatform.android;
-        final bool isNarrowScreen = mediaQuery.size.width < 600;
-        final bool isMobile = isMobilePlatform || isNarrowScreen;
-        
-        double scale = fontSizeProvider.scaleFactor;
-        if (isMobile && scale < 1.2) {
-          scale = 1.2; // Automatically boost font size floor on mobile environments
-        }
+
+        // The phone's own accessibility font setting.
+        final systemScale = mediaQuery.textScaler.scale(1);
+
+        // The app's own setting: Normal = 1.0, Large = 1.3,
+        // Extra Large = 1.6.
+        final appScale = fontSizeProvider.scaleFactor;
+
+        // Combine both settings. A user who already uses large system text
+        // gets the benefit of both.
+        final combinedScale = systemScale * appScale;
 
         return MediaQuery(
           data: mediaQuery.copyWith(
-            textScaler: TextScaler.linear(scale),
+            textScaler: TextScaler.linear(combinedScale),
           ),
           child: InitWrapper(child: child ?? const SizedBox.shrink()),
         );
       },
-      //home: const DiscoverCalgaryPage(),
       home: const HomeScreen(),
     );
   }
 }
 
-/// Helper widget to initialize screen-size dependent settings after post-frame binding
+/// Keeps the screen-size initializer for compatibility, but no longer
+/// overrides the user's chosen font size.
 class InitWrapper extends StatefulWidget {
   final Widget child;
+
   const InitWrapper({super.key, required this.child});
 
   @override
@@ -111,6 +103,7 @@ class _InitWrapperState extends State<InitWrapper> {
   @override
   void initState() {
     super.initState();
+
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) {
         final screenWidth = MediaQuery.of(context).size.width;
@@ -123,5 +116,4 @@ class _InitWrapperState extends State<InitWrapper> {
   Widget build(BuildContext context) {
     return widget.child;
   }
-
 }

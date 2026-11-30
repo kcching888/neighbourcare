@@ -485,6 +485,33 @@ class _TrafficIncidentCard extends StatelessWidget {
     this.distanceFromCommunity,
   });
 
+  Future<void> _openDirections(BuildContext context) async {
+    final latitude = incident.latitude;
+    final longitude = incident.longitude;
+
+    if (latitude == null || longitude == null) return;
+
+    final uri = Uri.parse(
+      'https://www.google.com/maps/dir/?api=1'
+      '&destination=$latitude,$longitude'
+      '&travelmode=driving',
+    );
+
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_blank',
+    );
+
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.couldNotOpenDirections),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final location = incident.incidentInfo.isEmpty
@@ -498,6 +525,9 @@ class _TrafficIncidentCard extends StatelessWidget {
     final distanceText = distanceFromCommunity == null
         ? ''
         : ' · ${distanceFromCommunity!.toStringAsFixed(1)} km away';
+
+    final hasLocation =
+        incident.latitude != null && incident.longitude != null;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -530,6 +560,19 @@ class _TrafficIncidentCard extends StatelessWidget {
                   color: Colors.grey.shade600,
                 ),
               ),
+              if (hasLocation) ...[
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _openDirections(context),
+                    icon: const Icon(Icons.directions),
+                    label: Text(
+                      AppLocalizations.of(context)!.getDirections,
+                    ),
+                  ),
+                ),
+              ],
             ],
           ),
         ),
@@ -997,6 +1040,33 @@ class _ConstructionSection extends StatelessWidget {
     return 'End date not listed';
   }
 
+  Future<void> _openDirections(BuildContext context, ConstructionDetour detour) async {
+    final latitude = detour.latitude;
+    final longitude = detour.longitude;
+
+    if (latitude == null || longitude == null) return;
+
+    final uri = Uri.parse(
+      'https://www.google.com/maps/dir/?api=1'
+      '&destination=$latitude,$longitude'
+      '&travelmode=driving',
+    );
+
+    final opened = await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_blank',
+    );
+
+    if (!opened && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.couldNotOpenDirections),
+        ),
+      );
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     return Column(
@@ -1031,6 +1101,8 @@ class _ConstructionSection extends StatelessWidget {
         else
           ...detours.take(5).map((detour) {
             final km = distanceFor(detour);
+            final hasLocation =
+                detour.latitude != null && detour.longitude != null;
 
             return Card(
               margin: const EdgeInsets.only(bottom: 12),
@@ -1066,6 +1138,19 @@ class _ConstructionSection extends StatelessWidget {
                           color: Colors.grey.shade600,
                         ),
                       ),
+                      if (hasLocation) ...[
+                        const SizedBox(height: 4),
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () => _openDirections(context, detour),
+                            icon: const Icon(Icons.directions),
+                            label: Text(
+                              AppLocalizations.of(context)!.getDirections,
+                            ),
+                          ),
+                        ),
+                      ],
                     ],
                   ),
                 ),
