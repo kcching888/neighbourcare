@@ -29,6 +29,21 @@ class LocalDeal {
     required this.validUntil,
   });
 
+  static const List<String> categoryOrder = [
+    'Chicken',
+    'Beef',
+    'Pork',
+    'Fish',
+    'Breakfast',
+    'Dairy',
+    'Bakery',
+    'Produce',
+    'Pantry',
+    'Snacks',
+    'Beverages',
+    'Other',
+  ];
+
   bool get hasPrice => salePrice != null;
 
   bool get hasVerifiedSavings {
@@ -74,12 +89,98 @@ class LocalDeal {
   String get category {
     final combined = '${keyword.toLowerCase()} ${item.toLowerCase()}';
 
-    if (combined.contains('chicken')) return 'Chicken';
-    if (combined.contains('beef')) return 'Beef';
-    if (combined.contains('pork')) return 'Pork';
-    if (combined.contains('salmon') || combined.contains('fish')) return 'Fish';
-    if (combined.contains('bacon')) return 'Breakfast';
-    if (combined.contains('milk') || combined.contains('butter')) return 'Dairy';
+    // Each entry is a regex fragment that must start at a word boundary,
+    // so "tea" does not match "steak" and "egg" does not match "eggplant".
+    bool has(List<String> words) {
+      return RegExp('\\b(?:${words.join('|')})').hasMatch(combined);
+    }
+
+    if (has(['peanut butter', 'coconut milk'])) return 'Pantry';
+    if (has(['chicken'])) return 'Chicken';
+    if (has(['beef', 'steak', 'ground beef'])) return 'Beef';
+    if (has(['pork'])) return 'Pork';
+    if (has(['salmon', 'fish', 'tuna', 'shrimp', 'seafood', 'cod\\b'])) {
+      return 'Fish';
+    }
+    if (has(['bacon', 'cereal', 'oatmeal', 'pancake', 'syrup', 'waffle'])) {
+      return 'Breakfast';
+    }
+    if (has([
+      'milk',
+      'butter',
+      'cheese',
+      'cheddar',
+      'yogurt',
+      'yoghurt',
+      'eggs?\\b',
+      'cream',
+    ])) {
+      return 'Dairy';
+    }
+    if (has(['bread', 'bagel', 'buns?\\b', 'tortilla', 'muffin', 'bakery'])) {
+      return 'Bakery';
+    }
+    if (has([
+      'chips',
+      'crackers',
+      'cookies',
+      'popcorn',
+      'chocolate',
+      'candy',
+      'granola',
+      'pretzel',
+    ])) {
+      return 'Snacks';
+    }
+    if (has([
+      'coffee',
+      'tea\\b',
+      'juice',
+      'pop\\b',
+      'soda',
+      'cola',
+      'water\\b',
+      'beverage',
+      'drink',
+    ])) {
+      return 'Beverages';
+    }
+    if (has([
+      'avocado',
+      'banana',
+      'potato',
+      'apple',
+      'orange',
+      'grape',
+      'berr',
+      'tomato',
+      'lettuce',
+      'onion',
+      'carrot',
+      'broccoli',
+      'cucumber',
+      'melon',
+      'fruit',
+      'vegetable',
+      'salad',
+    ])) {
+      return 'Produce';
+    }
+    if (has([
+      'pasta',
+      'rice\\b',
+      'noodle',
+      'olive oil',
+      'oil\\b',
+      'sauce',
+      'flour',
+      'sugar',
+      'beans?\\b',
+      'soup',
+      'canned',
+    ])) {
+      return 'Pantry';
+    }
 
     return 'Other';
   }
@@ -98,6 +199,16 @@ class LocalDeal {
         return const Color(0xFFB54708);
       case 'Dairy':
         return const Color(0xFF265AA6);
+      case 'Bakery':
+        return const Color(0xFF9A5B13);
+      case 'Produce':
+        return const Color(0xFF2E7D32);
+      case 'Pantry':
+        return const Color(0xFF6D4C41);
+      case 'Snacks':
+        return const Color(0xFFC2410C);
+      case 'Beverages':
+        return const Color(0xFF6A1B9A);
       default:
         return const Color(0xFF5B667A);
     }

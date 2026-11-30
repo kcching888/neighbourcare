@@ -1,3 +1,5 @@
+import 'dart:ui' show PointerDeviceKind;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:latlong2/latlong.dart';
@@ -9,7 +11,8 @@ import '../services/font_size_provider.dart';
 import '../l10n/app_localizations.dart';
 
 import '../services/traffic_service.dart';
-import '../widgets/construction_section.dart';
+import '../services/traffic_camera_service.dart';
+import '../services/construction_service.dart';
 import '../widgets/traffic_cameras_section.dart';
 import '../services/community_service.dart';
 
@@ -30,9 +33,14 @@ class TrafficPage extends StatefulWidget {
 
 class _TrafficPageState extends State<TrafficPage> {
   final _trafficService = TrafficService();
+  final _constructionService = ConstructionService();
+  final _cameraService = TrafficCameraService();
   final _communityService = CommunityService();
 
   late Future<List<TrafficIncident>> _trafficFuture;
+  late Future<List<ConstructionDetour>> _constructionFuture;
+  late Future<List<TrafficCamera>> _camerasFuture;
+
   TrafficViewMode _viewMode = TrafficViewMode.list;
   String _selectedFilter = 'All';
   DateTime? _lastRefreshedAt;
@@ -44,6 +52,8 @@ class _TrafficPageState extends State<TrafficPage> {
   void initState() {
     super.initState();
     _trafficFuture = _trafficService.fetchCurrentIncidents();
+    _constructionFuture = _constructionService.fetchDetours();
+    _camerasFuture = _cameraService.fetchCameras();
     _lastRefreshedAt = DateTime.now();
     _loadCommunities();
   }
@@ -68,10 +78,14 @@ class _TrafficPageState extends State<TrafficPage> {
   Future<void> _refresh() async {
     setState(() {
       _trafficFuture = _trafficService.fetchCurrentIncidents();
+      _constructionFuture = _constructionService.fetchDetours();
+      _camerasFuture = _cameraService.fetchCameras();
       _lastRefreshedAt = DateTime.now();
     });
 
     await _trafficFuture;
+    await _constructionFuture;
+    await _camerasFuture;
   }
 
   Future<void> _openOfficialReport() async {
@@ -125,6 +139,40 @@ class _TrafficPageState extends State<TrafficPage> {
     );
   }
 
+  double? _detourDistanceKm(ConstructionDetour detour) {
+    final community = _community;
+
+    if (community == null ||
+        detour.latitude == null ||
+        detour.longitude == null) {
+      return null;
+    }
+
+    return distanceKm(
+      community.latitude,
+      community.longitude,
+      detour.latitude!,
+      detour.longitude!,
+    );
+  }
+
+  double? _cameraDistanceKm(TrafficCamera camera) {
+    final community = _community;
+
+    if (community == null ||
+        camera.latitude == null ||
+        camera.longitude == null) {
+      return null;
+    }
+
+    return distanceKm(
+      community.latitude,
+      community.longitude,
+      camera.latitude!,
+      camera.longitude!,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
@@ -150,18 +198,18 @@ class _TrafficPageState extends State<TrafficPage> {
       ),
       body: FutureBuilder<List<TrafficIncident>>(
         future: _trafficFuture,
-        builder: (context, snapshot) {
-          if (snapshot.connectionState == ConnectionState.waiting) {
+        builder: (context, incidentSnapshot) {
+          if (incidentSnapshot.connectionState == ConnectionState.waiting) {
             return const Center(
               child: CircularProgressIndicator(),
             );
           }
 
-          if (snapshot.hasError) {
+          if (incidentSnapshot.hasError) {
             return _TrafficErrorState(onRetry: _refresh);
           }
 
-          final incidents = snapshot.data ?? [];
+          final incidents = incidentSnapshot.data ?? [];
 
           final incidentTypes = incidents
               .map((incident) => incident.incidentInfo.trim())
@@ -191,194 +239,234 @@ class _TrafficPageState extends State<TrafficPage> {
             });
           }
 
-          return RefreshIndicator(
-            onRefresh: _refresh,
-            child: ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              padding: const EdgeInsets.all(16),
-              children: [
-                Container(
-                  width: double.infinity,
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFF0C7A6C).withOpacity(0.1),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFF0C7A6C).withOpacity(0.3),
-                    ),
-                  ),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        AppLocalizations.of(context)!.calgaryCommunityHubTraffic,
-                        style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: const Color(0xFF0C7A6C),
-                            ),
-                      ),
-                      const SizedBox(height: 6),
-                      Text(
-                        '${AppLocalizations.of(context)!.currentIncidentsShown(filteredIncidents.length)} '
-                        '${_lastRefreshedAt == null ? AppLocalizations.of(context)!.loadingTrafficUpdates : AppLocalizations.of(context)!.lastRefreshedPrefix(_formatDateTime(_lastRefreshedAt))}',
-                        style: TextStyle(
-                          color: Colors.grey.shade700,
-                          fontSize: 13,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 16),
+          return FutureBuilder<List<ConstructionDetour>>(
+            future: _constructionFuture,
+            builder: (context, constructionSnapshot) {
+              final constructionDetours = constructionSnapshot.data ?? [];
 
-                // --- COMMUNITY PICKER ---
-                if (_communities.isNotEmpty) ...[
-                  DropdownMenu<CommunityLocation>(
-                    width: 320,
-                    label: const Text('My community'),
-                    leadingIcon: const Icon(Icons.home_outlined),
-                    enableFilter: true,
-                    requestFocusOnTap: true,
-                    initialSelection: _community,
-                    dropdownMenuEntries: _communities
-                        .map(
-                          (c) => DropdownMenuEntry<CommunityLocation>(
-                            value: c,
-                            label: c.name,
-                          ),
-                        )
-                        .toList(),
-                    onSelected: (value) {
-                      if (value == null) return;
-                      CommunityPreference.save(value.code);
-                      setState(() => _community = value);
-                    },
-                  ),
-                  if (_community != null) ...[
-                    const SizedBox(height: 6),
-                    Text(
-                      'Showing nearest to ${_community!.name} first',
-                      style: TextStyle(
-                        fontSize: 12,
-                        color: Colors.grey.shade700,
-                      ),
-                    ),
-                  ],
-                  const SizedBox(height: 16),
-                ],
+              if (_community != null) {
+                constructionDetours.sort((a, b) {
+                  final distanceA = _detourDistanceKm(a) ?? double.infinity;
+                  final distanceB = _detourDistanceKm(b) ?? double.infinity;
+                  return distanceA.compareTo(distanceB);
+                });
+              }
 
-                // --- VIEW TOGGLE ROW ---
-                Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      AppLocalizations.of(context)!.viewModeLabel,
-                      style: const TextStyle(
-                        fontWeight: FontWeight.bold,
-                        fontSize: 16,
-                      ),
-                    ),
-                    SegmentedButton<TrafficViewMode>(
-                      segments: [
-                        ButtonSegment<TrafficViewMode>(
-                          value: TrafficViewMode.list,
-                          icon: const Icon(Icons.view_list),
-                          label: Text(AppLocalizations.of(context)!.listLabel),
-                        ),
-                        ButtonSegment<TrafficViewMode>(
-                          value: TrafficViewMode.map,
-                          icon: const Icon(Icons.map),
-                          label: Text(AppLocalizations.of(context)!.mapLabel),
-                        ),
-                      ],
-                      selected: {_viewMode},
-                      onSelectionChanged: (Set<TrafficViewMode> newSelection) {
-                        setState(() {
-                          _viewMode = newSelection.first;
-                        });
-                      },
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 16),
+              return FutureBuilder<List<TrafficCamera>>(
+                future: _camerasFuture,
+                builder: (context, cameraSnapshot) {
+                  final cameras = cameraSnapshot.data ?? [];
 
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  child: Row(
-                    children: filterOptions.map((filter) {
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8),
-                        child: ChoiceChip(
-                          label: Text(filter),
-                          selected: _selectedFilter == filter,
-                          onSelected: (_) {
-                            setState(() {
-                              _selectedFilter = filter;
-                            });
-                          },
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-                if (filteredIncidents.isEmpty)
-                  const _TrafficEmptyState()
-                else if (_viewMode == TrafficViewMode.map)
-                  _TrafficMap(
-                    incidents: filteredIncidents,
-                    formatDateTime: _formatDateTime,
-                  )
-                else
-                  ...filteredIncidents.map(
-                    (incident) => _TrafficIncidentCard(
-                      incident: incident,
-                      formatDateTime: _formatDateTime,
-                      distanceFromCommunity: _incidentDistanceKm(incident),
-                    ),
-                  ),
-                const SizedBox(height: 20),
-                ConstructionSection(
-                  center: _community?.center,
-                  communityName: _community?.name,
-                ),
-                const SizedBox(height: 20),
-                TrafficCamerasSection(center: _community?.center),
-                const SizedBox(height: 8),
-                Card(
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
+                  if (_community != null) {
+                    cameras.sort((a, b) {
+                      final distanceA = _cameraDistanceKm(a) ?? double.infinity;
+                      final distanceB = _cameraDistanceKm(b) ?? double.infinity;
+                      return distanceA.compareTo(distanceB);
+                    });
+                  }
+
+                  return RefreshIndicator(
+                    onRefresh: _refresh,
+                    child: ListView(
+                      physics: const AlwaysScrollableScrollPhysics(),
+                      padding: const EdgeInsets.all(16),
                       children: [
-                        Text(
-                          AppLocalizations.of(context)!.officialSourceLabel,
-                          style: const TextStyle(fontWeight: FontWeight.bold),
+                        Container(
+                          width: double.infinity,
+                          padding: const EdgeInsets.all(20),
+                          decoration: BoxDecoration(
+                            color: const Color(0xFF0C7A6C).withOpacity(0.1),
+                            borderRadius: BorderRadius.circular(16),
+                            border: Border.all(
+                              color: const Color(0xFF0C7A6C).withOpacity(0.3),
+                            ),
+                          ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                AppLocalizations.of(context)!.calgaryCommunityHubTraffic,
+                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                      fontWeight: FontWeight.bold,
+                                      color: const Color(0xFF0C7A6C),
+                                    ),
+                              ),
+                              const SizedBox(height: 6),
+                              Text(
+                                '${AppLocalizations.of(context)!.currentIncidentsShown(filteredIncidents.length)} '
+                                '${_lastRefreshedAt == null ? AppLocalizations.of(context)!.loadingTrafficUpdates : AppLocalizations.of(context)!.lastRefreshedPrefix(_formatDateTime(_lastRefreshedAt))}',
+                                style: TextStyle(
+                                  color: Colors.grey.shade700,
+                                  fontSize: 13,
+                                ),
+                              ),
+                            ],
+                          ),
                         ),
-                        const SizedBox(height: 6),
-                        Text(
-                          AppLocalizations.of(context)!.trafficDetailsWarning,
-                          style: TextStyle(color: Colors.grey.shade700),
+                        const SizedBox(height: 16),
+
+                        // --- COMMUNITY PICKER ---
+                        if (_communities.isNotEmpty) ...[
+                          DropdownMenu<CommunityLocation>(
+                            width: 320,
+                            label: const Text('My community'),
+                            leadingIcon: const Icon(Icons.home_outlined),
+                            enableFilter: true,
+                            requestFocusOnTap: true,
+                            initialSelection: _community,
+                            dropdownMenuEntries: _communities
+                                .map(
+                                  (c) => DropdownMenuEntry<CommunityLocation>(
+                                    value: c,
+                                    label: c.name,
+                                  ),
+                                )
+                                .toList(),
+                            onSelected: (value) {
+                              if (value == null) return;
+                              CommunityPreference.save(value.code);
+                              setState(() => _community = value);
+                            },
+                          ),
+                          if (_community != null) ...[
+                            const SizedBox(height: 6),
+                            Text(
+                              'Showing nearest to ${_community!.name} first',
+                              style: TextStyle(
+                                fontSize: 12,
+                                color: Colors.grey.shade700,
+                              ),
+                            ),
+                          ],
+                          const SizedBox(height: 16),
+                        ],
+
+                        // --- VIEW TOGGLE ROW ---
+                        Row(
+                          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                          children: [
+                            Text(
+                              AppLocalizations.of(context)!.viewModeLabel,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.bold,
+                                fontSize: 16,
+                              ),
+                            ),
+                            SegmentedButton<TrafficViewMode>(
+                              segments: [
+                                ButtonSegment<TrafficViewMode>(
+                                  value: TrafficViewMode.list,
+                                  icon: const Icon(Icons.view_list),
+                                  label: Text(AppLocalizations.of(context)!.listLabel),
+                                ),
+                                ButtonSegment<TrafficViewMode>(
+                                  value: TrafficViewMode.map,
+                                  icon: const Icon(Icons.map),
+                                  label: Text(AppLocalizations.of(context)!.mapLabel),
+                                ),
+                              ],
+                              selected: {_viewMode},
+                              onSelectionChanged: (Set<TrafficViewMode> newSelection) {
+                                setState(() {
+                                  _viewMode = newSelection.first;
+                                });
+                              },
+                            ),
+                          ],
                         ),
+                        const SizedBox(height: 16),
+
+                        SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: filterOptions.map((filter) {
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ChoiceChip(
+                                  label: Text(filter),
+                                  selected: _selectedFilter == filter,
+                                  onSelected: (_) {
+                                    setState(() {
+                                      _selectedFilter = filter;
+                                    });
+                                  },
+                                ),
+                              );
+                            }).toList(),
+                          ),
+                        ),
+                        const SizedBox(height: 16),
+
+                        if (_viewMode == TrafficViewMode.map)
+                          _TrafficMap(
+                            incidents: filteredIncidents,
+                            detours: constructionDetours,
+                            cameras: cameras,
+                            formatDateTime: _formatDateTime,
+                          )
+                        else if (filteredIncidents.isEmpty)
+                          const _TrafficEmptyState()
+                        else
+                          ...filteredIncidents.map(
+                            (incident) => _TrafficIncidentCard(
+                              incident: incident,
+                              formatDateTime: _formatDateTime,
+                              distanceFromCommunity: _incidentDistanceKm(incident),
+                            ),
+                          ),
+
+                        const SizedBox(height: 20),
+
+                        // --- CONSTRUCTION DETOURS ---
+                        _ConstructionSection(
+                          detours: constructionDetours,
+                          isLoading: constructionSnapshot.connectionState ==
+                              ConnectionState.waiting,
+                          error: constructionSnapshot.error,
+                          distanceFor: _detourDistanceKm,
+                        ),
+
+                        const SizedBox(height: 20),
+                        TrafficCamerasSection(center: _community?.center),
                         const SizedBox(height: 8),
-                        TextButton.icon(
-                          onPressed: _openOfficialReport,
-                          icon: const Icon(Icons.open_in_new),
-                          label: Text(AppLocalizations.of(context)!.openCityTrafficReport),
-                        ),
-                        Text(
-                          AppLocalizations.of(context)!.sourceCalgaryOpenData,
-                          style: TextStyle(
-                            fontSize: 12,
-                            color: Colors.grey.shade600,
+                        Card(
+                          child: Padding(
+                            padding: const EdgeInsets.all(16),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                Text(
+                                  AppLocalizations.of(context)!.officialSourceLabel,
+                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  AppLocalizations.of(context)!.trafficDetailsWarning,
+                                  style: TextStyle(color: Colors.grey.shade700),
+                                ),
+                                const SizedBox(height: 8),
+                                TextButton.icon(
+                                  onPressed: _openOfficialReport,
+                                  icon: const Icon(Icons.open_in_new),
+                                  label: Text(AppLocalizations.of(context)!.openCityTrafficReport),
+                                ),
+                                Text(
+                                  AppLocalizations.of(context)!.sourceCalgaryOpenData,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey.shade600,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
                         ),
                       ],
                     ),
-                  ),
-                ),
-              ],
-            ),
+                  );
+                },
+              );
+            },
           );
         },
       ),
@@ -514,20 +602,22 @@ class _TrafficErrorState extends StatelessWidget {
 
 class _TrafficMap extends StatelessWidget {
   final List<TrafficIncident> incidents;
+  final List<ConstructionDetour> detours;
+  final List<TrafficCamera> cameras;
   final String Function(DateTime?) formatDateTime;
 
   const _TrafficMap({
     required this.incidents,
+    required this.detours,
+    required this.cameras,
     required this.formatDateTime,
   });
 
   Future<void> _openDirections(
-    BuildContext context,
-    TrafficIncident incident,
-  ) async {
-    final latitude = incident.latitude!;
-    final longitude = incident.longitude!;
-
+    BuildContext context, {
+    required double latitude,
+    required double longitude,
+  }) async {
     final uri = Uri.parse(
       'https://www.google.com/maps/dir/?api=1'
       '&destination=$latitude,$longitude'
@@ -558,90 +648,431 @@ class _TrafficMap extends StatelessWidget {
         )
         .toList();
 
-    if (mappableIncidents.isEmpty) {
+    final mappableDetours = detours
+        .where(
+          (detour) =>
+              detour.latitude != null && detour.longitude != null,
+        )
+        .toList();
+
+    final mappableCameras = cameras
+        .where(
+          (camera) =>
+              camera.latitude != null && camera.longitude != null,
+        )
+        .toList();
+
+    if (mappableIncidents.isEmpty &&
+        mappableDetours.isEmpty &&
+        mappableCameras.isEmpty) {
       return const _TrafficEmptyState();
     }
 
     const calgaryCentre = LatLng(51.0447, -114.0719);
 
-    return SizedBox(
-      height: 460,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(16),
-        child: FlutterMap(
-          options: const MapOptions(
-            initialCenter: calgaryCentre,
-            initialZoom: 10.5,
-          ),
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Wrap(
+          spacing: 16,
+          runSpacing: 4,
           children: [
-            TileLayer(
-              urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-              userAgentPackageName: 'ca.neighbourcare.app',
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.location_on,
+                  size: 18,
+                  color: Color(0xFFB54708),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Traffic incident (${mappableIncidents.length})',
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ],
             ),
-            MarkerLayer(
-              markers: mappableIncidents.map((incident) {
-                return Marker(
-                  point: LatLng(
-                    incident.latitude!,
-                    incident.longitude!,
-                  ),
-                  width: 44,
-                  height: 44,
-                  child: GestureDetector(
-                    onTap: () {
-                      showModalBottomSheet(
-                        context: context,
-                        showDragHandle: true,
-                        builder: (sheetContext) {
-                          return Padding(
-                            padding: const EdgeInsets.all(20),
-                            child: Wrap(
-                              runSpacing: 12,
-                              children: [
-                                Text(
-                                  incident.incidentInfo.isEmpty
-                                      ? AppLocalizations.of(context)!.trafficIncidentFallback
-                                      : incident.incidentInfo,
-                                  style: Theme.of(sheetContext)
-                                      .textTheme
-                                      .titleLarge,
-                                ),
-                                Text(
-                                  incident.description.isEmpty
-                                      ? AppLocalizations.of(context)!.trafficIncidentReported
-                                      : incident.description,
-                                ),
-                                Text(
-                                  AppLocalizations.of(context)!.updatedPrefix(formatDateTime(incident.modifiedDateTime)),
-                                ),
-                                FilledButton.icon(
-                                  onPressed: () {
-                                    _openDirections(context, incident);
-                                  },
-                                  icon: const Icon(Icons.directions),
-                                  label: Text(AppLocalizations.of(context)!.getDirections),
-                                ),
-                              ],
-                            ),
-                          );
-                        },
-                      );
-                    },
-                    child: const Icon(
-                      Icons.location_on,
-                      size: 40,
-                      color: Color(0xFFB54708),
-                    ),
-                  ),
-                );
-              }).toList(),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.construction,
+                  size: 18,
+                  color: Color(0xFF8A5A00),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Construction / detour (${mappableDetours.length})',
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ],
             ),
-            const SimpleAttributionWidget(
-              source: Text('© OpenStreetMap contributors'),
+            Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(
+                  Icons.videocam,
+                  size: 18,
+                  color: Color(0xFF1565C0),
+                ),
+                const SizedBox(width: 4),
+                Text(
+                  'Traffic camera (${mappableCameras.length})',
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ],
             ),
           ],
         ),
-      ),
+        const SizedBox(height: 8),
+        SizedBox(
+          height: 460,
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(16),
+            child: FlutterMap(
+              options: const MapOptions(
+                initialCenter: calgaryCentre,
+                initialZoom: 10.5,
+              ),
+              children: [
+                TileLayer(
+                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  userAgentPackageName: 'ca.neighbourcare.app',
+                ),
+
+                // --- TRAFFIC CAMERA MARKERS ---
+                MarkerLayer(
+                  markers: mappableCameras.map((camera) {
+                    return Marker(
+                      point: LatLng(
+                        camera.latitude!,
+                        camera.longitude!,
+                      ),
+                      width: 28,
+                      height: 28,
+                      child: GestureDetector(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            showDragHandle: true,
+                            builder: (sheetContext) {
+                              return Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: Wrap(
+                                  runSpacing: 12,
+                                  children: [
+                                    Text(
+                                      camera.name.isEmpty
+                                          ? 'Traffic camera'
+                                          : camera.name,
+                                      style: Theme.of(sheetContext)
+                                          .textTheme
+                                          .titleLarge,
+                                    ),
+                                    if (camera.quadrant.isNotEmpty)
+                                      Text('${camera.quadrant} Calgary'),
+                                    ClipRRect(
+                                      borderRadius: BorderRadius.circular(8),
+                                      child: Image.network(
+                                        camera.imageUrl,
+                                        webHtmlElementStrategy:
+                                            WebHtmlElementStrategy.prefer,
+                                        width: double.infinity,
+                                        height: 180,
+                                        fit: BoxFit.cover,
+                                        errorBuilder: (_, error, __) {
+                                          return const SizedBox(
+                                            height: 120,
+                                            child: Center(
+                                              child: Icon(Icons.videocam_off),
+                                            ),
+                                          );
+                                        },
+                                      ),
+                                    ),
+                                    FilledButton.icon(
+                                      onPressed: () {
+                                        _openDirections(
+                                          context,
+                                          latitude: camera.latitude!,
+                                          longitude: camera.longitude!,
+                                        );
+                                      },
+                                      icon: const Icon(Icons.directions),
+                                      label: const Text('Get directions'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                        child: const Icon(
+                          Icons.videocam,
+                          size: 24,
+                          color: Color(0xFF1565C0),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+
+                // --- CONSTRUCTION DETOUR MARKERS ---
+                MarkerLayer(
+                  markers: mappableDetours.map((detour) {
+                    return Marker(
+                      point: LatLng(
+                        detour.latitude!,
+                        detour.longitude!,
+                      ),
+                      width: 28,
+                      height: 28,
+                      child: GestureDetector(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            showDragHandle: true,
+                            builder: (sheetContext) {
+                              return Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: Wrap(
+                                  runSpacing: 12,
+                                  children: [
+                                    Text(
+                                      detour.title.isEmpty
+                                          ? 'Construction detour'
+                                          : detour.title,
+                                      style: Theme.of(sheetContext)
+                                          .textTheme
+                                          .titleLarge,
+                                    ),
+                                    if (detour.description.isNotEmpty)
+                                      Text(detour.description),
+                                    if (detour.startDateTime != null ||
+                                        detour.endDateTime != null)
+                                      Text(
+                                        '${detour.startDateTime == null ? '' : 'Starts ${formatDateTime(detour.startDateTime)}'}'
+                                        '${detour.endDateTime == null ? '' : ' · Until ${formatDateTime(detour.endDateTime)}'}',
+                                      ),
+                                    FilledButton.icon(
+                                      onPressed: () {
+                                        _openDirections(
+                                          context,
+                                          latitude: detour.latitude!,
+                                          longitude: detour.longitude!,
+                                        );
+                                      },
+                                      icon: const Icon(Icons.directions),
+                                      label: const Text('Get directions'),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                        child: const Icon(
+                          Icons.construction,
+                          size: 24,
+                          color: Color(0xFF8A5A00),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+
+                // --- TRAFFIC INCIDENT MARKERS ---
+                MarkerLayer(
+                  markers: mappableIncidents.map((incident) {
+                    return Marker(
+                      point: LatLng(
+                        incident.latitude!,
+                        incident.longitude!,
+                      ),
+                      width: 28,
+                      height: 28,
+                      child: GestureDetector(
+                        onTap: () {
+                          showModalBottomSheet(
+                            context: context,
+                            showDragHandle: true,
+                            builder: (sheetContext) {
+                              return Padding(
+                                padding: const EdgeInsets.all(20),
+                                child: Wrap(
+                                  runSpacing: 12,
+                                  children: [
+                                    Text(
+                                      incident.incidentInfo.isEmpty
+                                          ? AppLocalizations.of(context)!.trafficIncidentFallback
+                                          : incident.incidentInfo,
+                                      style: Theme.of(sheetContext)
+                                          .textTheme
+                                          .titleLarge,
+                                    ),
+                                    Text(
+                                      incident.description.isEmpty
+                                          ? AppLocalizations.of(context)!.trafficIncidentReported
+                                          : incident.description,
+                                    ),
+                                    Text(
+                                      AppLocalizations.of(context)!.updatedPrefix(formatDateTime(incident.modifiedDateTime)),
+                                    ),
+                                    FilledButton.icon(
+                                      onPressed: () {
+                                        _openDirections(
+                                          context,
+                                          latitude: incident.latitude!,
+                                          longitude: incident.longitude!,
+                                        );
+                                      },
+                                      icon: const Icon(Icons.directions),
+                                      label: Text(AppLocalizations.of(context)!.getDirections),
+                                    ),
+                                  ],
+                                ),
+                              );
+                            },
+                          );
+                        },
+                        child: const Icon(
+                          Icons.location_on,
+                          size: 24,
+                          color: Color(0xFFB54708),
+                        ),
+                      ),
+                    );
+                  }).toList(),
+                ),
+
+                const SimpleAttributionWidget(
+                  source: Text('© OpenStreetMap contributors'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _ConstructionSection extends StatelessWidget {
+  final List<ConstructionDetour> detours;
+  final bool isLoading;
+  final Object? error;
+  final double? Function(ConstructionDetour) distanceFor;
+
+  const _ConstructionSection({
+    required this.detours,
+    required this.isLoading,
+    required this.error,
+    required this.distanceFor,
+  });
+
+  String _dateLabel(ConstructionDetour detour) {
+    const months = [
+      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
+      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+    ];
+
+    String format(DateTime value) {
+      final local = value.toLocal();
+      return '${months[local.month - 1]} ${local.day}';
+    }
+
+    final start = detour.startDateTime;
+    final end = detour.endDateTime;
+
+    if (start != null && start.isAfter(DateTime.now())) {
+      return end == null
+          ? 'Starts ${format(start)}'
+          : 'Starts ${format(start)} · until ${format(end)}';
+    }
+
+    if (end != null) {
+      return 'Until ${format(end)}';
+    }
+
+    return 'End date not listed';
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          'Construction & detours',
+          style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+                color: const Color(0xFF092C4C),
+              ),
+        ),
+        const SizedBox(height: 4),
+        Text(
+          'Scheduled closures from the City of Calgary, updated twice daily.',
+          style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
+        ),
+        const SizedBox(height: 12),
+
+        if (isLoading)
+          const Padding(
+            padding: EdgeInsets.all(24),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (error != null)
+          SelectableText(
+            'Construction error: $error',
+            style: const TextStyle(color: Colors.red),
+          )
+        else if (detours.isEmpty)
+          const Text('No construction detours listed right now.')
+        else
+          ...detours.take(5).map((detour) {
+            final km = distanceFor(detour);
+
+            return Card(
+              margin: const EdgeInsets.only(bottom: 12),
+              child: ListTile(
+                contentPadding: const EdgeInsets.all(16),
+                leading: const CircleAvatar(
+                  backgroundColor: Color(0xFFFFF4D6),
+                  child: Icon(
+                    Icons.construction,
+                    color: Color(0xFF8A5A00),
+                  ),
+                ),
+                title: Text(
+                  detour.title.isEmpty
+                      ? 'Construction detour'
+                      : detour.title,
+                  style: const TextStyle(fontWeight: FontWeight.w600),
+                ),
+                subtitle: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      if (detour.description.isNotEmpty)
+                        Text(detour.description),
+                      const SizedBox(height: 8),
+                      Text(
+                        km == null
+                            ? _dateLabel(detour)
+                            : '${_dateLabel(detour)} · ${km.toStringAsFixed(1)} km away',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: Colors.grey.shade600,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            );
+          }),
+      ],
     );
   }
 }

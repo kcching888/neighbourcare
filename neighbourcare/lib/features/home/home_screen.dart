@@ -11,6 +11,8 @@ import '../../pages/traffic_page.dart';
 import '../../pages/weather_forum_page.dart';
 import '../../pages/weather_forecast_page.dart';
 import '../../services/community_service.dart';
+import '../../services/local_savings_service.dart' as savings;
+import '../../services/weather_service.dart';
 import '../../widgets/community_picker_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
@@ -23,6 +25,9 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final HomeRepository _repository = HomeRepository();
   final CommunityService _communityService = CommunityService();
+  final WeatherService _weatherService = WeatherService();
+  final savings.LocalSavingsService _savingsService =
+      savings.LocalSavingsService();
 
   int _selectedIndex = 0;
 
@@ -32,6 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<List<TrafficAlert>> _trafficFuture;
   late Future<List<LocalDeal>> _dealsFuture;
   late Future<List<ServiceProvider>> _providersFuture;
+  late Future<WeatherInfo> _weatherFuture;
+  late Future<int?> _dealCountFuture;
 
   @override
   void initState() {
@@ -39,7 +46,18 @@ class _HomeScreenState extends State<HomeScreen> {
     _trafficFuture = _repository.getTrafficAlerts();
     _dealsFuture = _repository.getDeals();
     _providersFuture = _repository.getNearbyProviders();
+    _weatherFuture = _weatherService.fetchCurrentWeather();
+    _dealCountFuture = _loadDealCount();
     _loadCommunities();
+  }
+
+  Future<int?> _loadDealCount() async {
+    try {
+      final deals = await _savingsService.fetchDeals();
+      return deals.length;
+    } catch (_) {
+      return null;
+    }
   }
 
   Future<bool> _loadCommunities() async {
@@ -159,7 +177,13 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
             const SliverToBoxAdapter(child: _HomeSearchBar()),
-            const SliverToBoxAdapter(child: _StatusTiles()),
+            SliverToBoxAdapter(
+              child: _StatusTiles(
+                weatherFuture: _weatherFuture,
+                trafficFuture: _trafficFuture,
+                dealCountFuture: _dealCountFuture,
+              ),
+            ),
             const SliverToBoxAdapter(child: _CategoryChips()),
 
             const SliverToBoxAdapter(
@@ -195,7 +219,25 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(child: _WeatherCard()),
+            SliverToBoxAdapter(
+              child: FutureBuilder<WeatherInfo>(
+                future: _weatherFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  if (snapshot.hasError || snapshot.data == null) {
+                    return const _EmptyCard(text: 'Weather is unavailable.');
+                  }
+
+                  return _WeatherCard(weather: snapshot.data!);
+                },
+              ),
+            ),
 
             const SliverToBoxAdapter(
               child: _SectionHeader(
@@ -411,8 +453,26 @@ class _HomeSearchBar extends StatelessWidget {
   }
 }
 
+String _tempLabel(String raw) {
+  final value = raw.trim();
+
+  if (value.isEmpty || value == 'N/A') {
+    return '–';
+  }
+
+  return '$value°C';
+}
+
 class _StatusTiles extends StatelessWidget {
-  const _StatusTiles();
+  final Future<WeatherInfo> weatherFuture;
+  final Future<List<TrafficAlert>> trafficFuture;
+  final Future<int?> dealCountFuture;
+
+  const _StatusTiles({
+    required this.weatherFuture,
+    required this.trafficFuture,
+    required this.dealCountFuture,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -421,48 +481,87 @@ class _StatusTiles extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            child: _StatusTile(
-              icon: Icons.wb_sunny,
-              title: '12°C',
-              subtitle: 'Sunny',
-              color: Colors.orange,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const WeatherForecastPage(),
-                  ),
+            child: FutureBuilder<WeatherInfo>(
+              future: weatherFuture,
+              builder: (context, snapshot) {
+                final weather = snapshot.data;
+                final waiting =
+                    snapshot.connectionState == ConnectionState.waiting;
+
+                return _StatusTile(
+                  icon: weather == null
+                      ? Icons.wb_cloudy
+                      : WeatherService.getWeatherIcon(weather.condition),
+                  title: waiting
+                      ? '…'
+                      : weather == null
+                          ? '–'
+                          : _tempLabel(weather.temp),
+                  subtitle: weather?.condition ?? 'Weather',
+                  color: Colors.orange,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const WeatherForecastPage(),
+                      ),
+                    );
+                  },
                 );
               },
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _StatusTile(
-              icon: Icons.traffic,
-              title: '3',
-              subtitle: 'Traffic alerts',
-              color: Colors.red,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const TrafficPage(),
-                  ),
+            child: FutureBuilder<List<TrafficAlert>>(
+              future: trafficFuture,
+              builder: (context, snapshot) {
+                final waiting =
+                    snapshot.connectionState == ConnectionState.waiting;
+
+                return _StatusTile(
+                  icon: Icons.traffic,
+                  title: waiting
+                      ? '…'
+                      : snapshot.hasError
+                          ? '–'
+                          : '${snapshot.data?.length ?? 0}',
+                  subtitle: 'Traffic alerts',
+                  color: Colors.red,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const TrafficPage(),
+                      ),
+                    );
+                  },
                 );
               },
             ),
           ),
           const SizedBox(width: 8),
           Expanded(
-            child: _StatusTile(
-              icon: Icons.local_offer,
-              title: '5',
-              subtitle: 'Deals',
-              color: Colors.green,
-              onTap: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(
-                    builder: (_) => const LocalSavingsPage(),
-                  ),
+            child: FutureBuilder<int?>(
+              future: dealCountFuture,
+              builder: (context, snapshot) {
+                final waiting =
+                    snapshot.connectionState == ConnectionState.waiting;
+
+                return _StatusTile(
+                  icon: Icons.local_offer,
+                  title: waiting
+                      ? '…'
+                      : snapshot.data == null
+                          ? '–'
+                          : '${snapshot.data}',
+                  subtitle: 'Deals',
+                  color: Colors.green,
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => const LocalSavingsPage(),
+                      ),
+                    );
+                  },
                 );
               },
             ),
@@ -504,6 +603,8 @@ class _StatusTile extends StatelessWidget {
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
                 style: Theme.of(context).textTheme.bodySmall,
               ),
             ],
@@ -617,10 +718,45 @@ class _TrafficCard extends StatelessWidget {
 }
 
 class _WeatherCard extends StatelessWidget {
-  const _WeatherCard();
+  final WeatherInfo weather;
+
+  const _WeatherCard({required this.weather});
+
+  String? _tempOf(dynamic period, String expectedClass) {
+    if (period is! Map) return null;
+
+    final tempClass = period['tempClass']?.toString().toLowerCase() ?? '';
+    final temp = period['temp']?.toString() ?? '';
+
+    if (temp.isEmpty || tempClass != expectedClass) return null;
+
+    return temp;
+  }
+
+  String _rangeText() {
+    if (weather.multiDayGrouped.isEmpty) {
+      return 'Forecast unavailable';
+    }
+
+    final today = weather.multiDayGrouped.first.value;
+    final high = _tempOf(today['day'], 'high');
+    final low = _tempOf(today['night'], 'low');
+
+    final parts = <String>[
+      if (high != null) 'High $high',
+      if (low != null) 'Low $low',
+    ];
+
+    return parts.isEmpty ? 'Forecast unavailable' : parts.join(' · ');
+  }
 
   @override
   Widget build(BuildContext context) {
+    final upcoming = <Map<String, String>>[
+      for (final index in [0, 3, 6])
+        if (index < weather.hourly.length) weather.hourly[index],
+    ];
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: InkWell(
@@ -637,25 +773,36 @@ class _WeatherCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  const Icon(Icons.wb_sunny, color: Colors.orange),
+                  Icon(
+                    WeatherService.getWeatherIcon(weather.condition),
+                    color: Colors.orange,
+                  ),
                   const SizedBox(width: 8),
-                  Text(
-                    '12°C · Sunny',
-                    style: Theme.of(context).textTheme.titleLarge,
+                  Expanded(
+                    child: Text(
+                      '${_tempLabel(weather.temp)} · ${weather.condition}',
+                      style: Theme.of(context).textTheme.titleLarge,
+                    ),
                   ),
                 ],
               ),
               const SizedBox(height: 8),
-              const Text('High 16°C · Low 3°C'),
-              const SizedBox(height: 12),
-              const Row(
-                mainAxisAlignment: MainAxisAlignment.spaceAround,
-                children: [
-                  _WeatherPeriod(label: 'Morning', value: '8°C'),
-                  _WeatherPeriod(label: 'Noon', value: '14°C'),
-                  _WeatherPeriod(label: 'Evening', value: '6°C'),
-                ],
-              ),
+              Text(_rangeText()),
+              if (weather.wind != 'N/A') Text('Wind ${weather.wind}'),
+              if (upcoming.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                Row(
+                  mainAxisAlignment: MainAxisAlignment.spaceAround,
+                  children: upcoming
+                      .map(
+                        (hour) => _WeatherPeriod(
+                          label: hour['time'] ?? '',
+                          value: hour['temp'] ?? '',
+                        ),
+                      )
+                      .toList(),
+                ),
+              ],
             ],
           ),
         ),

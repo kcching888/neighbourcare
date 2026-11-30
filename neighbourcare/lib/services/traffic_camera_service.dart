@@ -19,42 +19,42 @@ class TrafficCamera {
     this.longitude,
   });
 
-factory TrafficCamera.fromJson(Map<String, dynamic> json) {
-  final cameraUrl = json['camera_url'];
+  factory TrafficCamera.fromJson(Map<String, dynamic> json) {
+    final cameraUrl = json['camera_url'];
 
-  String imageUrl = '';
-  String description = '';
+    String imageUrl = '';
+    String description = '';
 
-  if (cameraUrl is Map<String, dynamic>) {
-    imageUrl = (cameraUrl['url'] as String? ?? '').trim();
-    description = (cameraUrl['description'] as String? ?? '').trim();
-  } else if (cameraUrl is String) {
-    imageUrl = cameraUrl.trim();
-  }
-
-  double? latitude;
-  double? longitude;
-
-  final point = json['point'];
-  if (point is Map<String, dynamic>) {
-    final coordinates = point['coordinates'];
-    if (coordinates is List && coordinates.length >= 2) {
-      longitude = double.tryParse(coordinates[0].toString());
-      latitude = double.tryParse(coordinates[1].toString());
+    if (cameraUrl is Map<String, dynamic>) {
+      imageUrl = (cameraUrl['url'] as String? ?? '').trim();
+      description = (cameraUrl['description'] as String? ?? '').trim();
+    } else if (cameraUrl is String) {
+      imageUrl = cameraUrl.trim();
     }
+
+    double? latitude;
+    double? longitude;
+
+    final point = json['point'];
+    if (point is Map<String, dynamic>) {
+      final coordinates = point['coordinates'];
+      if (coordinates is List && coordinates.length >= 2) {
+        longitude = double.tryParse(coordinates[0].toString());
+        latitude = double.tryParse(coordinates[1].toString());
+      }
+    }
+
+    final location = (json['camera_location'] as String? ?? '').trim();
+
+    return TrafficCamera(
+      id: imageUrl.isNotEmpty ? imageUrl : description,
+      name: location.isNotEmpty ? location : description,
+      imageUrl: imageUrl,
+      quadrant: (json['quadrant'] as String? ?? '').trim(),
+      latitude: latitude,
+      longitude: longitude,
+    );
   }
-
-  final location = (json['camera_location'] as String? ?? '').trim();
-
-  return TrafficCamera(
-    id: imageUrl.isNotEmpty ? imageUrl : description,
-    name: location.isNotEmpty ? location : description,
-    imageUrl: imageUrl,
-    quadrant: (json['quadrant'] as String? ?? '').trim(),
-    latitude: latitude,
-    longitude: longitude,
-  );
-}
 }
 
 class TrafficCameraService {
@@ -62,7 +62,7 @@ class TrafficCameraService {
     'data.calgary.ca',
     '/resource/k7p9-kppz.json',
     {
-      r'$limit': '20',
+      r'$limit': '500',
     },
   );
 
