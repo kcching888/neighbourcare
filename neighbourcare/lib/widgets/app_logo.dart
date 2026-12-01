@@ -2,15 +2,19 @@ import 'package:flutter/material.dart';
 
 // Banner height used on every page (the Flutter default is 56).
 const double kBrandBarHeight = 80;
+const Color kBrandBarColor = Color(0xFF0C7A6C);
 
 class AppLogo extends StatelessWidget {
   final double size;
 
-  const AppLogo({super.key, this.size = 46});
+  // Adds a thin white ring so the logo stands out on the teal banner.
+  final bool ring;
+
+  const AppLogo({super.key, this.size = 46, this.ring = false});
 
   @override
   Widget build(BuildContext context) {
-    return Container(
+    final logo = Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
@@ -36,10 +40,22 @@ class AppLogo extends StatelessWidget {
         ],
       ),
     );
+
+    if (!ring) return logo;
+
+    return Container(
+      padding: const EdgeInsets.all(2),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(size * 0.26 + 2),
+      ),
+      child: logo,
+    );
   }
 }
 
-// Top banner shared by all pages: big back button, logo, then the title.
+// Top banner for pages that don't use TopBannerWidget: big back button,
+// logo, then the title. Same colors and size as TopBannerWidget.
 class BrandedAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
@@ -63,11 +79,14 @@ class BrandedAppBar extends StatelessWidget implements PreferredSizeWidget {
 
     return AppBar(
       toolbarHeight: kBrandBarHeight,
+      backgroundColor: kBrandBarColor,
+      foregroundColor: Colors.white,
+      elevation: 0,
       automaticallyImplyLeading: false,
       leadingWidth: canGoBack ? 72 : 0,
       titleSpacing: canGoBack ? 0 : 16,
-      iconTheme: const IconThemeData(size: 32),
-      actionsIconTheme: const IconThemeData(size: 32),
+      iconTheme: const IconThemeData(size: 32, color: Colors.white),
+      actionsIconTheme: const IconThemeData(size: 32, color: Colors.white),
       leading: canGoBack
           ? IconButton(
               tooltip: 'Back',
@@ -79,7 +98,7 @@ class BrandedAppBar extends StatelessWidget implements PreferredSizeWidget {
           : null,
       title: Row(
         children: [
-          const AppLogo(),
+          const AppLogo(size: 44, ring: true),
           const SizedBox(width: 12),
           Expanded(
             child: FittedBox(
@@ -91,6 +110,7 @@ class BrandedAppBar extends StatelessWidget implements PreferredSizeWidget {
                 style: const TextStyle(
                   fontSize: 22,
                   fontWeight: FontWeight.bold,
+                  color: Colors.white,
                 ),
               ),
             ),

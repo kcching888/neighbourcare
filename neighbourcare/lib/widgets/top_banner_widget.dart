@@ -2,7 +2,9 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../l10n/app_localizations.dart';
 import '../services/auth_service.dart';
+import '../services/font_size_provider.dart';
 import '../pages/client_profile_page.dart';
+import 'app_logo.dart';
 
 import 'package:supabase_flutter/supabase_flutter.dart';
 
@@ -31,7 +33,7 @@ class TopBannerWidget extends StatelessWidget implements PreferredSizeWidget {
   });
 
   @override
-  Size get preferredSize => const Size.fromHeight(kToolbarHeight);
+  Size get preferredSize => const Size.fromHeight(kBrandBarHeight);
 
   @override
   Widget build(BuildContext context) {
@@ -39,46 +41,70 @@ class TopBannerWidget extends StatelessWidget implements PreferredSizeWidget {
     final authService = context.watch<AuthService>();
     final isSignedIn = authService.session != null;
     final loginName = authService.loginName ?? authService.email;
+    final isWide = MediaQuery.sizeOf(context).width >= 600;
 
     // Obtain user session from Supabase
     final user = Supabase.instance.client.auth.currentUser;
-    
-    // Explicitly derived from AuthService state; will cleanly show account_circle for clients and business for providers
-   final bool showProviderIcon = isSignedIn && 
-      (isProvider || 
-       authService.isProvider || 
-       user?.userMetadata?['role'] == 'provider' || 
-       user?.userMetadata?['is_provider'] == true);
+
+    final bool showProviderIcon = isSignedIn &&
+        (isProvider ||
+            authService.isProvider ||
+            user?.userMetadata?['role'] == 'provider' ||
+            user?.userMetadata?['is_provider'] == true);
+
+    // Font presets come from FontSizeProvider so the banner menu and the
+    // home settings sheet always use the same values.
+    final presetValues = FontSizeProvider.presets.values.toList();
 
     return AppBar(
-      backgroundColor: const Color(0xFF0C7A6C),
+      toolbarHeight: kBrandBarHeight,
+      backgroundColor: kBrandBarColor,
       foregroundColor: Colors.white,
       elevation: 0,
       centerTitle: false,
+      automaticallyImplyLeading: false,
+      leadingWidth: canPop ? 72 : 0,
+      titleSpacing: canPop ? 0 : 16,
+      iconTheme: const IconThemeData(size: 32, color: Colors.white),
+      actionsIconTheme: const IconThemeData(size: 30, color: Colors.white),
       leading: canPop
           ? IconButton(
-              icon: const Icon(Icons.arrow_back, size: 28),
+              icon: const Icon(Icons.arrow_back, size: 34),
               padding: const EdgeInsets.all(12),
               constraints: const BoxConstraints(
-                minWidth: 48,
-                minHeight: 48,
+                minWidth: 64,
+                minHeight: 64,
               ),
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               onPressed: () => Navigator.of(context).maybePop(),
             )
           : null,
-      title: Text(
-        title,
-        style: TextStyle(
-          fontSize: 18 * fontScale,
-          fontWeight: FontWeight.bold,
-          color: Colors.white,
-        ),
+      title: Row(
+        children: [
+          const AppLogo(size: 44, ring: true),
+          const SizedBox(width: 12),
+          Expanded(
+            child: FittedBox(
+              fit: BoxFit.scaleDown,
+              alignment: Alignment.centerLeft,
+              child: Text(
+                title,
+                maxLines: 1,
+                style: const TextStyle(
+                  fontSize: 20,
+                  fontWeight: FontWeight.bold,
+                  color: Colors.white,
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
       actions: [
         if (showProviderIcon)
           IconButton(
-            icon: const Icon(Icons.business_center_outlined),
+            icon: const Icon(Icons.business_center_outlined, size: 30),
+            constraints: const BoxConstraints(minWidth: 56, minHeight: 56),
             tooltip: 'Provider Portal',
             onPressed: onProviderPortalPressed,
           ),
@@ -96,31 +122,36 @@ class TopBannerWidget extends StatelessWidget implements PreferredSizeWidget {
                   );
                 },
                 child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 130),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
-                          isProvider ? Icons.business : Icons.account_circle, 
-                          size: 18, 
+                          isProvider ? Icons.business : Icons.account_circle,
+                          size: 30,
                           color: Colors.white,
                         ),
-                        const SizedBox(width: 4),
-                        Flexible(
-                          child: Text(
-                            loginName ?? AppLocalizations.of(context)!.signedInFallback,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            style: const TextStyle(
-                              color: Colors.white,
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              decoration: TextDecoration.underline,
+                        // Name is shown on wide screens only, so phones keep
+                        // room for the title and a big back button.
+                        if (isWide) ...[
+                          const SizedBox(width: 4),
+                          Flexible(
+                            child: Text(
+                              loginName ??
+                                  AppLocalizations.of(context)!.signedInFallback,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                color: Colors.white,
+                                fontSize: 13,
+                                fontWeight: FontWeight.w600,
+                                decoration: TextDecoration.underline,
+                              ),
                             ),
                           ),
-                        ),
+                        ],
                       ],
                     ),
                   ),
@@ -130,22 +161,24 @@ class TopBannerWidget extends StatelessWidget implements PreferredSizeWidget {
           ),
         if (onRefresh != null)
           IconButton(
-            icon: const Icon(Icons.refresh, size: 24),
+            icon: const Icon(Icons.refresh, size: 30),
             padding: const EdgeInsets.all(10),
             constraints: const BoxConstraints(
-              minWidth: 48,
-              minHeight: 48,
+              minWidth: 56,
+              minHeight: 56,
             ),
             tooltip: AppLocalizations.of(context)!.refreshTooltip,
             onPressed: onRefresh,
           ),
         if (extraActions != null)
           IconTheme.merge(
-            data: const IconThemeData(color: Colors.white),
+            data: const IconThemeData(color: Colors.white, size: 30),
             child: Row(mainAxisSize: MainAxisSize.min, children: extraActions!),
           ),
         PopupMenuButton<String>(
-          icon: const Icon(Icons.more_vert, size: 26, color: Colors.white),
+          icon: const Icon(Icons.more_vert, size: 32, color: Colors.white),
+          iconSize: 32,
+          padding: const EdgeInsets.all(12),
           tooltip: AppLocalizations.of(context)!.optionsTooltip,
           itemBuilder: (BuildContext context) {
             return [
@@ -162,12 +195,26 @@ class TopBannerWidget extends StatelessWidget implements PreferredSizeWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceEvenly,
+                    Wrap(
+                      alignment: WrapAlignment.spaceEvenly,
+                      spacing: 6,
+                      runSpacing: 6,
                       children: [
-                        _buildFontScaleButton(context, AppLocalizations.of(context)!.fontSizeSmall, 1.00),
-                        _buildFontScaleButton(context, AppLocalizations.of(context)!.fontSizeNormal, 1.20),
-                        _buildFontScaleButton(context, AppLocalizations.of(context)!.fontSizeLarge, 1.40),
+                        _buildFontScaleButton(
+                          context,
+                          AppLocalizations.of(context)!.fontSizeSmall,
+                          presetValues[0],
+                        ),
+                        _buildFontScaleButton(
+                          context,
+                          AppLocalizations.of(context)!.fontSizeNormal,
+                          presetValues[1],
+                        ),
+                        _buildFontScaleButton(
+                          context,
+                          AppLocalizations.of(context)!.fontSizeLarge,
+                          presetValues[2],
+                        ),
                       ],
                     ),
                     const Divider(),
@@ -321,7 +368,7 @@ class TopBannerWidget extends StatelessWidget implements PreferredSizeWidget {
       label: Text(
         label,
         style: TextStyle(
-          fontSize: 12,
+          fontSize: 13,
           color: isSelected ? Colors.white : Colors.black,
         ),
       ),

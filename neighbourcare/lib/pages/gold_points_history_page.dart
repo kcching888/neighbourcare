@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../services/gold_point_log.dart';
 import '../services/auth_service.dart';
+import '../widgets/app_logo.dart';
 
 class GoldPointsHistoryPage extends StatefulWidget {
   const GoldPointsHistoryPage({super.key});
@@ -47,9 +48,8 @@ class _GoldPointsHistoryPageState extends State<GoldPointsHistoryPage> {
     final goldBalance = context.watch<AuthService>().goldPoint;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Gold Points History'),
-        centerTitle: true,
+      appBar: BrandedAppBar(
+        title: 'Golld Points History',
       ),
       body: RefreshIndicator(
         onRefresh: _refreshData,
