@@ -1,12 +1,11 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../l10n/app_localizations.dart';
 
 import 'package:provider/provider.dart';
-import '../services/locale_provider.dart';
-import '../services/font_size_provider.dart';
 import '../services/traffic_service.dart';
 import '../services/local_savings_service.dart';
 import '../services/job_list_service.dart';
@@ -15,7 +14,6 @@ import '../services/auth_service.dart';
 
 import '../widgets/top_banner_widget.dart';
 
-import 'login_page.dart';
 import 'traffic_page.dart';
 import 'local_savings_page.dart';
 import 'category_forum_page.dart';
@@ -30,8 +28,6 @@ class DiscoverCalgaryPage extends StatefulWidget {
 }
 
 class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
-  final GlobalKey<ScaffoldState> _scaffoldKey = GlobalKey<ScaffoldState>();
-
   final _trafficService = TrafficService();
   final _localSavingsService = LocalSavingsService();
   final _weatherService = WeatherService();
@@ -157,116 +153,31 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
 
   @override
   Widget build(BuildContext context) {
-    final localeProvider = Provider.of<LocaleProvider>(context);
-    final fontSizeProvider = Provider.of<FontSizeProvider>(context);
     final authService = Provider.of<AuthService>(context);
 
-    final isMobile = MediaQuery.of(context).size.width < 700;
-
     return Scaffold(
-      key: _scaffoldKey,
       backgroundColor: const Color(0xFFF8F7F4),
-      appBar: PreferredSize(
-        preferredSize: const Size.fromHeight(kToolbarHeight),
-        child: Row(
-          children: [
-            if (isMobile)
-              IconButton(
-                icon: const Icon(Icons.menu),
-                onPressed: () => _scaffoldKey.currentState?.openDrawer(),
-              ),
-            Expanded(
-              child: TopBannerWidget(
-                title: AppLocalizations.of(context)?.calgaryCommunityHub ?? 'NeighbourCare',
-                fontScale: fontSizeProvider.scaleFactor,
-                isProvider: authService.isProvider,
-                onLanguageChanged: (locale) {
-                  localeProvider.setLocale(locale);
-                },
-                onFontScaleChanged: (scale) {
-                  fontSizeProvider.setScaleFactor(scale);
-                },
-                onRefresh: () {
-                  _refresh();
-                },
-                onSignInPressed: () {
-                  Navigator.of(context).push(
-                    MaterialPageRoute(builder: (_) => const LoginPage()),
-                  );
-                },
-              ),
-            ),
-          ],
-        ),
+      appBar: TopBannerWidget(
+        title: AppLocalizations.of(context)?.calgaryCommunityHub ??
+            'NeighbourCare',
+        isProvider: authService.isProvider,
+        onRefresh: () {
+          _refresh();
+        },
       ),
-      drawer: isMobile
-          ? Drawer(
-              child: ListView(
-                padding: EdgeInsets.zero,
-                children: [
-                  DrawerHeader(
-                    decoration: const BoxDecoration(color: Color(0xFF092C4C)),
-                    child: Text(
-                      AppLocalizations.of(context)!.calgaryCommunityHub,
-                      style: const TextStyle(
-                        color: Colors.white,
-                        fontSize: 20,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.traffic),
-                    title: Text(AppLocalizations.of(context)!.traffic),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _openTrafficPage();
-                    },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.sell_outlined),
-                    title: Text(AppLocalizations.of(context)!.savings),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _openLocalSavingsPage();
-                    },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.forum_outlined),
-                    title: Text(AppLocalizations.of(context)!.community),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _openCommunityPosts();
-                    },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.home_outlined),
-                    title: Text(AppLocalizations.of(context)!.housing),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _openHousingPage();
-                    },
-                  ),
-                  ListTile(
-                    leading: const Icon(Icons.work_outline),
-                    title: Text(AppLocalizations.of(context)!.jobs),
-                    onTap: () {
-                      Navigator.pop(context);
-                      _openJobsPage();
-                    },
-                  ),
-                ],
-              ),
-            )
-          : null,
       body: RefreshIndicator(
         onRefresh: _refresh,
         child: FutureBuilder(
           future: Future.wait([_trafficFuture, _dealsFuture, _weatherFuture]),
           builder: (context, AsyncSnapshot<List<dynamic>> snapshot) {
-            final incidents = snapshot.hasData ? (snapshot.data![0] as List<TrafficIncident>) : <TrafficIncident>[];
-            final deals = snapshot.hasData ? (snapshot.data![1] as List<LocalDeal>) : <LocalDeal>[];
-            final weather = snapshot.hasData ? (snapshot.data![2] as WeatherInfo?) : null;
+            final incidents = snapshot.hasData
+                ? (snapshot.data![0] as List<TrafficIncident>)
+                : <TrafficIncident>[];
+            final deals = snapshot.hasData
+                ? (snapshot.data![1] as List<LocalDeal>)
+                : <LocalDeal>[];
+            final weather =
+                snapshot.hasData ? (snapshot.data![2] as WeatherInfo?) : null;
 
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -277,210 +188,184 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                         ? 24.0
                         : 16.0;
 
-                return ListView(
+                return CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
-                  padding: EdgeInsets.zero,
-                  children: [
-                    if (!isMobile)
-                      Container(
-                        color: const Color(0xFFFFFFFF),
-                        padding: EdgeInsets.symmetric(
-                          horizontal: horizontalPadding,
-                          vertical: 12,
-                        ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 1200),
-                            child: Wrap(
-                              spacing: 24,
-                              runSpacing: 8,
-                              crossAxisAlignment: WrapCrossAlignment.center,
+                  slivers: [
+                    // Photo hero stays pinned while the cards scroll beneath.
+                    SliverPersistentHeader(
+                      pinned: true,
+                      delegate: _HeroHeaderDelegate(
+                        onTrafficTap: _openTrafficPage,
+                        expandedHeight: 330,
+                      ),
+                    ),
+                    SliverToBoxAdapter(
+                      child: Center(
+                        child: ConstrainedBox(
+                          constraints: const BoxConstraints(maxWidth: 1200),
+                          child: Padding(
+                            padding: EdgeInsets.fromLTRB(
+                              horizontalPadding,
+                              28,
+                              horizontalPadding,
+                              32,
+                            ),
+                            child: Column(
+                              crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  AppLocalizations.of(context)!.calgaryCommunityHub,
+                                  AppLocalizations.of(context)!
+                                      .exploreNeighbourCare,
                                   style: const TextStyle(
                                     color: Color(0xFF092C4C),
-                                    fontWeight: FontWeight.w700,
+                                    fontWeight: FontWeight.w800,
+                                    fontSize: 26,
+                                  ),
+                                ),
+                                const SizedBox(height: 6),
+                                Text(
+                                  AppLocalizations.of(context)!.exploreSubtitle,
+                                  style: TextStyle(
+                                    color: Colors.grey.shade700,
+                                    height: 1.4,
                                     fontSize: 18,
                                   ),
                                 ),
-                                _QuickLink(
-                                  label: AppLocalizations.of(context)!.traffic,
-                                  onTap: _openTrafficPage,
+                                const SizedBox(height: 18),
+                                LayoutBuilder(
+                                  builder: (context, gridConstraints) {
+                                    final width = gridConstraints.maxWidth;
+
+                                    final crossAxisCount = width >= 1100
+                                        ? 3
+                                        : width >= 650
+                                            ? 2
+                                            : 1;
+
+                                    final childAspectRatio = width >= 1100
+                                        ? 1.15
+                                        : width >= 650
+                                            ? 1.10
+                                            : 1.25;
+
+                                    return GridView.count(
+                                      crossAxisCount: crossAxisCount,
+                                      shrinkWrap: true,
+                                      physics:
+                                          const NeverScrollableScrollPhysics(),
+                                      crossAxisSpacing: 16,
+                                      mainAxisSpacing: 16,
+                                      childAspectRatio: childAspectRatio,
+                                      children: [
+                                        _TrafficHubCard(
+                                          incidents: incidents,
+                                          isLoading: snapshot.connectionState ==
+                                              ConnectionState.waiting,
+                                          onTap: _openTrafficPage,
+                                        ),
+                                        _LocalSavingsHubCard(
+                                          deals: deals,
+                                          isLoading: snapshot.connectionState ==
+                                              ConnectionState.waiting,
+                                          onTap: _openLocalSavingsPage,
+                                        ),
+                                        _WeatherHubCard(
+                                          weather: weather,
+                                          isLoading: snapshot.connectionState ==
+                                              ConnectionState.waiting,
+                                          onTap: _openWeatherPosts,
+                                        ),
+                                        _CategoryPreviewHubCard(
+                                          category: 'dining',
+                                          title: AppLocalizations.of(context)!
+                                              .diningPostsTitle,
+                                          icon: Icons.restaurant_outlined,
+                                          accentColor: const Color(0xFF9C4221),
+                                          backgroundColor:
+                                              const Color(0xFFFBEAE3),
+                                          onTap: _openDiningPosts,
+                                        ),
+                                        _CategoryPreviewHubCard(
+                                          category: 'diy',
+                                          title: AppLocalizations.of(context)!
+                                              .diyHomeTitle,
+                                          icon: Icons.home_repair_service_outlined,
+                                          accentColor: const Color(0xFF4D7C0F),
+                                          backgroundColor:
+                                              const Color(0xFFEEF6E2),
+                                          onTap: _openDiyPosts,
+                                        ),
+                                        _CommunityHubCard(
+                                          onTap: _openCommunityPosts,
+                                        ),
+                                        _HousingHubCard(
+                                          onTap: _openHousingPage,
+                                        ),
+                                        _JobHubCard(
+                                          onTap: _openJobsPage,
+                                        ),
+                                        _HubCard(
+                                          icon: Icons.storefront_outlined,
+                                          title: AppLocalizations.of(context)!
+                                              .marketplace,
+                                          subtitle: AppLocalizations.of(context)!
+                                              .marketplaceSubtitle,
+                                          accentColor: const Color(0xFF8A5A00),
+                                          backgroundColor:
+                                              const Color(0xFFFFF8D9),
+                                          onTap: () {
+                                            _showComingSoon(
+                                              AppLocalizations.of(context)!
+                                                  .marketplace,
+                                            );
+                                          },
+                                        ),
+                                      ],
+                                    );
+                                  },
                                 ),
-                                _QuickLink(
-                                  label: AppLocalizations.of(context)!.savings,
-                                  onTap: _openLocalSavingsPage,
+                                const SizedBox(height: 24),
+                                Container(
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFFFFFF),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(
+                                      color: const Color(0xFFE1E5EA),
+                                    ),
+                                  ),
+                                  child: Row(
+                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    children: [
+                                      const Icon(
+                                        Icons.favorite_outline,
+                                        color: Color(0xFFB54708),
+                                      ),
+                                      const SizedBox(width: 12),
+                                      Expanded(
+                                        child: Text(
+                                          AppLocalizations.of(context)!
+                                              .aboutNeighbourCare,
+                                          style: TextStyle(
+                                            color: Colors.grey.shade700,
+                                            height: 1.4,
+                                            fontSize: 18,
+                                          ),
+                                        ),
+                                      ),
+                                    ],
+                                  ),
                                 ),
-                                _QuickLink(
-                                  label: AppLocalizations.of(context)!.community,
-                                  onTap: _openCommunityPosts,
-                                ),
-                                _QuickLink(
-                                  label: AppLocalizations.of(context)!.housing,
-                                  onTap: _openHousingPage,
-                                ),
-                                _QuickLink(
-                                  label: AppLocalizations.of(context)!.jobs,
-                                  onTap: _openJobsPage,
+                                const SizedBox(height: 18),
+                                Text(
+                                  AppLocalizations.of(context)!.trafficSourceNote,
+                                  style: TextStyle(
+                                    fontSize: 12,
+                                    color: Colors.grey.shade600,
+                                  ),
                                 ),
                               ],
                             ),
-                          ),
-                        ),
-                      ),
-                    _HomeHero(
-                      onTrafficTap: _openTrafficPage,
-                    ),
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 1200),
-                        child: Padding(
-                          padding: EdgeInsets.fromLTRB(
-                            horizontalPadding,
-                            28,
-                            horizontalPadding,
-                            32,
-                          ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                AppLocalizations.of(context)!.exploreNeighbourCare,
-                                style: const TextStyle(
-                                  color: Color(0xFF092C4C),
-                                  fontWeight: FontWeight.w800,
-                                  fontSize: 26,
-                                ),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                AppLocalizations.of(context)!.exploreSubtitle,
-                                style: TextStyle(
-                                  color: Colors.grey.shade700,
-                                  height: 1.4,
-                                  fontSize: 18,
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-                              LayoutBuilder(
-                                builder: (context, gridConstraints) {
-                                  final width = gridConstraints.maxWidth;
-
-                                  final crossAxisCount = width >= 1100
-                                      ? 3
-                                      : width >= 650
-                                          ? 2
-                                          : 1;
-
-                                  final childAspectRatio = width >= 1100
-                                      ? 1.15
-                                      : width >= 650
-                                          ? 1.10
-                                          : 1.25;
-
-                                  return GridView.count(
-                                    crossAxisCount: crossAxisCount,
-                                    shrinkWrap: true,
-                                    physics: const NeverScrollableScrollPhysics(),
-                                    crossAxisSpacing: 16,
-                                    mainAxisSpacing: 16,
-                                    childAspectRatio: childAspectRatio,
-                                    children: [
-                                      _TrafficHubCard(
-                                        incidents: incidents,
-                                        isLoading: snapshot.connectionState == ConnectionState.waiting,
-                                        onTap: _openTrafficPage,
-                                      ),
-                                      _LocalSavingsHubCard(
-                                        deals: deals,
-                                        isLoading: snapshot.connectionState == ConnectionState.waiting,
-                                        onTap: _openLocalSavingsPage,
-                                      ),
-                                      _WeatherHubCard(
-                                        weather: weather,
-                                        isLoading: snapshot.connectionState == ConnectionState.waiting,
-                                        onTap: _openWeatherPosts,
-                                      ),
-                                      _CategoryPreviewHubCard(
-                                        category: 'dining',
-                                        title: AppLocalizations.of(context)!.diningPostsTitle,
-                                        icon: Icons.restaurant_outlined,
-                                        accentColor: const Color(0xFF9C4221),
-                                        backgroundColor: const Color(0xFFFBEAE3),
-                                        onTap: _openDiningPosts,
-                                      ),
-                                      _CategoryPreviewHubCard(
-                                        category: 'diy',
-                                        title: AppLocalizations.of(context)!.diyHomeTitle,
-                                        icon: Icons.home_repair_service_outlined,
-                                        accentColor: const Color(0xFF4D7C0F),
-                                        backgroundColor: const Color(0xFFEEF6E2),
-                                        onTap: _openDiyPosts,
-                                      ),
-                                      _CommunityHubCard(
-                                        onTap: _openCommunityPosts,
-                                      ),
-                                      _HousingHubCard(
-                                        onTap: _openHousingPage,
-                                      ),
-                                      _JobHubCard(
-                                        onTap: _openJobsPage,
-                                      ),
-                                      _HubCard(
-                                        icon: Icons.storefront_outlined,
-                                        title: AppLocalizations.of(context)!.marketplace,
-                                        subtitle: AppLocalizations.of(context)!.marketplaceSubtitle,
-                                        accentColor: const Color(0xFF8A5A00),
-                                        backgroundColor: const Color(0xFFFFF8D9),
-                                        onTap: () {
-                                          _showComingSoon(AppLocalizations.of(context)!.marketplace);
-                                        },
-                                      ),
-                                    ],
-                                  );
-                                },
-                              ),
-                              const SizedBox(height: 24),
-                              Container(
-                                padding: const EdgeInsets.all(16),
-                                decoration: BoxDecoration(
-                                  color: const Color(0xFFFFFFFF),
-                                  borderRadius: BorderRadius.circular(16),
-                                  border: Border.all(
-                                    color: const Color(0xFFE1E5EA),
-                                  ),
-                                ),
-                                child: Row(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    const Icon(
-                                      Icons.favorite_outline,
-                                      color: Color(0xFFB54708),
-                                    ),
-                                    const SizedBox(width: 12),
-                                    Expanded(
-                                      child: Text(
-                                        AppLocalizations.of(context)!.aboutNeighbourCare,
-                                        style: TextStyle(
-                                          color: Colors.grey.shade700,
-                                          height: 1.4,
-                                          fontSize: 18,
-                                        ),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              const SizedBox(height: 18),
-                              Text(
-                                AppLocalizations.of(context)!.trafficSourceNote,
-                                style: TextStyle(
-                                  fontSize: 12,
-                                  color: Colors.grey.shade600,
-                                ),
-                              ),
-                            ],
                           ),
                         ),
                       ),
@@ -496,18 +381,40 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
   }
 }
 
-class _HomeHero extends StatelessWidget {
+// Photo hero that stays pinned. It starts tall and shrinks to a slim strip
+// as the cards scroll underneath it.
+class _HeroHeaderDelegate extends SliverPersistentHeaderDelegate {
   final VoidCallback onTrafficTap;
+  final double expandedHeight;
 
-  const _HomeHero({
+  const _HeroHeaderDelegate({
     required this.onTrafficTap,
+    required this.expandedHeight,
   });
 
+  static const double _collapsedHeight = 120;
+
   @override
-  Widget build(BuildContext context) {
+  double get maxExtent => expandedHeight;
+
+  @override
+  double get minExtent => _collapsedHeight;
+
+  double _lerp(double a, double b, double t) => a + (b - a) * t;
+
+  @override
+  Widget build(
+    BuildContext context,
+    double shrinkOffset,
+    bool overlapsContent,
+  ) {
+    final range = expandedHeight - _collapsedHeight;
+    final t = (shrinkOffset / range).clamp(0.0, 1.0);
+    final fade = (1 - t * 1.8).clamp(0.0, 1.0);
+    final l10n = AppLocalizations.of(context)!;
+
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.fromLTRB(24, 64, 24, 64),
       decoration: BoxDecoration(
         image: DecorationImage(
           image: const AssetImage('assets/images/calgary_night.jpg'),
@@ -526,78 +433,113 @@ class _HomeHero extends StatelessWidget {
           end: Alignment.bottomRight,
         ),
       ),
-      child: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 1200),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                AppLocalizations.of(context)!.calgaryAlberta,
-                style: const TextStyle(
-                  color: Color(0xFFA8D9D2),
-                  fontSize: 16,
-                  fontWeight: FontWeight.w800,
-                  letterSpacing: 1.4,
-                ),
-              ),
-              const SizedBox(height: 20),
-              Text(
-                AppLocalizations.of(context)!.heroTitle,
-                style: const TextStyle(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w800,
-                  fontSize: 28,
-                  shadows: [
-                    Shadow(
-                      offset: Offset(0, 2),
-                      blurRadius: 6.0,
-                      color: Color(0xAA000000),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 10),
-              ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 620),
-                child: Text(
-                  AppLocalizations.of(context)!.heroSubtitle,
-                  style: const TextStyle(
-                    color: Colors.white,
-                    fontSize: 19,
-                    height: 1.5,
-                    fontWeight: FontWeight.w500,
-                    shadows: [
-                      Shadow(
-                        offset: Offset(0, 1),
-                        blurRadius: 4.0,
-                        color: Color(0xAA000000),
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          final contentWidth = math.min(constraints.maxWidth - 48, 1200.0);
+
+          return ClipRect(
+            child: Padding(
+              padding: EdgeInsets.only(top: _lerp(40, 14, t)),
+              child: OverflowBox(
+                alignment: Alignment.topCenter,
+                minHeight: 0,
+                maxHeight: double.infinity,
+                child: SizedBox(
+                  width: contentWidth,
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        l10n.calgaryAlberta,
+                        style: TextStyle(
+                          color: const Color(0xFFA8D9D2),
+                          fontSize: _lerp(16, 14, t),
+                          fontWeight: FontWeight.w800,
+                          letterSpacing: 1.4,
+                        ),
+                      ),
+                      SizedBox(height: _lerp(20, 6, t)),
+                      Text(
+                        l10n.heroTitle,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          color: Colors.white,
+                          fontWeight: FontWeight.w800,
+                          fontSize: _lerp(28, 20, t),
+                          shadows: const [
+                            Shadow(
+                              offset: Offset(0, 2),
+                              blurRadius: 6.0,
+                              color: Color(0xAA000000),
+                            ),
+                          ],
+                        ),
+                      ),
+                      Opacity(
+                        opacity: fade,
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            const SizedBox(height: 10),
+                            ConstrainedBox(
+                              constraints: const BoxConstraints(maxWidth: 620),
+                              child: Text(
+                                l10n.heroSubtitle,
+                                style: const TextStyle(
+                                  color: Colors.white,
+                                  fontSize: 19,
+                                  height: 1.5,
+                                  fontWeight: FontWeight.w500,
+                                  shadows: [
+                                    Shadow(
+                                      offset: Offset(0, 1),
+                                      blurRadius: 4.0,
+                                      color: Color(0xAA000000),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                            ),
+                            const SizedBox(height: 22),
+                            IgnorePointer(
+                              ignoring: t > 0.4,
+                              child: FilledButton.icon(
+                                onPressed: onTrafficTap,
+                                style: FilledButton.styleFrom(
+                                  backgroundColor: const Color(0xFFA8D9D2),
+                                  foregroundColor: const Color(0xFF092C4C),
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 18,
+                                    vertical: 14,
+                                  ),
+                                ),
+                                icon: const Icon(Icons.map_outlined),
+                                label: Text(l10n.getDirections),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ],
                   ),
                 ),
               ),
-              const SizedBox(height: 22),
-              FilledButton.icon(
-                onPressed: onTrafficTap,
-                style: FilledButton.styleFrom(
-                  backgroundColor: const Color(0xFFA8D9D2),
-                  foregroundColor: const Color(0xFF092C4C),
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 18,
-                    vertical: 14,
-                  ),
-                ),
-                icon: const Icon(Icons.map_outlined),
-                label: Text(AppLocalizations.of(context)!.getDirections),
-              ),
-            ],
-          ),
-        ),
+            ),
+          );
+        },
       ),
     );
   }
+
+  @override
+  bool shouldRebuild(covariant _HeroHeaderDelegate oldDelegate) {
+    return expandedHeight != oldDelegate.expandedHeight ||
+        onTrafficTap != oldDelegate.onTrafficTap;
+  }
 }
+
 
 class _HubCard extends StatelessWidget {
   final IconData icon;
