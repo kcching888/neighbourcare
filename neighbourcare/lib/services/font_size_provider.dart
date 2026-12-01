@@ -2,13 +2,13 @@ import 'package:flutter/material.dart';
 
 class FontSizeProvider extends ChangeNotifier {
   static const Map<String, double> presets = {
-    'Normal': 1.0,
-    'Large': 1.3,
-    'Extra Large': 1.6,
+    'Normal': 1.15,
+    'Large': 1.8,
+    'Extra Large': 2.2,
   };
 
   // Default to Large so text is readable on phones without any setup.
-  double _scaleFactor = 1.3;
+  double _scaleFactor = 1.8;
 
   double get scaleFactor => _scaleFactor;
 
