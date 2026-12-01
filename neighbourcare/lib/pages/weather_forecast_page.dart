@@ -3,6 +3,11 @@ import 'package:flutter/material.dart';
 import '../services/weather_service.dart';
 import '../utils/weather_colors.dart';
 
+// Current text scale (system setting x in-app setting), kept in a sane range.
+double _textScale(BuildContext context) {
+  return MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.6).toDouble();
+}
+
 class WeatherForecastPage extends StatelessWidget {
   const WeatherForecastPage({super.key});
 
@@ -44,6 +49,7 @@ class WeatherForecastPage extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(16),
                     child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.center,
                       children: [
                         Icon(
                           WeatherService.getWeatherIcon(weather.condition),
@@ -55,15 +61,21 @@ class WeatherForecastPage extends StatelessWidget {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text(
-                                '${weather.temp}°C',
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .headlineMedium
-                                    ?.copyWith(
-                                      fontWeight: FontWeight.bold,
-                                      fontSize: 40,
-                                    ),
+                              // Shrinks only if the number would overflow.
+                              FittedBox(
+                                fit: BoxFit.scaleDown,
+                                alignment: Alignment.centerLeft,
+                                child: Text(
+                                  '${weather.temp}°C',
+                                  maxLines: 1,
+                                  style: Theme.of(context)
+                                      .textTheme
+                                      .headlineMedium
+                                      ?.copyWith(
+                                        fontWeight: FontWeight.bold,
+                                        fontSize: 40,
+                                      ),
+                                ),
                               ),
                               Text(
                                 '${weather.condition} · Calgary, AB',
@@ -153,10 +165,14 @@ class _HourlyAreaChart extends StatelessWidget {
     required this.hourly,
   });
 
-  static const double slotWidth = 72;
-
   @override
   Widget build(BuildContext context) {
+    final scale = _textScale(context);
+
+    // Slot width, chart height and label sizes all grow with the font setting.
+    final slotWidth = 40 + 38 * scale;
+    final chartHeight = 150 + 70 * scale;
+
     final points = hourly.map((hour) {
       final cleaned = (hour['temp'] ?? '').replaceAll('°C', '').trim();
 
@@ -175,9 +191,13 @@ class _HourlyAreaChart extends StatelessWidget {
           scrollDirection: Axis.horizontal,
           child: SizedBox(
             width: points.length * slotWidth,
-            height: 240,
+            height: chartHeight,
             child: CustomPaint(
-              painter: _HourlyAreaPainter(points: points),
+              painter: _HourlyAreaPainter(
+                points: points,
+                scale: scale,
+                slotWidth: slotWidth,
+              ),
               child: const SizedBox.expand(),
             ),
           ),
@@ -189,8 +209,14 @@ class _HourlyAreaChart extends StatelessWidget {
 
 class _HourlyAreaPainter extends CustomPainter {
   final List<_HourPoint> points;
+  final double scale;
+  final double slotWidth;
 
-  _HourlyAreaPainter({required this.points});
+  _HourlyAreaPainter({
+    required this.points,
+    required this.scale,
+    required this.slotWidth,
+  });
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -202,11 +228,15 @@ class _HourlyAreaPainter extends CustomPainter {
     final maxTemp = temps.reduce((a, b) => a > b ? a : b);
     final range = (maxTemp - minTemp) == 0 ? 1.0 : (maxTemp - minTemp);
 
-    const chartTop = 52.0;
-    final chartBottom = size.height - 56.0;
+    // Font sizes already include the user's scale, so no extra scaler is used.
+    final tempFont = 18 * scale;
+    final timeFont = 14 * scale;
+    final dayFont = 12 * scale;
 
-    double xFor(int index) => (index * _HourlyAreaChart.slotWidth) +
-        (_HourlyAreaChart.slotWidth / 2);
+    final chartTop = 16 + 22 * scale;
+    final chartBottom = size.height - (12 + 30 * scale);
+
+    double xFor(int index) => (index * slotWidth) + (slotWidth / 2);
 
     double yFor(double temp) {
       final ratio = (temp - minTemp) / range;
@@ -219,7 +249,7 @@ class _HourlyAreaPainter extends CustomPainter {
       ..strokeWidth = 1;
 
     for (var i = 0; i <= points.length; i++) {
-      final x = i * _HourlyAreaChart.slotWidth;
+      final x = i * slotWidth;
       canvas.drawLine(
         Offset(x, 8),
         Offset(x, size.height - 8),
@@ -282,22 +312,22 @@ class _HourlyAreaPainter extends CustomPainter {
       baselinePaint,
     );
 
-    const tempStyle = TextStyle(
-      fontSize: 20,
+    final tempStyle = TextStyle(
+      fontSize: tempFont,
       fontWeight: FontWeight.w800,
-      color: Color(0xFF092C4C),
+      color: const Color(0xFF092C4C),
     );
 
-    const timeStyle = TextStyle(
-      fontSize: 15,
+    final timeStyle = TextStyle(
+      fontSize: timeFont,
       fontWeight: FontWeight.w600,
-      color: Color(0xFF344054),
+      color: const Color(0xFF344054),
     );
 
-    const dayStyle = TextStyle(
-      fontSize: 13,
+    final dayStyle = TextStyle(
+      fontSize: dayFont,
       fontWeight: FontWeight.w700,
-      color: Color(0xFF0C7A6C),
+      color: const Color(0xFF0C7A6C),
     );
 
     for (var i = 0; i < points.length; i++) {
@@ -315,7 +345,7 @@ class _HourlyAreaPainter extends CustomPainter {
 
       tempPainter.paint(
         canvas,
-        Offset(x - tempPainter.width / 2, y - 30),
+        Offset(x - tempPainter.width / 2, y - tempPainter.height - 4),
       );
 
       final timePainter = TextPainter(
@@ -325,7 +355,7 @@ class _HourlyAreaPainter extends CustomPainter {
 
       timePainter.paint(
         canvas,
-        Offset(x - timePainter.width / 2, chartBottom + 8),
+        Offset(x - timePainter.width / 2, chartBottom + 6),
       );
 
       final showDay = i == 0 || point.hour24 == 0;
@@ -338,7 +368,10 @@ class _HourlyAreaPainter extends CustomPainter {
 
         dayPainter.paint(
           canvas,
-          Offset(x - dayPainter.width / 2, chartBottom + 30),
+          Offset(
+            x - dayPainter.width / 2,
+            chartBottom + 6 + timePainter.height + 2,
+          ),
         );
       }
     }
@@ -346,7 +379,9 @@ class _HourlyAreaPainter extends CustomPainter {
 
   @override
   bool shouldRepaint(_HourlyAreaPainter oldDelegate) {
-    return oldDelegate.points != points;
+    return oldDelegate.points != points ||
+        oldDelegate.scale != scale ||
+        oldDelegate.slotWidth != slotWidth;
   }
 }
 
@@ -367,28 +402,67 @@ class _ForecastRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final highText = high.isEmpty ? '–' : high;
     final lowText = low.isEmpty ? '–' : low;
+    final iconSize = 34 * _textScale(context).clamp(1.0, 1.6);
 
-    return ListTile(
-      leading: Icon(
-        WeatherService.getWeatherIcon(condition),
-        color: weatherIconColor(condition),
-        size: 34,
-      ),
-      title: Text(
-        day,
-        style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
-      ),
-      subtitle: Text(
-        condition,
-        style: const TextStyle(fontSize: 16),
-      ),
-      trailing: Text(
-        '$highText / $lowText',
-        style: const TextStyle(
-          fontSize: 22,
-          fontWeight: FontWeight.w800,
-          color: Color(0xFF092C4C),
-        ),
+    // A plain Row/Column instead of ListTile: the row grows to fit the text,
+    // so temperatures are never clipped at large font sizes.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 4),
+            child: Icon(
+              WeatherService.getWeatherIcon(condition),
+              color: weatherIconColor(condition),
+              size: iconSize,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  day,
+                  style: const TextStyle(
+                    fontSize: 20,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  condition,
+                  style: const TextStyle(fontSize: 16),
+                ),
+                const SizedBox(height: 6),
+                Wrap(
+                  spacing: 16,
+                  runSpacing: 2,
+                  children: [
+                    Text(
+                      'High $highText',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF092C4C),
+                      ),
+                    ),
+                    Text(
+                      'Low $lowText',
+                      style: const TextStyle(
+                        fontSize: 20,
+                        fontWeight: FontWeight.w800,
+                        color: Color(0xFF344054),
+                      ),
+                    ),
+                  ],
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

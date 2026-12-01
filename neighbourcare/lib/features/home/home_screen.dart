@@ -603,7 +603,14 @@ class _StatusTile extends StatelessWidget {
             children: [
               Icon(icon, color: color),
               const SizedBox(height: 4),
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  title,
+                  maxLines: 1,
+                  style: Theme.of(context).textTheme.titleMedium,
+                ),
+              ),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
