@@ -187,7 +187,7 @@ class _HomeScreenState extends State<HomeScreen> {
                 dealCountFuture: _dealCountFuture,
               ),
             ),
-            const SliverToBoxAdapter(child: _CategoryChips()),
+           
 
             const SliverToBoxAdapter(
               child: _SectionHeader(

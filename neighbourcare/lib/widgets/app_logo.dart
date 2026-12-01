@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'banner_actions.dart';
+
 // Banner height used on every page (the Flutter default is 56).
 const double kBrandBarHeight = 80;
 const Color kBrandBarColor = Color(0xFF0C7A6C);
@@ -54,8 +56,43 @@ class AppLogo extends StatelessWidget {
   }
 }
 
-// Top banner for pages that don't use TopBannerWidget: big back button,
-// logo, then the title. Same colors and size as TopBannerWidget.
+// Logo + page title used inside every banner. The title's text scaling is
+// capped so a huge font setting can't push the icons off the banner.
+class BannerTitle extends StatelessWidget {
+  final String title;
+
+  const BannerTitle({super.key, required this.title});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        const AppLogo(size: 40, ring: true),
+        const SizedBox(width: 8),
+        Expanded(
+          child: MediaQuery.withClampedTextScaling(
+            maxScaleFactor: 1.3,
+            child: Text(
+              title,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 17,
+                height: 1.15,
+                fontWeight: FontWeight.bold,
+                color: Colors.white,
+              ),
+            ),
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+// Top banner for pages that don't use TopBannerWidget. Always shows the back
+// button (when possible), the logo, the title, and the notification and
+// menu buttons.
 class BrandedAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
@@ -83,41 +120,26 @@ class BrandedAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: Colors.white,
       elevation: 0,
       automaticallyImplyLeading: false,
-      leadingWidth: canGoBack ? 72 : 0,
-      titleSpacing: canGoBack ? 0 : 16,
+      leadingWidth: canGoBack ? 60 : 0,
+      titleSpacing: canGoBack ? 0 : 12,
       iconTheme: const IconThemeData(size: 32, color: Colors.white),
       actionsIconTheme: const IconThemeData(size: 32, color: Colors.white),
       leading: canGoBack
           ? IconButton(
               tooltip: 'Back',
               iconSize: 34,
-              constraints: const BoxConstraints(minWidth: 64, minHeight: 64),
+              padding: const EdgeInsets.all(12),
+              constraints: const BoxConstraints(minWidth: 60, minHeight: 64),
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.of(context).maybePop(),
             )
           : null,
-      title: Row(
-        children: [
-          const AppLogo(size: 44, ring: true),
-          const SizedBox(width: 12),
-          Expanded(
-            child: FittedBox(
-              fit: BoxFit.scaleDown,
-              alignment: Alignment.centerLeft,
-              child: Text(
-                title,
-                maxLines: 1,
-                style: const TextStyle(
-                  fontSize: 22,
-                  fontWeight: FontWeight.bold,
-                  color: Colors.white,
-                ),
-              ),
-            ),
-          ),
-        ],
-      ),
-      actions: actions,
+      title: BannerTitle(title: title),
+      actions: [
+        ...?actions,
+        ...bannerQuickActions(context),
+        const SizedBox(width: 4),
+      ],
       bottom: bottom,
     );
   }
