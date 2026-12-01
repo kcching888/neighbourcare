@@ -155,17 +155,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
     return Scaffold(
             appBar: BrandedAppBar(
-        title: 'NeighbourCare',
-        actions: [
-          IconButton(
-            onPressed: () {},
-            icon: const Icon(Icons.notifications_outlined),
-          ),
-          IconButton(
-            onPressed: () => showAppSettingsSheet(context),
-            icon: const Icon(Icons.settings_outlined),
-          ),
-        ],
+        title: 'NeighbourCare'
       ),
       body: SafeArea(
         child: CustomScrollView(

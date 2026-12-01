@@ -79,17 +79,17 @@ class TopBannerWidget extends StatelessWidget implements PreferredSizeWidget {
       elevation: 0,
       centerTitle: false,
       automaticallyImplyLeading: false,
-      leadingWidth: canPop ? 60 : 0,
+      leadingWidth: canPop ? 72 : 0,
       titleSpacing: canPop ? 0 : 12,
       iconTheme: const IconThemeData(size: 32, color: Colors.white),
       actionsIconTheme: const IconThemeData(size: 32, color: Colors.white),
       leading: canPop
           ? IconButton(
-              icon: const Icon(Icons.arrow_back, size: 34),
+              icon: const Icon(Icons.arrow_back, size: 38),
               padding: const EdgeInsets.all(12),
               constraints: const BoxConstraints(
-                minWidth: 60,
-                minHeight: 64,
+                minWidth: 72,
+                minHeight: 72,
               ),
               tooltip: MaterialLocalizations.of(context).backButtonTooltip,
               onPressed: () => Navigator.of(context).maybePop(),

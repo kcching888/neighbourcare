@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'banner_actions.dart';
 
 // Banner height used on every page (the Flutter default is 56).
-const double kBrandBarHeight = 80;
+const double kBrandBarHeight = 96;
 const Color kBrandBarColor = Color(0xFF0C7A6C);
 
 class AppLogo extends StatelessWidget {
@@ -57,7 +57,7 @@ class AppLogo extends StatelessWidget {
 }
 
 // Logo + page title used inside every banner. The title's text scaling is
-// capped so a huge font setting can't push the icons off the banner.
+// capped so a huge font setting can't push the menu button off the banner.
 class BannerTitle extends StatelessWidget {
   final String title;
 
@@ -67,8 +67,8 @@ class BannerTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const AppLogo(size: 40, ring: true),
-        const SizedBox(width: 8),
+        const AppLogo(size: 48, ring: true),
+        const SizedBox(width: 10),
         Expanded(
           child: MediaQuery.withClampedTextScaling(
             maxScaleFactor: 1.3,
@@ -77,7 +77,7 @@ class BannerTitle extends StatelessWidget {
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 17,
+                fontSize: 18,
                 height: 1.15,
                 fontWeight: FontWeight.bold,
                 color: Colors.white,
@@ -90,9 +90,8 @@ class BannerTitle extends StatelessWidget {
   }
 }
 
-// Top banner for pages that don't use TopBannerWidget. Always shows the back
-// button (when possible), the logo, the title, and the notification and
-// menu buttons.
+// Top banner for pages that don't use TopBannerWidget: big back button, logo,
+// title, and one large menu button.
 class BrandedAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final List<Widget>? actions;
@@ -120,16 +119,16 @@ class BrandedAppBar extends StatelessWidget implements PreferredSizeWidget {
       foregroundColor: Colors.white,
       elevation: 0,
       automaticallyImplyLeading: false,
-      leadingWidth: canGoBack ? 60 : 0,
+      leadingWidth: canGoBack ? 72 : 0,
       titleSpacing: canGoBack ? 0 : 12,
-      iconTheme: const IconThemeData(size: 32, color: Colors.white),
-      actionsIconTheme: const IconThemeData(size: 32, color: Colors.white),
+      iconTheme: const IconThemeData(size: 36, color: Colors.white),
+      actionsIconTheme: const IconThemeData(size: 36, color: Colors.white),
       leading: canGoBack
           ? IconButton(
               tooltip: 'Back',
-              iconSize: 34,
+              iconSize: 38,
               padding: const EdgeInsets.all(12),
-              constraints: const BoxConstraints(minWidth: 60, minHeight: 64),
+              constraints: const BoxConstraints(minWidth: 72, minHeight: 72),
               icon: const Icon(Icons.arrow_back),
               onPressed: () => Navigator.of(context).maybePop(),
             )
