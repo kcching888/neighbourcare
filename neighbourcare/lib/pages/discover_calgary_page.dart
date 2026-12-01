@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
@@ -196,7 +195,7 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                       pinned: true,
                       delegate: _HeroHeaderDelegate(
                         onTrafficTap: _openTrafficPage,
-                        expandedHeight: 330,
+                        height: screenWidth >= 700 ? 250 : 300,
                       ),
                     ),
                     SliverToBoxAdapter(
@@ -206,32 +205,13 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                           child: Padding(
                             padding: EdgeInsets.fromLTRB(
                               horizontalPadding,
-                              28,
+                              16,
                               horizontalPadding,
                               32,
                             ),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
-                                Text(
-                                  AppLocalizations.of(context)!
-                                      .exploreNeighbourCare,
-                                  style: const TextStyle(
-                                    color: Color(0xFF092C4C),
-                                    fontWeight: FontWeight.w800,
-                                    fontSize: 26,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                Text(
-                                  AppLocalizations.of(context)!.exploreSubtitle,
-                                  style: TextStyle(
-                                    color: Colors.grey.shade700,
-                                    height: 1.4,
-                                    fontSize: 18,
-                                  ),
-                                ),
-                                const SizedBox(height: 18),
                                 LayoutBuilder(
                                   builder: (context, gridConstraints) {
                                     final width = gridConstraints.maxWidth;
@@ -381,26 +361,22 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
   }
 }
 
-// Photo hero that stays pinned. It starts tall and shrinks to a slim strip
-// as the cards scroll underneath it.
+// Photo hero that stays pinned at a fixed height while the cards scroll
+// beneath it.
 class _HeroHeaderDelegate extends SliverPersistentHeaderDelegate {
   final VoidCallback onTrafficTap;
-  final double expandedHeight;
+  final double height;
 
   const _HeroHeaderDelegate({
     required this.onTrafficTap,
-    required this.expandedHeight,
+    required this.height,
   });
 
-  static const double _collapsedHeight = 120;
+  @override
+  double get maxExtent => height;
 
   @override
-  double get maxExtent => expandedHeight;
-
-  @override
-  double get minExtent => _collapsedHeight;
-
-  double _lerp(double a, double b, double t) => a + (b - a) * t;
+  double get minExtent => height;
 
   @override
   Widget build(
@@ -408,138 +384,129 @@ class _HeroHeaderDelegate extends SliverPersistentHeaderDelegate {
     double shrinkOffset,
     bool overlapsContent,
   ) {
-    final range = expandedHeight - _collapsedHeight;
-    final t = (shrinkOffset / range).clamp(0.0, 1.0);
-    final fade = (1 - t * 1.8).clamp(0.0, 1.0);
     final l10n = AppLocalizations.of(context)!;
 
-    return Container(
-      width: double.infinity,
-      decoration: BoxDecoration(
-        image: DecorationImage(
-          image: const AssetImage('assets/images/calgary_night.jpg'),
-          fit: BoxFit.cover,
-          colorFilter: ColorFilter.mode(
-            Colors.white.withValues(alpha: 0.45),
-            BlendMode.lighten,
+    // Cap text scaling so a huge font setting can't push the button out.
+    return MediaQuery.withClampedTextScaling(
+      maxScaleFactor: 1.15,
+      child: Container(
+        width: double.infinity,
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 20),
+        decoration: BoxDecoration(
+          image: DecorationImage(
+            image: const AssetImage('assets/images/calgary_night.jpg'),
+            fit: BoxFit.cover,
+            colorFilter: ColorFilter.mode(
+              Colors.white.withValues(alpha: 0.45),
+              BlendMode.lighten,
+            ),
+          ),
+          gradient: LinearGradient(
+            colors: [
+              const Color(0xFF092C4C).withValues(alpha: 0.3),
+              const Color(0xFF164B75).withValues(alpha: 0.7),
+            ],
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
           ),
         ),
-        gradient: LinearGradient(
-          colors: [
-            const Color(0xFF092C4C).withValues(alpha: 0.3),
-            const Color(0xFF164B75).withValues(alpha: 0.7),
-          ],
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ),
-      ),
-      child: LayoutBuilder(
-        builder: (context, constraints) {
-          final contentWidth = math.min(constraints.maxWidth - 48, 1200.0);
-
-          return ClipRect(
-            child: Padding(
-              padding: EdgeInsets.only(top: _lerp(40, 14, t)),
-              child: OverflowBox(
-                alignment: Alignment.topCenter,
-                minHeight: 0,
-                maxHeight: double.infinity,
-                child: SizedBox(
-                  width: contentWidth,
-                  child: Column(
-                    mainAxisSize: MainAxisSize.min,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        l10n.calgaryAlberta,
-                        style: TextStyle(
-                          color: const Color(0xFFA8D9D2),
-                          fontSize: _lerp(16, 14, t),
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.4,
+        child: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 1200),
+            child: SizedBox(
+              width: double.infinity,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    l10n.heroTitle,
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontWeight: FontWeight.w800,
+                      fontSize: 28,
+                      height: 1.15,
+                      shadows: [
+                        Shadow(
+                          offset: Offset(0, 2),
+                          blurRadius: 6.0,
+                          color: Color(0xAA000000),
                         ),
-                      ),
-                      SizedBox(height: _lerp(20, 6, t)),
-                      Text(
-                        l10n.heroTitle,
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          fontSize: _lerp(28, 20, t),
-                          shadows: const [
-                            Shadow(
-                              offset: Offset(0, 2),
-                              blurRadius: 6.0,
-                              color: Color(0xAA000000),
-                            ),
-                          ],
-                        ),
-                      ),
-                      Opacity(
-                        opacity: fade,
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            const SizedBox(height: 10),
-                            ConstrainedBox(
-                              constraints: const BoxConstraints(maxWidth: 620),
-                              child: Text(
-                                l10n.heroSubtitle,
-                                style: const TextStyle(
-                                  color: Colors.white,
-                                  fontSize: 19,
-                                  height: 1.5,
-                                  fontWeight: FontWeight.w500,
-                                  shadows: [
-                                    Shadow(
-                                      offset: Offset(0, 1),
-                                      blurRadius: 4.0,
-                                      color: Color(0xAA000000),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                            ),
-                            const SizedBox(height: 22),
-                            IgnorePointer(
-                              ignoring: t > 0.4,
-                              child: FilledButton.icon(
-                                onPressed: onTrafficTap,
-                                style: FilledButton.styleFrom(
-                                  backgroundColor: const Color(0xFFA8D9D2),
-                                  foregroundColor: const Color(0xFF092C4C),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: 18,
-                                    vertical: 14,
-                                  ),
-                                ),
-                                icon: const Icon(Icons.map_outlined),
-                                label: Text(l10n.getDirections),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
+                      ],
+                    ),
                   ),
-                ),
+                  const SizedBox(height: 10),
+                  // Full width, and no forced line break from the string.
+                  Text(
+                    l10n.heroSubtitle.replaceAll('\n', ' '),
+                    style: const TextStyle(
+                      color: Colors.white,
+                      fontSize: 19,
+                      height: 1.4,
+                      fontWeight: FontWeight.w500,
+                      shadows: [
+                        Shadow(
+                          offset: Offset(0, 1),
+                          blurRadius: 4.0,
+                          color: Color(0xAA000000),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  FilledButton.icon(
+                    onPressed: onTrafficTap,
+                    style: FilledButton.styleFrom(
+                      backgroundColor: const Color(0xFFA8D9D2),
+                      foregroundColor: const Color(0xFF092C4C),
+                      minimumSize: const Size(0, 52),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 20,
+                        vertical: 14,
+                      ),
+                      textStyle: const TextStyle(
+                        fontSize: 18,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    icon: const Icon(Icons.map_outlined, size: 26),
+                    label: Text(l10n.getDirections),
+                  ),
+                ],
               ),
             ),
-          );
-        },
+          ),
+        ),
       ),
     );
   }
 
   @override
   bool shouldRebuild(covariant _HeroHeaderDelegate oldDelegate) {
-    return expandedHeight != oldDelegate.expandedHeight ||
+    return height != oldDelegate.height ||
         onTrafficTap != oldDelegate.onTrafficTap;
   }
 }
 
+// Larger icon badge shared by every hub card.
+class _CardIcon extends StatelessWidget {
+  final IconData icon;
+  final Color color;
+
+  const _CardIcon({required this.icon, required this.color});
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.8),
+        borderRadius: BorderRadius.circular(16),
+      ),
+      child: Icon(icon, color: color, size: 36),
+    );
+  }
+}
 
 class _HubCard extends StatelessWidget {
   final IconData icon;
@@ -576,14 +543,7 @@ class _HubCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.72),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: Icon(icon, color: accentColor),
-                  ),
+                  _CardIcon(icon: icon, color: accentColor),
                   const Spacer(),
                   if (isLive)
                     Container(
@@ -612,7 +572,7 @@ class _HubCard extends StatelessWidget {
                     Icon(
                       Icons.arrow_forward,
                       color: accentColor,
-                      size: 19,
+                      size: 26,
                     ),
                 ],
               ),
@@ -663,41 +623,6 @@ class _HubCard extends StatelessWidget {
   }
 }
 
-class _QuickLink extends StatelessWidget {
-  final String label;
-  final VoidCallback onTap;
-
-  const _QuickLink({
-    required this.label,
-    required this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(8),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(
-          horizontal: 4,
-          vertical: 4,
-        ),
-        child: FittedBox(
-          fit: BoxFit.scaleDown,
-          child: Text(
-            label,
-            style: const TextStyle(
-              color: Color(0xFF265AA6),
-              fontWeight: FontWeight.w600,
-              fontSize: 17,
-            ),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _TrafficHubCard extends StatelessWidget {
   final List<TrafficIncident> rawIncidents;
   final bool isLoading;
@@ -737,16 +662,9 @@ class _TrafficHubCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withOpacity(0.72),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.traffic_outlined,
-                      color: Color(0xFF0C7A6C),
-                    ),
+                  const _CardIcon(
+                    icon: Icons.traffic_outlined,
+                    color: Color(0xFF0C7A6C),
                   ),
                   const Spacer(),
                   Container(
@@ -837,7 +755,8 @@ class _TrafficHubCard extends StatelessWidget {
                       ? AppLocalizations.of(context)!.viewDetails
                       : validIncidents.isEmpty
                           ? AppLocalizations.of(context)!.noActiveIncidents
-                          : AppLocalizations.of(context)!.activeIncidentsCount(validIncidents.length),
+                          : AppLocalizations.of(context)!
+                              .activeIncidentsCount(validIncidents.length),
                   style: const TextStyle(
                     color: Color(0xFF0C7A6C),
                     fontSize: 14,
@@ -881,24 +800,17 @@ class _LocalSavingsHubCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
+              const Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.sell_outlined,
-                      color: accentColor,
-                    ),
+                  _CardIcon(
+                    icon: Icons.sell_outlined,
+                    color: accentColor,
                   ),
-                  const Spacer(),
-                  const Icon(
+                  Spacer(),
+                  Icon(
                     Icons.arrow_forward,
                     color: accentColor,
-                    size: 19,
+                    size: 26,
                   ),
                 ],
               ),
@@ -955,7 +867,8 @@ class _LocalSavingsHubCard extends StatelessWidget {
                     ? AppLocalizations.of(context)!.viewAllGroceryDeals
                     : deals.isEmpty
                         ? AppLocalizations.of(context)!.noCurrentDeals
-                        : AppLocalizations.of(context)!.groceryDealsCount(deals.length),
+                        : AppLocalizations.of(context)!
+                            .groceryDealsCount(deals.length),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -995,24 +908,17 @@ class _HousingHubCard extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Row(
+              const Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(9),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.home_outlined,
-                      color: accentColor,
-                    ),
+                  _CardIcon(
+                    icon: Icons.home_outlined,
+                    color: accentColor,
                   ),
-                  const Spacer(),
-                  const Icon(
+                  Spacer(),
+                  Icon(
                     Icons.arrow_forward,
                     color: accentColor,
-                    size: 19,
+                    size: 26,
                   ),
                 ],
               ),
@@ -1083,24 +989,17 @@ class _CommunityHubCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  const Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.72),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.forum_outlined,
-                          color: accentColor,
-                        ),
+                      _CardIcon(
+                        icon: Icons.forum_outlined,
+                        color: accentColor,
                       ),
-                      const Spacer(),
-                      const Icon(
+                      Spacer(),
+                      Icon(
                         Icons.arrow_forward,
                         color: accentColor,
-                        size: 19,
+                        size: 26,
                       ),
                     ],
                   ),
@@ -1118,7 +1017,8 @@ class _CommunityHubCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (snapshot.connectionState == ConnectionState.waiting && previews.isEmpty)
+                        if (snapshot.connectionState == ConnectionState.waiting &&
+                            previews.isEmpty)
                           Text(
                             AppLocalizations.of(context)!.loadingDiscussions,
                             style: const TextStyle(fontSize: 15),
@@ -1149,7 +1049,8 @@ class _CommunityHubCard extends StatelessWidget {
                   Text(
                     communityPosts.isEmpty
                         ? AppLocalizations.of(context)!.joinConversation
-                        : AppLocalizations.of(context)!.discussionsCount(communityPosts.length),
+                        : AppLocalizations.of(context)!
+                            .discussionsCount(communityPosts.length),
                     style: const TextStyle(
                       color: accentColor,
                       fontSize: 15,
@@ -1209,24 +1110,17 @@ class _JobHubCardState extends State<_JobHubCard> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Row(
+                  const Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withValues(alpha: 0.72),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: const Icon(
-                          Icons.work_outline,
-                          color: accentColor,
-                        ),
+                      _CardIcon(
+                        icon: Icons.work_outline,
+                        color: accentColor,
                       ),
-                      const Spacer(),
-                      const Icon(
+                      Spacer(),
+                      Icon(
                         Icons.arrow_forward,
                         color: accentColor,
-                        size: 19,
+                        size: 26,
                       ),
                     ],
                   ),
@@ -1244,7 +1138,8 @@ class _JobHubCardState extends State<_JobHubCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (snapshot.connectionState == ConnectionState.waiting && previews.isEmpty)
+                        if (snapshot.connectionState == ConnectionState.waiting &&
+                            previews.isEmpty)
                           Text(
                             AppLocalizations.of(context)!.loadingJobs,
                             style: const TextStyle(fontSize: 15),
@@ -1280,7 +1175,8 @@ class _JobHubCardState extends State<_JobHubCard> {
                   Text(
                     jobs.isEmpty
                         ? AppLocalizations.of(context)!.browseOpenings
-                        : AppLocalizations.of(context)!.jobOpeningsCount(jobs.length),
+                        : AppLocalizations.of(context)!
+                            .jobOpeningsCount(jobs.length),
                     style: const TextStyle(
                       color: accentColor,
                       fontSize: 15,
@@ -1343,19 +1239,12 @@ class _CategoryPreviewHubCard extends StatelessWidget {
                 children: [
                   Row(
                     children: [
-                      Container(
-                        padding: const EdgeInsets.all(9),
-                        decoration: BoxDecoration(
-                          color: Colors.white.withOpacity(0.72),
-                          borderRadius: BorderRadius.circular(12),
-                        ),
-                        child: Icon(icon, color: accentColor),
-                      ),
+                      _CardIcon(icon: icon, color: accentColor),
                       const Spacer(),
                       Icon(
                         Icons.arrow_forward,
                         color: accentColor,
-                        size: 19,
+                        size: 26,
                       ),
                     ],
                   ),
@@ -1377,7 +1266,8 @@ class _CategoryPreviewHubCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (snapshot.connectionState == ConnectionState.waiting && previews.isEmpty)
+                        if (snapshot.connectionState == ConnectionState.waiting &&
+                            previews.isEmpty)
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             alignment: Alignment.centerLeft,
@@ -1421,7 +1311,8 @@ class _CategoryPreviewHubCard extends StatelessWidget {
                     child: Text(
                       categoryPosts.isEmpty
                           ? AppLocalizations.of(context)!.shareAnUpdate
-                          : AppLocalizations.of(context)!.categoryPostsCount(categoryPosts.length),
+                          : AppLocalizations.of(context)!
+                              .categoryPostsCount(categoryPosts.length),
                       style: TextStyle(
                         color: accentColor,
                         fontSize: 15,
@@ -1468,16 +1359,9 @@ class _WeatherHubCard extends StatelessWidget {
             children: [
               Row(
                 children: [
-                  Container(
-                    padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.72),
-                      borderRadius: BorderRadius.circular(12),
-                    ),
-                    child: const Icon(
-                      Icons.cloud_outlined,
-                      color: accentColor,
-                    ),
+                  const _CardIcon(
+                    icon: Icons.cloud_outlined,
+                    color: accentColor,
                   ),
                   const Spacer(),
                   Container(
