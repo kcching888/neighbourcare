@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/weather_service.dart';
 import '../utils/weather_colors.dart';
-import '../widgets/app_logo.dart'
+import '../widgets/app_logo.dart';
 
 // Current text scale (system setting x in-app setting), kept in a sane range.
 double _textScale(BuildContext context) {
