@@ -58,6 +58,11 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         textTheme: GoogleFonts.notoSansTextTheme(),
         fontFamilyFallback: const ['AppFallbackFont', 'Roboto', 'sans-serif'],
+         appBarTheme: const AppBarTheme(
+          toolbarHeight: 80,
+          iconTheme: IconThemeData(size: 32),
+          actionsIconTheme: IconThemeData(size: 32),
+        ),
       ),
       locale: localeProvider.locale,
       supportedLocales: AppLocalizations.supportedLocales,

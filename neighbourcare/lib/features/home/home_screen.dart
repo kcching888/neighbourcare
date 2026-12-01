@@ -16,6 +16,7 @@ import '../../services/weather_service.dart';
 import '../../utils/weather_colors.dart';
 import '../../widgets/community_picker_dialog.dart';
 import '../../widgets/app_settings_sheet.dart';
+import '../../widgets/app_logo.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -153,14 +154,14 @@ class _HomeScreenState extends State<HomeScreen> {
     final community = _community;
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('NeighbourCare'),
+            appBar: BrandedAppBar(
+        title: 'NeighbourCare',
         actions: [
           IconButton(
             onPressed: () {},
             icon: const Icon(Icons.notifications_outlined),
           ),
-                    IconButton(
+          IconButton(
             onPressed: () => showAppSettingsSheet(context),
             icon: const Icon(Icons.settings_outlined),
           ),

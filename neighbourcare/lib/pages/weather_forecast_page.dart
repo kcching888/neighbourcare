@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../services/weather_service.dart';
 import '../utils/weather_colors.dart';
+import '../widgets/app_logo.dart'
 
 // Current text scale (system setting x in-app setting), kept in a sane range.
 double _textScale(BuildContext context) {
@@ -16,9 +17,7 @@ class WeatherForecastPage extends StatelessWidget {
     final weatherService = WeatherService();
 
     return Scaffold(
-      appBar: AppBar(
-        title: const Text('Weather forecast'),
-      ),
+      appBar: const BrandedAppBar(title: 'Weather forecast'),
       body: SafeArea(
         child: FutureBuilder<WeatherInfo>(
           future: weatherService.fetchCurrentWeather(),
