@@ -3,7 +3,7 @@ import 'package:flutter/material.dart';
 import 'banner_actions.dart';
 
 // Banner height used on every page (the Flutter default is 56).
-const double kBrandBarHeight = 96;
+const double kBrandBarHeight = 104;
 const Color kBrandBarColor = Color(0xFF0C7A6C);
 
 class AppLogo extends StatelessWidget {
@@ -67,19 +67,19 @@ class BannerTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const AppLogo(size: 48, ring: true),
-        const SizedBox(width: 10),
+        const AppLogo(size: 62, ring: true),
+        const SizedBox(width: 12),
         Expanded(
           child: MediaQuery.withClampedTextScaling(
-            maxScaleFactor: 1.3,
+            maxScaleFactor: 1.2,
             child: Text(
               title,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: const TextStyle(
-                fontSize: 18,
-                height: 1.15,
-                fontWeight: FontWeight.bold,
+                fontSize: 24,
+                height: 1.1,
+                fontWeight: FontWeight.w800,
                 color: Colors.white,
               ),
             ),

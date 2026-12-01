@@ -13,10 +13,8 @@ import '../../pages/weather_forecast_page.dart';
 import '../../services/community_service.dart';
 import '../../services/local_savings_service.dart' as savings;
 import '../../services/weather_service.dart';
-import '../../utils/weather_colors.dart';
-import '../../widgets/community_picker_dialog.dart';
-import '../../widgets/app_settings_sheet.dart';
 import '../../widgets/app_logo.dart';
+import '../../widgets/community_picker_dialog.dart';
 
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
@@ -154,9 +152,7 @@ class _HomeScreenState extends State<HomeScreen> {
     final community = _community;
 
     return Scaffold(
-            appBar: BrandedAppBar(
-        title: 'NeighbourCare'
-      ),
+      appBar: const BrandedAppBar(title: 'NeighbourCare'),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
@@ -177,7 +173,6 @@ class _HomeScreenState extends State<HomeScreen> {
                 dealCountFuture: _dealCountFuture,
               ),
             ),
-           
 
             const SliverToBoxAdapter(
               child: _SectionHeader(
@@ -354,9 +349,49 @@ class _HomeScreenState extends State<HomeScreen> {
         label: const Text('Post / Request'),
         icon: const Icon(Icons.add),
       ),
-      bottomNavigationBar: NavigationBar(
+      bottomNavigationBar: _HomeBottomNav(
         selectedIndex: _selectedIndex,
-        onDestinationSelected: _onTabSelected,
+        onSelected: _onTabSelected,
+      ),
+    );
+  }
+}
+
+class _HomeBottomNav extends StatelessWidget {
+  final int selectedIndex;
+  final ValueChanged<int> onSelected;
+
+  const _HomeBottomNav({
+    required this.selectedIndex,
+    required this.onSelected,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    const teal = Color(0xFF0C7A6C);
+    const grey = Color(0xFF475467);
+
+    return NavigationBarTheme(
+      data: NavigationBarThemeData(
+        height: 92,
+        backgroundColor: Colors.white,
+        indicatorColor: const Color(0xFFA8D9D2),
+        iconTheme: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return IconThemeData(size: 34, color: selected ? teal : grey);
+        }),
+        labelTextStyle: WidgetStateProperty.resolveWith((states) {
+          final selected = states.contains(WidgetState.selected);
+          return TextStyle(
+            fontSize: 15,
+            fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+            color: selected ? teal : grey,
+          );
+        }),
+      ),
+      child: NavigationBar(
+        selectedIndex: selectedIndex,
+        onDestinationSelected: onSelected,
         destinations: const [
           NavigationDestination(
             icon: Icon(Icons.home_outlined),
@@ -419,7 +454,18 @@ class _CommunityHeader extends StatelessWidget {
               ],
             ),
           ),
-          TextButton(onPressed: onChange, child: const Text('Change')),
+          TextButton(
+            onPressed: onChange,
+            style: TextButton.styleFrom(
+              minimumSize: const Size(72, 52),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              textStyle: const TextStyle(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+            child: const Text('Change'),
+          ),
         ],
       ),
     );
@@ -491,9 +537,7 @@ class _StatusTiles extends StatelessWidget {
                           ? '–'
                           : _tempLabel(weather.temp),
                   subtitle: weather?.condition ?? 'Weather',
-                  color: weather == null
-                      ? Colors.grey
-                      : weatherIconColor(weather.condition),
+                  color: Colors.orange,
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -594,14 +638,7 @@ class _StatusTile extends StatelessWidget {
             children: [
               Icon(icon, color: color),
               const SizedBox(height: 4),
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                child: Text(
-                  title,
-                  maxLines: 1,
-                  style: Theme.of(context).textTheme.titleMedium,
-                ),
-              ),
+              Text(title, style: Theme.of(context).textTheme.titleMedium),
               Text(
                 subtitle,
                 textAlign: TextAlign.center,
@@ -612,42 +649,6 @@ class _StatusTile extends StatelessWidget {
             ],
           ),
         ),
-      ),
-    );
-  }
-}
-
-class _CategoryChips extends StatelessWidget {
-  const _CategoryChips();
-
-  @override
-  Widget build(BuildContext context) {
-    const categories = [
-      'All',
-      'Traffic',
-      'Weather',
-      'Deals',
-      'Dining',
-      'Jobs',
-      'Events',
-      'Community',
-      'Services',
-    ];
-
-    return SizedBox(
-      height: 48,
-      child: ListView.separated(
-        padding: const EdgeInsets.symmetric(horizontal: 16),
-        scrollDirection: Axis.horizontal,
-        itemCount: categories.length,
-        separatorBuilder: (_, __) => const SizedBox(width: 8),
-        itemBuilder: (context, index) {
-          return ChoiceChip(
-            label: Text(categories[index]),
-            selected: index == 0,
-            onSelected: (_) {},
-          );
-        },
       ),
     );
   }
@@ -777,7 +778,7 @@ class _WeatherCard extends StatelessWidget {
                 children: [
                   Icon(
                     WeatherService.getWeatherIcon(weather.condition),
-                    color: weatherIconColor(weather.condition),
+                    color: Colors.orange,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
