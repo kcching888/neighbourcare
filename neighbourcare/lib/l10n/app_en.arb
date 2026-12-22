@@ -1753,5 +1753,9 @@
   "weatherLow": "Low {temp}",
   "@weatherLow": {
     "placeholders": { "temp": { "type": "String" } }
-  }
+  },
+
+  "snowLight": "Light Snow",
+  "snowModerate": "Snow",
+  "snowHeavy": "Heavy Snow"
 }

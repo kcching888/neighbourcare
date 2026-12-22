@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/home_models.dart';
 import '../../data/repositories/home_repository.dart';
@@ -11,6 +13,7 @@ import '../../pages/traffic_page.dart';
 import '../../pages/weather_forum_page.dart';
 import '../../pages/weather_forecast_page.dart';
 import '../../services/community_service.dart';
+import '../../services/dining_news_service.dart';
 import '../../services/local_savings_service.dart' as savings;
 import '../../services/weather_service.dart';
 import '../../widgets/app_logo.dart';
@@ -26,6 +29,7 @@ class HomeScreen extends StatefulWidget {
 class _HomeScreenState extends State<HomeScreen> {
   final HomeRepository _repository = HomeRepository();
   final CommunityService _communityService = CommunityService();
+  final DiningNewsService _diningNewsService = DiningNewsService();
   final WeatherService _weatherService = WeatherService();
   final savings.LocalSavingsService _savingsService =
       savings.LocalSavingsService();
@@ -38,6 +42,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<List<TrafficAlert>> _trafficFuture;
   late Future<List<LocalDeal>> _dealsFuture;
   late Future<List<ServiceProvider>> _providersFuture;
+  late Future<List<DiningNewsItem>> _diningNewsFuture;
   late Future<WeatherInfo> _weatherFuture;
   late Future<int?> _dealCountFuture;
 
@@ -47,6 +52,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _trafficFuture = _repository.getTrafficAlerts();
     _dealsFuture = _repository.getDeals();
     _providersFuture = _repository.getNearbyProviders();
+    _diningNewsFuture = _diningNewsService.fetchDiningNews(maxItems: 2);
     _weatherFuture = _weatherService.fetchCurrentWeather();
     _dealCountFuture = _loadDealCount();
     _loadCommunities();
@@ -68,8 +74,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
       if (!mounted) return false;
 
-      final saved =
-          communities.where((c) => c.code == savedCode).firstOrNull;
+      final saved = communities.where((c) => c.code == savedCode).firstOrNull;
 
       setState(() {
         _communities = communities;
@@ -124,19 +129,19 @@ class _HomeScreenState extends State<HomeScreen> {
     });
 
     if (index == 1) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const DiscoverCalgaryPage()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const DiscoverCalgaryPage()));
     } else if (index == 2) {
       _openPostSheet();
     } else if (index == 3) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const ServicesBookingPage()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const ServicesBookingPage()));
     } else if (index == 4) {
-      Navigator.of(context).push(
-        MaterialPageRoute(builder: (_) => const ClientProfilePage()),
-      );
+      Navigator.of(
+        context,
+      ).push(MaterialPageRoute(builder: (_) => const ClientProfilePage()));
     }
   }
 
@@ -199,7 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
 
                   return Column(
                     children: alerts
-                        .take(2)
+                        .take(5)
                         .map((alert) => _TrafficCard(alert: alert))
                         .toList(),
                   );
@@ -263,16 +268,92 @@ class _HomeScreenState extends State<HomeScreen> {
             const SliverToBoxAdapter(
               child: _SectionHeader(
                 title: 'Dining & food',
-                destination: WeatherForumPage(),
+                destination: WeatherForumPage(initialTabIndex: 1),
               ),
             ),
-            const SliverToBoxAdapter(
-              child: _DiningCard(
-                title: 'New Cantonese restaurant opened in NE Calgary',
-                author: 'Community',
-                timeAgo: '2 hours ago',
-                likes: 18,
-                comments: 6,
+            SliverToBoxAdapter(
+              child: StreamBuilder<List<Map<String, dynamic>>>(
+                stream: Supabase.instance.client
+                    .from('forumposts')
+                    .stream(primaryKey: ['id'])
+                    .eq('status', 'visible')
+                    .eq('category', 'dining')
+                    .order('created_at', ascending: false),
+                builder: (context, postSnapshot) {
+                  return FutureBuilder<List<DiningNewsItem>>(
+                    future: _diningNewsFuture,
+                    builder: (context, newsSnapshot) {
+                      final waiting =
+                          postSnapshot.connectionState ==
+                              ConnectionState.waiting &&
+                          newsSnapshot.connectionState ==
+                              ConnectionState.waiting;
+                      if (waiting) {
+                        return const Padding(
+                          padding: EdgeInsets.all(24),
+                          child: Center(child: CircularProgressIndicator()),
+                        );
+                      }
+
+                      final combined = <({DateTime timestamp, Widget card})>[];
+
+                      for (final post in postSnapshot.data ?? const []) {
+                        final title = (post['title'] ?? '').toString().trim();
+                        final neighbourhood = (post['neighbourhood'] ?? '')
+                            .toString()
+                            .trim();
+                        final createdAt = DateTime.tryParse(
+                          (post['created_at'] ?? '').toString(),
+                        );
+
+                        combined.add((
+                          timestamp:
+                              createdAt?.toUtc() ??
+                              DateTime.fromMillisecondsSinceEpoch(
+                                0,
+                                isUtc: true,
+                              ),
+                          card: _DiningCard(
+                            title: title.isEmpty ? 'Dining update' : title,
+                            location: neighbourhood.isEmpty
+                                ? 'Calgary'
+                                : neighbourhood,
+                            timeAgo: _formatTimeAgo(createdAt),
+                          ),
+                        ));
+                      }
+
+                      for (final item in newsSnapshot.data ?? const []) {
+                        combined.add((
+                          timestamp:
+                              item.publishedAt?.toUtc() ??
+                              DateTime.fromMillisecondsSinceEpoch(
+                                0,
+                                isUtc: true,
+                              ),
+                          card: _DiningNewsCard(item: item),
+                        ));
+                      }
+
+                      if (combined.isEmpty) {
+                        return const _EmptyCard(
+                          text: 'No dining & food posts yet.',
+                        );
+                      }
+
+                      combined.sort(
+                        (a, b) => b.timestamp.compareTo(a.timestamp),
+                      );
+
+                      return Column(
+                        children: combined
+                            .take(4)
+                            .map((entry) => entry.card)
+                            .toList(),
+                      );
+                    },
+                  );
+                },
               ),
             ),
 
@@ -307,9 +388,7 @@ class _HomeScreenState extends State<HomeScreen> {
             ),
 
             const SliverToBoxAdapter(
-              child: _SectionHeader(
-                title: 'Trusted nearby services',
-              ),
+              child: _SectionHeader(title: 'Trusted nearby services'),
             ),
             SliverToBoxAdapter(
               child: FutureBuilder<List<ServiceProvider>>(
@@ -361,10 +440,7 @@ class _HomeBottomNav extends StatelessWidget {
   final int selectedIndex;
   final ValueChanged<int> onSelected;
 
-  const _HomeBottomNav({
-    required this.selectedIndex,
-    required this.onSelected,
-  });
+  const _HomeBottomNav({required this.selectedIndex, required this.onSelected});
 
   @override
   Widget build(BuildContext context) {
@@ -398,10 +474,7 @@ class _HomeBottomNav extends StatelessWidget {
             selectedIcon: Icon(Icons.home),
             label: 'Home',
           ),
-          NavigationDestination(
-            icon: Icon(Icons.search),
-            label: 'Explore',
-          ),
+          NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
           NavigationDestination(
             icon: Icon(Icons.add_circle_outline),
             selectedIcon: Icon(Icons.add_circle),
@@ -447,8 +520,8 @@ class _CommunityHeader extends StatelessWidget {
                 Text(
                   communityName,
                   style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.bold,
-                      ),
+                    fontWeight: FontWeight.bold,
+                  ),
                 ),
                 Text(sector),
               ],
@@ -526,6 +599,13 @@ class _StatusTiles extends StatelessWidget {
                 final weather = snapshot.data;
                 final waiting =
                     snapshot.connectionState == ConnectionState.waiting;
+                final activeWarning =
+                    weather != null && weather.warnings.isNotEmpty
+                    ? weather.warnings.first
+                    : null;
+                final warningPalette = activeWarning != null
+                    ? weatherWarningPalette(activeWarning)
+                    : null;
 
                 return _StatusTile(
                   icon: weather == null
@@ -534,10 +614,17 @@ class _StatusTiles extends StatelessWidget {
                   title: waiting
                       ? '…'
                       : weather == null
-                          ? '–'
-                          : _tempLabel(weather.temp),
+                      ? '–'
+                      : _tempLabel(weather.temp),
                   subtitle: weather?.condition ?? 'Weather',
                   color: Colors.orange,
+                  borderColor: warningPalette?.border,
+                  alertIcon: warningPalette?.icon,
+                  alertIconColor: warningPalette?.fg,
+                  alertBgColor: warningPalette?.bg,
+                  onAlertTap: activeWarning != null
+                      ? () => showWeatherWarningDetails(context, activeWarning)
+                      : null,
                   onTap: () {
                     Navigator.of(context).push(
                       MaterialPageRoute(
@@ -562,15 +649,13 @@ class _StatusTiles extends StatelessWidget {
                   title: waiting
                       ? '…'
                       : snapshot.hasError
-                          ? '–'
-                          : '${snapshot.data?.length ?? 0}',
+                      ? '–'
+                      : '${snapshot.data?.length ?? 0}',
                   subtitle: 'Traffic alerts',
                   color: Colors.red,
                   onTap: () {
                     Navigator.of(context).push(
-                      MaterialPageRoute(
-                        builder: (_) => const TrafficPage(),
-                      ),
+                      MaterialPageRoute(builder: (_) => const TrafficPage()),
                     );
                   },
                 );
@@ -590,8 +675,8 @@ class _StatusTiles extends StatelessWidget {
                   title: waiting
                       ? '…'
                       : snapshot.data == null
-                          ? '–'
-                          : '${snapshot.data}',
+                      ? '–'
+                      : '${snapshot.data}',
                   subtitle: 'Deals',
                   color: Colors.green,
                   onTap: () {
@@ -617,6 +702,11 @@ class _StatusTile extends StatelessWidget {
   final String subtitle;
   final Color color;
   final VoidCallback onTap;
+  final Color? borderColor;
+  final IconData? alertIcon;
+  final Color? alertIconColor;
+  final Color? alertBgColor;
+  final VoidCallback? onAlertTap;
 
   const _StatusTile({
     required this.icon,
@@ -624,31 +714,76 @@ class _StatusTile extends StatelessWidget {
     required this.subtitle,
     required this.color,
     required this.onTap,
+    this.borderColor,
+    this.alertIcon,
+    this.alertIconColor,
+    this.alertBgColor,
+    this.onAlertTap,
   });
 
   @override
   Widget build(BuildContext context) {
     return Card(
-      child: InkWell(
-        borderRadius: BorderRadius.circular(12),
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(12),
-          child: Column(
-            children: [
-              Icon(icon, color: color),
-              const SizedBox(height: 4),
-              Text(title, style: Theme.of(context).textTheme.titleMedium),
-              Text(
-                subtitle,
-                textAlign: TextAlign.center,
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-                style: Theme.of(context).textTheme.bodySmall,
+      shape: borderColor != null
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: borderColor!, width: 1.5),
+            )
+          : null,
+      child: Stack(
+        children: [
+          InkWell(
+            borderRadius: BorderRadius.circular(12),
+            onTap: onTap,
+            child: SizedBox(
+              width: double.infinity,
+              child: Padding(
+                padding: const EdgeInsets.all(12),
+                child: Column(
+                  children: [
+                    Icon(icon, color: color),
+                    const SizedBox(height: 4),
+                    Text(title, style: Theme.of(context).textTheme.titleMedium),
+                    Text(
+                      subtitle,
+                      textAlign: TextAlign.center,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                      style: Theme.of(context).textTheme.bodySmall,
+                    ),
+                  ],
+                ),
               ),
-            ],
+            ),
           ),
-        ),
+          if (alertIcon != null && onAlertTap != null)
+            Positioned(
+              top: 4,
+              right: 4,
+              child: Tooltip(
+                message: 'Tap for weather alert details',
+                child: InkWell(
+                  borderRadius: BorderRadius.circular(12),
+                  onTap: onAlertTap,
+                  child: Container(
+                    padding: const EdgeInsets.all(4),
+                    decoration: BoxDecoration(
+                      color: alertBgColor ?? const Color(0xFFFFF8E1),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: borderColor ?? const Color(0xFFF9A825),
+                      ),
+                    ),
+                    child: Icon(
+                      alertIcon,
+                      size: 16,
+                      color: alertIconColor ?? const Color(0xFF795500),
+                    ),
+                  ),
+                ),
+              ),
+            ),
+        ],
       ),
     );
   }
@@ -669,17 +804,17 @@ class _SectionHeader extends StatelessWidget {
           Expanded(
             child: Text(
               title,
-              style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.bold,
-                  ),
+              style: Theme.of(
+                context,
+              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
             ),
           ),
           if (destination != null)
             TextButton(
               onPressed: () {
-                Navigator.of(context).push(
-                  MaterialPageRoute(builder: (_) => destination!),
-                );
+                Navigator.of(
+                  context,
+                ).push(MaterialPageRoute(builder: (_) => destination!));
               },
               child: const Text('See all'),
             ),
@@ -711,9 +846,9 @@ class _TrafficCard extends StatelessWidget {
         isThreeLine: distance != null,
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const TrafficPage()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const TrafficPage()));
         },
       ),
     );
@@ -759,9 +894,21 @@ class _WeatherCard extends StatelessWidget {
       for (final index in [0, 3, 6])
         if (index < weather.hourly.length) weather.hourly[index],
     ];
+    final activeWarning = weather.warnings.isNotEmpty
+        ? weather.warnings.first
+        : null;
+    final warningPalette = activeWarning != null
+        ? weatherWarningPalette(activeWarning)
+        : null;
 
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      shape: warningPalette != null
+          ? RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+              side: BorderSide(color: warningPalette.border, width: 1.5),
+            )
+          : null,
       child: InkWell(
         borderRadius: BorderRadius.circular(12),
         onTap: () {
@@ -774,6 +921,58 @@ class _WeatherCard extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
+              if (activeWarning != null && warningPalette != null) ...[
+                Material(
+                  color: warningPalette.bg,
+                  borderRadius: BorderRadius.circular(8),
+                  child: InkWell(
+                    borderRadius: BorderRadius.circular(8),
+                    onTap: () =>
+                        showWeatherWarningDetails(context, activeWarning),
+                    child: Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 10,
+                        vertical: 7,
+                      ),
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(8),
+                        border: Border.all(
+                          color: warningPalette.border,
+                          width: 1.2,
+                        ),
+                      ),
+                      child: Row(
+                        children: [
+                          Icon(
+                            warningPalette.icon,
+                            size: 18,
+                            color: warningPalette.fg,
+                          ),
+                          const SizedBox(width: 8),
+                          Expanded(
+                            child: Text(
+                              activeWarning['title'] ?? 'Weather Alert',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(
+                                color: warningPalette.fg,
+                                fontWeight: FontWeight.w700,
+                                fontSize: 13,
+                              ),
+                            ),
+                          ),
+                          Icon(
+                            Icons.chevron_right,
+                            size: 18,
+                            color: warningPalette.fg,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
               Row(
                 children: [
                   Icon(
@@ -849,14 +1048,59 @@ class _DealCard extends StatelessWidget {
         subtitle: Text(
           hasDistance
               ? '${deal.businessName} · ${deal.description}\n'
-                  '${deal.distanceKm.toStringAsFixed(1)} km away'
+                    '${deal.distanceKm.toStringAsFixed(1)} km away'
               : '${deal.businessName} · ${deal.description}',
         ),
         isThreeLine: hasDistance,
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const LocalSavingsPage()));
+        },
+      ),
+    );
+  }
+}
+
+String _formatTimeAgo(DateTime? timestamp) {
+  if (timestamp == null) return '';
+  final diff = DateTime.now().difference(timestamp.toLocal());
+  if (diff.inMinutes < 1) return 'Just now';
+  if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
+  if (diff.inHours < 24) return '${diff.inHours}h ago';
+  if (diff.inDays < 7) return '${diff.inDays}d ago';
+  final local = timestamp.toLocal();
+  return '${local.month}/${local.day}/${local.year}';
+}
+
+class _DiningCard extends StatelessWidget {
+  final String title;
+  final String location;
+  final String timeAgo;
+
+  const _DiningCard({
+    required this.title,
+    required this.location,
+    required this.timeAgo,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final subtitleParts = <String>[location, if (timeAgo.isNotEmpty) timeAgo];
+
+    return Card(
+      margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+      child: ListTile(
+        leading: const Icon(Icons.restaurant, color: Colors.deepOrange),
+        title: Text(title),
+        subtitle: Text(subtitleParts.join(' · ')),
+        trailing: const Icon(Icons.chevron_right),
+        onTap: () {
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const LocalSavingsPage()),
+            MaterialPageRoute(
+              builder: (_) => const WeatherForumPage(initialTabIndex: 1),
+            ),
           );
         },
       ),
@@ -864,37 +1108,38 @@ class _DealCard extends StatelessWidget {
   }
 }
 
-class _DiningCard extends StatelessWidget {
-  final String title;
-  final String author;
-  final String timeAgo;
-  final int likes;
-  final int comments;
+class _DiningNewsCard extends StatelessWidget {
+  final DiningNewsItem item;
 
-  const _DiningCard({
-    required this.title,
-    required this.author,
-    required this.timeAgo,
-    required this.likes,
-    required this.comments,
-  });
+  const _DiningNewsCard({required this.item});
+
+  Future<void> _openArticle(BuildContext context) async {
+    final uri = Uri.tryParse(item.link);
+    if (uri == null) return;
+
+    await launchUrl(
+      uri,
+      mode: LaunchMode.externalApplication,
+      webOnlyWindowName: '_blank',
+    );
+  }
 
   @override
   Widget build(BuildContext context) {
+    final timeAgo = _formatTimeAgo(item.publishedAt);
+    final subtitleParts = <String>[
+      item.source,
+      if (timeAgo.isNotEmpty) timeAgo,
+    ];
+
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ListTile(
-        leading: const Icon(Icons.restaurant, color: Colors.deepOrange),
-        title: Text(title),
-        subtitle: Text(
-          '$author · $timeAgo · $likes likes · $comments comments',
-        ),
-        trailing: const Icon(Icons.chevron_right),
-        onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const WeatherForumPage()),
-          );
-        },
+        leading: const Icon(Icons.article_outlined, color: Colors.deepOrange),
+        title: Text(item.title),
+        subtitle: Text(subtitleParts.join(' · ')),
+        trailing: const Icon(Icons.open_in_new, size: 18),
+        onTap: () => _openArticle(context),
       ),
     );
   }
@@ -924,9 +1169,9 @@ class _JobCard extends StatelessWidget {
         isThreeLine: true,
         trailing: const Icon(Icons.chevron_right),
         onTap: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const JobListPage()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const JobListPage()));
         },
       ),
     );
@@ -957,7 +1202,9 @@ class _EventCard extends StatelessWidget {
         trailing: Chip(label: Text(isFree ? 'Free' : 'Paid')),
         onTap: () {
           Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const WeatherForumPage()),
+            MaterialPageRoute(
+              builder: (_) => const WeatherForumPage(initialTabIndex: 1),
+            ),
           );
         },
       ),
@@ -1005,10 +1252,7 @@ class _EmptyCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-      child: Padding(
-        padding: const EdgeInsets.all(16),
-        child: Text(text),
-      ),
+      child: Padding(padding: const EdgeInsets.all(16), child: Text(text)),
     );
   }
 }

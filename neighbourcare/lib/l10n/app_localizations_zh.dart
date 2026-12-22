@@ -1360,6 +1360,15 @@ class AppLocalizationsZh extends AppLocalizations {
   String weatherLow(String temp) {
     return '最低 $temp';
   }
+
+  @override
+  String get snowLight => '小雪';
+
+  @override
+  String get snowModerate => '中雪';
+
+  @override
+  String get snowHeavy => '大雪';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2718,4 +2727,13 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String weatherLow(String temp) {
     return '最低 $temp';
   }
+
+  @override
+  String get snowLight => '小雪';
+
+  @override
+  String get snowModerate => '中雪';
+
+  @override
+  String get snowHeavy => '大雪';
 }

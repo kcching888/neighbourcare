@@ -18,6 +18,7 @@ import 'local_savings_page.dart';
 import 'category_forum_page.dart';
 import 'housing_page.dart';
 import 'job_list_page.dart';
+import 'weather_forecast_page.dart';
 
 class DiscoverCalgaryPage extends StatefulWidget {
   const DiscoverCalgaryPage({super.key});
@@ -42,7 +43,9 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
   }
 
   void _loadFutures() {
-    _trafficFuture = _trafficService.fetchCurrentIncidents().catchError((error) {
+    _trafficFuture = _trafficService.fetchCurrentIncidents().catchError((
+      error,
+    ) {
       debugPrint('Traffic fetch error in DiscoverPage: $error');
       return <TrafficIncident>[];
     });
@@ -67,29 +70,20 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
   }
 
   void _openTrafficPage() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const TrafficPage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const TrafficPage()));
   }
 
   void _openLocalSavingsPage() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const LocalSavingsPage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const LocalSavingsPage()));
   }
 
   void _openWeatherPosts() {
     Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => CategoryForumPage(
-          category: 'weather',
-          title: AppLocalizations.of(context)!.weatherUpdatesTitle,
-        ),
-      ),
+      MaterialPageRoute(builder: (context) => const WeatherForecastPage()),
     );
   }
 
@@ -127,27 +121,21 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
   }
 
   void _openHousingPage() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => const HousingPage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => const HousingPage()));
   }
 
   void _openJobsPage() {
-    Navigator.of(context).push(
-      MaterialPageRoute(
-        builder: (context) => JobListPage(),
-      ),
-    );
+    Navigator.of(
+      context,
+    ).push(MaterialPageRoute(builder: (context) => JobListPage()));
   }
 
   void _showComingSoon(String featureName) {
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text('$featureName is coming soon.'),
-      ),
-    );
+    ScaffoldMessenger.of(
+      context,
+    ).showSnackBar(SnackBar(content: Text('$featureName is coming soon.')));
   }
 
   @override
@@ -157,7 +145,8 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
     return Scaffold(
       backgroundColor: const Color(0xFFF8F7F4),
       appBar: TopBannerWidget(
-        title: AppLocalizations.of(context)?.calgaryCommunityHub ??
+        title:
+            AppLocalizations.of(context)?.calgaryCommunityHub ??
             'NeighbourCare',
         isProvider: authService.isProvider,
         onRefresh: () {
@@ -175,8 +164,9 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
             final deals = snapshot.hasData
                 ? (snapshot.data![1] as List<LocalDeal>)
                 : <LocalDeal>[];
-            final weather =
-                snapshot.hasData ? (snapshot.data![2] as WeatherInfo?) : null;
+            final weather = snapshot.hasData
+                ? (snapshot.data![2] as WeatherInfo?)
+                : null;
 
             return LayoutBuilder(
               builder: (context, constraints) {
@@ -184,8 +174,8 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                 final horizontalPadding = screenWidth >= 1200
                     ? 48.0
                     : screenWidth >= 650
-                        ? 24.0
-                        : 16.0;
+                    ? 24.0
+                    : 16.0;
 
                 return CustomScrollView(
                   physics: const AlwaysScrollableScrollPhysics(),
@@ -219,14 +209,14 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                                     final crossAxisCount = width >= 1100
                                         ? 3
                                         : width >= 650
-                                            ? 2
-                                            : 1;
+                                        ? 2
+                                        : 1;
 
                                     final childAspectRatio = width >= 1100
                                         ? 1.15
                                         : width >= 650
-                                            ? 1.10
-                                            : 1.25;
+                                        ? 1.10
+                                        : 1.25;
 
                                     return GridView.count(
                                       crossAxisCount: crossAxisCount,
@@ -239,40 +229,48 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                                       children: [
                                         _TrafficHubCard(
                                           incidents: incidents,
-                                          isLoading: snapshot.connectionState ==
+                                          isLoading:
+                                              snapshot.connectionState ==
                                               ConnectionState.waiting,
                                           onTap: _openTrafficPage,
                                         ),
                                         _LocalSavingsHubCard(
                                           deals: deals,
-                                          isLoading: snapshot.connectionState ==
+                                          isLoading:
+                                              snapshot.connectionState ==
                                               ConnectionState.waiting,
                                           onTap: _openLocalSavingsPage,
                                         ),
                                         _WeatherHubCard(
                                           weather: weather,
-                                          isLoading: snapshot.connectionState ==
+                                          isLoading:
+                                              snapshot.connectionState ==
                                               ConnectionState.waiting,
                                           onTap: _openWeatherPosts,
                                         ),
                                         _CategoryPreviewHubCard(
                                           category: 'dining',
-                                          title: AppLocalizations.of(context)!
-                                              .diningPostsTitle,
+                                          title: AppLocalizations.of(
+                                            context,
+                                          )!.diningPostsTitle,
                                           icon: Icons.restaurant_outlined,
                                           accentColor: const Color(0xFF9C4221),
-                                          backgroundColor:
-                                              const Color(0xFFFBEAE3),
+                                          backgroundColor: const Color(
+                                            0xFFFBEAE3,
+                                          ),
                                           onTap: _openDiningPosts,
                                         ),
                                         _CategoryPreviewHubCard(
                                           category: 'diy',
-                                          title: AppLocalizations.of(context)!
-                                              .diyHomeTitle,
-                                          icon: Icons.home_repair_service_outlined,
+                                          title: AppLocalizations.of(
+                                            context,
+                                          )!.diyHomeTitle,
+                                          icon: Icons
+                                              .home_repair_service_outlined,
                                           accentColor: const Color(0xFF4D7C0F),
-                                          backgroundColor:
-                                              const Color(0xFFEEF6E2),
+                                          backgroundColor: const Color(
+                                            0xFFEEF6E2,
+                                          ),
                                           onTap: _openDiyPosts,
                                         ),
                                         _CommunityHubCard(
@@ -281,22 +279,24 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                                         _HousingHubCard(
                                           onTap: _openHousingPage,
                                         ),
-                                        _JobHubCard(
-                                          onTap: _openJobsPage,
-                                        ),
+                                        _JobHubCard(onTap: _openJobsPage),
                                         _HubCard(
                                           icon: Icons.storefront_outlined,
-                                          title: AppLocalizations.of(context)!
-                                              .marketplace,
-                                          subtitle: AppLocalizations.of(context)!
-                                              .marketplaceSubtitle,
+                                          title: AppLocalizations.of(
+                                            context,
+                                          )!.marketplace,
+                                          subtitle: AppLocalizations.of(
+                                            context,
+                                          )!.marketplaceSubtitle,
                                           accentColor: const Color(0xFF8A5A00),
-                                          backgroundColor:
-                                              const Color(0xFFFFF8D9),
+                                          backgroundColor: const Color(
+                                            0xFFFFF8D9,
+                                          ),
                                           onTap: () {
                                             _showComingSoon(
-                                              AppLocalizations.of(context)!
-                                                  .marketplace,
+                                              AppLocalizations.of(
+                                                context,
+                                              )!.marketplace,
                                             );
                                           },
                                         ),
@@ -315,7 +315,8 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                                     ),
                                   ),
                                   child: Row(
-                                    crossAxisAlignment: CrossAxisAlignment.start,
+                                    crossAxisAlignment:
+                                        CrossAxisAlignment.start,
                                     children: [
                                       const Icon(
                                         Icons.favorite_outline,
@@ -324,8 +325,9 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                                       const SizedBox(width: 12),
                                       Expanded(
                                         child: Text(
-                                          AppLocalizations.of(context)!
-                                              .aboutNeighbourCare,
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.aboutNeighbourCare,
                                           style: TextStyle(
                                             color: Colors.grey.shade700,
                                             height: 1.4,
@@ -338,7 +340,9 @@ class _DiscoverCalgaryPageState extends State<DiscoverCalgaryPage> {
                                 ),
                                 const SizedBox(height: 18),
                                 Text(
-                                  AppLocalizations.of(context)!.trafficSourceNote,
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.trafficSourceNote,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey.shade600,
@@ -367,10 +371,7 @@ class _HeroHeaderDelegate extends SliverPersistentHeaderDelegate {
   final VoidCallback onTrafficTap;
   final double height;
 
-  const _HeroHeaderDelegate({
-    required this.onTrafficTap,
-    required this.height,
-  });
+  const _HeroHeaderDelegate({required this.onTrafficTap, required this.height});
 
   @override
   double get maxExtent => height;
@@ -569,11 +570,7 @@ class _HubCard extends StatelessWidget {
                       ),
                     )
                   else
-                    Icon(
-                      Icons.arrow_forward,
-                      color: accentColor,
-                      size: 26,
-                    ),
+                    Icon(Icons.arrow_forward, color: accentColor, size: 26),
                 ],
               ),
               const SizedBox(height: 12),
@@ -646,7 +643,7 @@ class _TrafficHubCard extends StatelessWidget {
           text != 'none';
     }).toList();
 
-    final previews = validIncidents.take(2).toList();
+    final previews = validIncidents.take(5).toList();
 
     return Material(
       color: const Color(0xFFE7F4F1),
@@ -754,9 +751,10 @@ class _TrafficHubCard extends StatelessWidget {
                   isLoading
                       ? AppLocalizations.of(context)!.viewDetails
                       : validIncidents.isEmpty
-                          ? AppLocalizations.of(context)!.noActiveIncidents
-                          : AppLocalizations.of(context)!
-                              .activeIncidentsCount(validIncidents.length),
+                      ? AppLocalizations.of(context)!.noActiveIncidents
+                      : AppLocalizations.of(
+                          context,
+                        )!.activeIncidentsCount(validIncidents.length),
                   style: const TextStyle(
                     color: Color(0xFF0C7A6C),
                     fontSize: 14,
@@ -802,16 +800,9 @@ class _LocalSavingsHubCard extends StatelessWidget {
             children: [
               const Row(
                 children: [
-                  _CardIcon(
-                    icon: Icons.sell_outlined,
-                    color: accentColor,
-                  ),
+                  _CardIcon(icon: Icons.sell_outlined, color: accentColor),
                   Spacer(),
-                  Icon(
-                    Icons.arrow_forward,
-                    color: accentColor,
-                    size: 26,
-                  ),
+                  Icon(Icons.arrow_forward, color: accentColor, size: 26),
                 ],
               ),
               const SizedBox(height: 8),
@@ -866,9 +857,10 @@ class _LocalSavingsHubCard extends StatelessWidget {
                 isLoading
                     ? AppLocalizations.of(context)!.viewAllGroceryDeals
                     : deals.isEmpty
-                        ? AppLocalizations.of(context)!.noCurrentDeals
-                        : AppLocalizations.of(context)!
-                            .groceryDealsCount(deals.length),
+                    ? AppLocalizations.of(context)!.noCurrentDeals
+                    : AppLocalizations.of(
+                        context,
+                      )!.groceryDealsCount(deals.length),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 style: const TextStyle(
@@ -888,9 +880,7 @@ class _LocalSavingsHubCard extends StatelessWidget {
 class _HousingHubCard extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _HousingHubCard({
-    required this.onTap,
-  });
+  const _HousingHubCard({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -910,16 +900,9 @@ class _HousingHubCard extends StatelessWidget {
             children: [
               const Row(
                 children: [
-                  _CardIcon(
-                    icon: Icons.home_outlined,
-                    color: accentColor,
-                  ),
+                  _CardIcon(icon: Icons.home_outlined, color: accentColor),
                   Spacer(),
-                  Icon(
-                    Icons.arrow_forward,
-                    color: accentColor,
-                    size: 26,
-                  ),
+                  Icon(Icons.arrow_forward, color: accentColor, size: 26),
                 ],
               ),
               const SizedBox(height: 12),
@@ -958,9 +941,7 @@ class _HousingHubCard extends StatelessWidget {
 class _CommunityHubCard extends StatelessWidget {
   final VoidCallback onTap;
 
-  const _CommunityHubCard({
-    required this.onTap,
-  });
+  const _CommunityHubCard({required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -991,16 +972,9 @@ class _CommunityHubCard extends StatelessWidget {
                 children: [
                   const Row(
                     children: [
-                      _CardIcon(
-                        icon: Icons.forum_outlined,
-                        color: accentColor,
-                      ),
+                      _CardIcon(icon: Icons.forum_outlined, color: accentColor),
                       Spacer(),
-                      Icon(
-                        Icons.arrow_forward,
-                        color: accentColor,
-                        size: 26,
-                      ),
+                      Icon(Icons.arrow_forward, color: accentColor, size: 26),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -1017,7 +991,8 @@ class _CommunityHubCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (snapshot.connectionState == ConnectionState.waiting &&
+                        if (snapshot.connectionState ==
+                                ConnectionState.waiting &&
                             previews.isEmpty)
                           Text(
                             AppLocalizations.of(context)!.loadingDiscussions,
@@ -1049,8 +1024,9 @@ class _CommunityHubCard extends StatelessWidget {
                   Text(
                     communityPosts.isEmpty
                         ? AppLocalizations.of(context)!.joinConversation
-                        : AppLocalizations.of(context)!
-                            .discussionsCount(communityPosts.length),
+                        : AppLocalizations.of(
+                            context,
+                          )!.discussionsCount(communityPosts.length),
                     style: const TextStyle(
                       color: accentColor,
                       fontSize: 15,
@@ -1070,9 +1046,7 @@ class _CommunityHubCard extends StatelessWidget {
 class _JobHubCard extends StatefulWidget {
   final VoidCallback onTap;
 
-  const _JobHubCard({
-    required this.onTap,
-  });
+  const _JobHubCard({required this.onTap});
 
   @override
   State<_JobHubCard> createState() => _JobHubCardState();
@@ -1112,16 +1086,9 @@ class _JobHubCardState extends State<_JobHubCard> {
                 children: [
                   const Row(
                     children: [
-                      _CardIcon(
-                        icon: Icons.work_outline,
-                        color: accentColor,
-                      ),
+                      _CardIcon(icon: Icons.work_outline, color: accentColor),
                       Spacer(),
-                      Icon(
-                        Icons.arrow_forward,
-                        color: accentColor,
-                        size: 26,
-                      ),
+                      Icon(Icons.arrow_forward, color: accentColor, size: 26),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -1138,7 +1105,8 @@ class _JobHubCardState extends State<_JobHubCard> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (snapshot.connectionState == ConnectionState.waiting &&
+                        if (snapshot.connectionState ==
+                                ConnectionState.waiting &&
                             previews.isEmpty)
                           Text(
                             AppLocalizations.of(context)!.loadingJobs,
@@ -1175,8 +1143,9 @@ class _JobHubCardState extends State<_JobHubCard> {
                   Text(
                     jobs.isEmpty
                         ? AppLocalizations.of(context)!.browseOpenings
-                        : AppLocalizations.of(context)!
-                            .jobOpeningsCount(jobs.length),
+                        : AppLocalizations.of(
+                            context,
+                          )!.jobOpeningsCount(jobs.length),
                     style: const TextStyle(
                       color: accentColor,
                       fontSize: 15,
@@ -1241,11 +1210,7 @@ class _CategoryPreviewHubCard extends StatelessWidget {
                     children: [
                       _CardIcon(icon: icon, color: accentColor),
                       const Spacer(),
-                      Icon(
-                        Icons.arrow_forward,
-                        color: accentColor,
-                        size: 26,
-                      ),
+                      Icon(Icons.arrow_forward, color: accentColor, size: 26),
                     ],
                   ),
                   const SizedBox(height: 12),
@@ -1266,7 +1231,8 @@ class _CategoryPreviewHubCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (snapshot.connectionState == ConnectionState.waiting &&
+                        if (snapshot.connectionState ==
+                                ConnectionState.waiting &&
                             previews.isEmpty)
                           FittedBox(
                             fit: BoxFit.scaleDown,
@@ -1311,8 +1277,9 @@ class _CategoryPreviewHubCard extends StatelessWidget {
                     child: Text(
                       categoryPosts.isEmpty
                           ? AppLocalizations.of(context)!.shareAnUpdate
-                          : AppLocalizations.of(context)!
-                              .categoryPostsCount(categoryPosts.length),
+                          : AppLocalizations.of(
+                              context,
+                            )!.categoryPostsCount(categoryPosts.length),
                       style: TextStyle(
                         color: accentColor,
                         fontSize: 15,

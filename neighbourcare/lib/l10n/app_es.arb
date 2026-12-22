@@ -411,5 +411,8 @@
     "weatherLow": "Mín {temp}",
     "@weatherLow": {
       "placeholders": { "temp": { "type": "String" } }
-    }
+    },
+    "snowLight": "Nieve ligera",
+    "snowModerate": "Nieve",
+    "snowHeavy": "Nieve intensa"
 }

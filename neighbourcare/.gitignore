@@ -1,3 +1,6 @@
+# Local secrets / environment config
+env.json
+
 # Miscellaneous
 *.class
 *.log

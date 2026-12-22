@@ -12,6 +12,7 @@ import 'pages/login_page.dart';
 import 'services/auth_service.dart';
 import 'services/locale_provider.dart';
 import 'services/font_size_provider.dart';
+import 'services/user_preferences_service.dart';
 
 import 'features/home/home_screen.dart';
 
@@ -34,6 +35,7 @@ Future<void> main() async {
         ChangeNotifierProvider(create: (_) => AuthService()),
         ChangeNotifierProvider(create: (_) => LocaleProvider()),
         ChangeNotifierProvider(create: (_) => FontSizeProvider()),
+        ChangeNotifierProvider(create: (_) => UserPreferencesService()),
       ],
       child: const MyApp(),
     ),
@@ -58,7 +60,7 @@ class MyApp extends StatelessWidget {
         useMaterial3: true,
         textTheme: GoogleFonts.notoSansTextTheme(),
         fontFamilyFallback: const ['AppFallbackFont', 'Roboto', 'sans-serif'],
-         appBarTheme: const AppBarTheme(
+        appBarTheme: const AppBarTheme(
           toolbarHeight: 80,
           iconTheme: IconThemeData(size: 32),
           actionsIconTheme: IconThemeData(size: 32),

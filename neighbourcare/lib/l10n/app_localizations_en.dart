@@ -1401,4 +1401,13 @@ class AppLocalizationsEn extends AppLocalizations {
   String weatherLow(String temp) {
     return 'Low $temp';
   }
+
+  @override
+  String get snowLight => 'Light Snow';
+
+  @override
+  String get snowModerate => 'Snow';
+
+  @override
+  String get snowHeavy => 'Heavy Snow';
 }

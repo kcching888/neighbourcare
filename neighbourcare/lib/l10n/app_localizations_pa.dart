@@ -1408,4 +1408,13 @@ class AppLocalizationsPa extends AppLocalizations {
   String weatherLow(String temp) {
     return 'کم از کم $temp';
   }
+
+  @override
+  String get snowLight => 'ہلکی برف';
+
+  @override
+  String get snowModerate => 'برف باری';
+
+  @override
+  String get snowHeavy => 'شدید برف';
 }

@@ -389,5 +389,8 @@
   "hourlyForecastTitle": "24小時天氣預報",
   "multiDayOutlookTitle": "多日展望",
   "weatherHigh": "最高 {temp}",
-  "weatherLow": "最低 {temp}"
+  "weatherLow": "最低 {temp}",
+  "snowLight": "小雪",
+  "snowModerate": "中雪",
+  "snowHeavy": "大雪"
 }

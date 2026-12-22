@@ -8,21 +8,21 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:provider/provider.dart';
 import '../services/locale_provider.dart';
 import '../services/font_size_provider.dart';
+import '../services/user_preferences_service.dart';
 import '../l10n/app_localizations.dart';
 
 import '../services/traffic_service.dart';
 import '../services/traffic_camera_service.dart';
 import '../services/construction_service.dart';
+import '../services/road_conditions_service.dart';
+import '../widgets/sign_in_prompt.dart';
 import '../widgets/traffic_cameras_section.dart';
 import '../services/community_service.dart';
 
 import '../widgets/top_banner_widget.dart';
 import 'login_page.dart';
 
-enum TrafficViewMode {
-  list,
-  map,
-}
+enum TrafficViewMode { list, map }
 
 class TrafficPage extends StatefulWidget {
   const TrafficPage({super.key});
@@ -35,14 +35,19 @@ class _TrafficPageState extends State<TrafficPage> {
   final _trafficService = TrafficService();
   final _constructionService = ConstructionService();
   final _cameraService = TrafficCameraService();
+  final _roadConditionsService = RoadConditionsService();
   final _communityService = CommunityService();
 
   late Future<List<TrafficIncident>> _trafficFuture;
   late Future<List<ConstructionDetour>> _constructionFuture;
   late Future<List<TrafficCamera>> _camerasFuture;
+  late Future<List<RoadConditionSegment>> _roadConditionsFuture;
 
   TrafficViewMode _viewMode = TrafficViewMode.list;
   String _selectedFilter = 'All';
+  bool _showRoadConditions = true;
+  bool _incidentsExpanded = false;
+  bool _prefsApplied = false;
   DateTime? _lastRefreshedAt;
 
   List<CommunityLocation> _communities = [];
@@ -54,6 +59,7 @@ class _TrafficPageState extends State<TrafficPage> {
     _trafficFuture = _trafficService.fetchCurrentIncidents();
     _constructionFuture = _constructionService.fetchDetours();
     _camerasFuture = _cameraService.fetchCameras();
+    _roadConditionsFuture = _roadConditionsService.fetchRoadConditions();
     _lastRefreshedAt = DateTime.now();
     _loadCommunities();
   }
@@ -67,8 +73,7 @@ class _TrafficPageState extends State<TrafficPage> {
 
       setState(() {
         _communities = communities;
-        _community =
-            communities.where((c) => c.code == savedCode).firstOrNull;
+        _community = communities.where((c) => c.code == savedCode).firstOrNull;
       });
     } catch (_) {
       // Community choice is optional; the page still works without it.
@@ -80,12 +85,14 @@ class _TrafficPageState extends State<TrafficPage> {
       _trafficFuture = _trafficService.fetchCurrentIncidents();
       _constructionFuture = _constructionService.fetchDetours();
       _camerasFuture = _cameraService.fetchCameras();
+      _roadConditionsFuture = _roadConditionsService.fetchRoadConditions();
       _lastRefreshedAt = DateTime.now();
     });
 
     await _trafficFuture;
     await _constructionFuture;
     await _camerasFuture;
+    await _roadConditionsFuture;
   }
 
   Future<void> _openOfficialReport() async {
@@ -102,7 +109,9 @@ class _TrafficPageState extends State<TrafficPage> {
     if (!opened && mounted) {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
-          content: Text(AppLocalizations.of(context)!.couldNotOpenTrafficReport),
+          content: Text(
+            AppLocalizations.of(context)!.couldNotOpenTrafficReport,
+          ),
         ),
       );
     }
@@ -177,7 +186,19 @@ class _TrafficPageState extends State<TrafficPage> {
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
-    final fontSizeProvider = Provider.of<FontSizeProvider>(context, listen: false);
+    final fontSizeProvider = Provider.of<FontSizeProvider>(
+      context,
+      listen: false,
+    );
+    final prefs = context.watch<UserPreferencesService>();
+
+    if (!_prefsApplied && prefs.isSignedIn && !prefs.isLoading) {
+      _prefsApplied = true;
+      _viewMode = prefs.trafficDefaultViewMode == 'map'
+          ? TrafficViewMode.map
+          : TrafficViewMode.list;
+      _showRoadConditions = prefs.trafficShowRoadConditions;
+    }
 
     return Scaffold(
       appBar: TopBannerWidget(
@@ -191,18 +212,16 @@ class _TrafficPageState extends State<TrafficPage> {
         },
         onRefresh: _refresh,
         onSignInPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const LoginPage()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const LoginPage()));
         },
       ),
       body: FutureBuilder<List<TrafficIncident>>(
         future: _trafficFuture,
         builder: (context, incidentSnapshot) {
           if (incidentSnapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (incidentSnapshot.hasError) {
@@ -211,25 +230,23 @@ class _TrafficPageState extends State<TrafficPage> {
 
           final incidents = incidentSnapshot.data ?? [];
 
-          final incidentTypes = incidents
-              .map((incident) => incident.incidentInfo.trim())
-              .where((type) => type.isNotEmpty)
-              .toSet()
-              .toList()
-            ..sort();
+          final incidentTypes =
+              incidents
+                  .map((incident) => incident.incidentInfo.trim())
+                  .where((type) => type.isNotEmpty)
+                  .toSet()
+                  .toList()
+                ..sort();
 
-          final filterOptions = [
-            'All',
-            ...incidentTypes,
-          ];
+          final filterOptions = ['All', ...incidentTypes];
 
           final filteredIncidents = _selectedFilter == 'All'
               ? List<TrafficIncident>.of(incidents)
               : incidents
-                  .where(
-                    (incident) => incident.incidentInfo == _selectedFilter,
-                  )
-                  .toList();
+                    .where(
+                      (incident) => incident.incidentInfo == _selectedFilter,
+                    )
+                    .toList();
 
           if (_community != null) {
             filteredIncidents.sort((a, b) {
@@ -285,8 +302,11 @@ class _TrafficPageState extends State<TrafficPage> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text(
-                                AppLocalizations.of(context)!.calgaryCommunityHubTraffic,
-                                style: Theme.of(context).textTheme.titleLarge?.copyWith(
+                                AppLocalizations.of(
+                                  context,
+                                )!.calgaryCommunityHubTraffic,
+                                style: Theme.of(context).textTheme.titleLarge
+                                    ?.copyWith(
                                       fontWeight: FontWeight.bold,
                                       color: const Color(0xFF0C7A6C),
                                     ),
@@ -357,20 +377,34 @@ class _TrafficPageState extends State<TrafficPage> {
                                 ButtonSegment<TrafficViewMode>(
                                   value: TrafficViewMode.list,
                                   icon: const Icon(Icons.view_list),
-                                  label: Text(AppLocalizations.of(context)!.listLabel),
+                                  label: Text(
+                                    AppLocalizations.of(context)!.listLabel,
+                                  ),
                                 ),
                                 ButtonSegment<TrafficViewMode>(
                                   value: TrafficViewMode.map,
                                   icon: const Icon(Icons.map),
-                                  label: Text(AppLocalizations.of(context)!.mapLabel),
+                                  label: Text(
+                                    AppLocalizations.of(context)!.mapLabel,
+                                  ),
                                 ),
                               ],
                               selected: {_viewMode},
-                              onSelectionChanged: (Set<TrafficViewMode> newSelection) {
-                                setState(() {
-                                  _viewMode = newSelection.first;
-                                });
-                              },
+                              onSelectionChanged:
+                                  (Set<TrafficViewMode> newSelection) {
+                                    final next = newSelection.first;
+                                    setState(() {
+                                      _viewMode = next;
+                                    });
+                                    if (prefs.isSignedIn) {
+                                      prefs.updateTraffic({
+                                        'defaultViewMode':
+                                            next == TrafficViewMode.map
+                                            ? 'map'
+                                            : 'list',
+                                      });
+                                    }
+                                  },
                             ),
                           ],
                         ),
@@ -397,37 +431,130 @@ class _TrafficPageState extends State<TrafficPage> {
                         ),
                         const SizedBox(height: 16),
 
-                        if (_viewMode == TrafficViewMode.map)
-                          _TrafficMap(
-                            incidents: filteredIncidents,
-                            detours: constructionDetours,
-                            cameras: cameras,
-                            formatDateTime: _formatDateTime,
-                          )
-                        else if (filteredIncidents.isEmpty)
-                          const _TrafficEmptyState()
-                        else
-                          ...filteredIncidents.map(
-                            (incident) => _TrafficIncidentCard(
-                              incident: incident,
-                              formatDateTime: _formatDateTime,
-                              distanceFromCommunity: _incidentDistanceKm(incident),
+                        if (_viewMode == TrafficViewMode.map) ...[
+                          FutureBuilder<List<RoadConditionSegment>>(
+                            future: _roadConditionsFuture,
+                            builder: (context, roadSnapshot) {
+                              return _TrafficMap(
+                                incidents: filteredIncidents,
+                                detours: constructionDetours,
+                                cameras: cameras,
+                                roadConditions: roadSnapshot.data ?? const [],
+                                showRoadConditions: _showRoadConditions,
+                                onToggleRoadConditions: (value) {
+                                  setState(() {
+                                    _showRoadConditions = value;
+                                  });
+                                  if (prefs.isSignedIn) {
+                                    prefs.updateTraffic({
+                                      'showRoadConditions': value,
+                                    });
+                                  }
+                                },
+                                formatDateTime: _formatDateTime,
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 20),
+                          TrafficCamerasSection(center: _community?.center),
+                        ] else ...[
+                          TrafficCamerasSection(center: _community?.center),
+                          const SizedBox(height: 20),
+                          Card(
+                            clipBehavior: Clip.antiAlias,
+                            child: Column(
+                              children: [
+                                InkWell(
+                                  onTap: () {
+                                    setState(() {
+                                      _incidentsExpanded = !_incidentsExpanded;
+                                    });
+                                  },
+                                  child: Padding(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 16,
+                                      vertical: 14,
+                                    ),
+                                    child: Row(
+                                      children: [
+                                        const Icon(
+                                          Icons.warning_amber_rounded,
+                                          color: Color(0xFFB54708),
+                                        ),
+                                        const SizedBox(width: 10),
+                                        Expanded(
+                                          child: Text(
+                                            'Traffic incidents (${filteredIncidents.length})',
+                                            style: Theme.of(context)
+                                                .textTheme
+                                                .titleMedium
+                                                ?.copyWith(
+                                                  fontWeight: FontWeight.bold,
+                                                  color: const Color(
+                                                    0xFF092C4C,
+                                                  ),
+                                                ),
+                                          ),
+                                        ),
+                                        Text(
+                                          _incidentsExpanded ? 'Hide' : 'Show',
+                                          style: const TextStyle(
+                                            color: Color(0xFF0C7A6C),
+                                            fontWeight: FontWeight.w600,
+                                          ),
+                                        ),
+                                        const SizedBox(width: 4),
+                                        Icon(
+                                          _incidentsExpanded
+                                              ? Icons.expand_less
+                                              : Icons.expand_more,
+                                          color: const Color(0xFF0C7A6C),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ),
+                                if (_incidentsExpanded) ...[
+                                  const Divider(height: 1),
+                                  Padding(
+                                    padding: const EdgeInsets.all(12),
+                                    child: filteredIncidents.isEmpty
+                                        ? const _TrafficEmptyState()
+                                        : Column(
+                                            children: filteredIncidents
+                                                .map(
+                                                  (incident) =>
+                                                      _TrafficIncidentCard(
+                                                        incident: incident,
+                                                        formatDateTime:
+                                                            _formatDateTime,
+                                                        distanceFromCommunity:
+                                                            _incidentDistanceKm(
+                                                              incident,
+                                                            ),
+                                                      ),
+                                                )
+                                                .toList(),
+                                          ),
+                                  ),
+                                ],
+                              ],
                             ),
                           ),
+                        ],
 
                         const SizedBox(height: 20),
 
                         // --- CONSTRUCTION DETOURS ---
                         _ConstructionSection(
                           detours: constructionDetours,
-                          isLoading: constructionSnapshot.connectionState ==
+                          isLoading:
+                              constructionSnapshot.connectionState ==
                               ConnectionState.waiting,
                           error: constructionSnapshot.error,
                           distanceFor: _detourDistanceKm,
                         ),
 
-                        const SizedBox(height: 20),
-                        TrafficCamerasSection(center: _community?.center),
                         const SizedBox(height: 8),
                         Card(
                           child: Padding(
@@ -436,22 +563,34 @@ class _TrafficPageState extends State<TrafficPage> {
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
-                                  AppLocalizations.of(context)!.officialSourceLabel,
-                                  style: const TextStyle(fontWeight: FontWeight.bold),
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.officialSourceLabel,
+                                  style: const TextStyle(
+                                    fontWeight: FontWeight.bold,
+                                  ),
                                 ),
                                 const SizedBox(height: 6),
                                 Text(
-                                  AppLocalizations.of(context)!.trafficDetailsWarning,
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.trafficDetailsWarning,
                                   style: TextStyle(color: Colors.grey.shade700),
                                 ),
                                 const SizedBox(height: 8),
                                 TextButton.icon(
                                   onPressed: _openOfficialReport,
                                   icon: const Icon(Icons.open_in_new),
-                                  label: Text(AppLocalizations.of(context)!.openCityTrafficReport),
+                                  label: Text(
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.openCityTrafficReport,
+                                  ),
                                 ),
                                 Text(
-                                  AppLocalizations.of(context)!.sourceCalgaryOpenData,
+                                  AppLocalizations.of(
+                                    context,
+                                  )!.sourceCalgaryOpenData,
                                   style: TextStyle(
                                     fontSize: 12,
                                     color: Colors.grey.shade600,
@@ -526,8 +665,7 @@ class _TrafficIncidentCard extends StatelessWidget {
         ? ''
         : ' · ${distanceFromCommunity!.toStringAsFixed(1)} km away';
 
-    final hasLocation =
-        incident.latitude != null && incident.longitude != null;
+    final hasLocation = incident.latitude != null && incident.longitude != null;
 
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
@@ -535,10 +673,7 @@ class _TrafficIncidentCard extends StatelessWidget {
         contentPadding: const EdgeInsets.all(16),
         leading: const CircleAvatar(
           backgroundColor: Color(0xFFFFF0E5),
-          child: Icon(
-            Icons.warning_amber_rounded,
-            color: Color(0xFFB54708),
-          ),
+          child: Icon(Icons.warning_amber_rounded, color: Color(0xFFB54708)),
         ),
         title: Text(
           location,
@@ -553,12 +688,10 @@ class _TrafficIncidentCard extends StatelessWidget {
               const SizedBox(height: 8),
               Text(
                 '${incident.quadrant.isEmpty ? 'Calgary' : '${incident.quadrant} Calgary'}'
+                ' · ${incident.source}'
                 ' · Updated ${formatDateTime(incident.modifiedDateTime)}'
                 '$distanceText',
-                style: TextStyle(
-                  fontSize: 12,
-                  color: Colors.grey.shade600,
-                ),
+                style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               if (hasLocation) ...[
                 const SizedBox(height: 4),
@@ -567,9 +700,7 @@ class _TrafficIncidentCard extends StatelessWidget {
                   child: TextButton.icon(
                     onPressed: () => _openDirections(context),
                     icon: const Icon(Icons.directions),
-                    label: Text(
-                      AppLocalizations.of(context)!.getDirections,
-                    ),
+                    label: Text(AppLocalizations.of(context)!.getDirections),
                   ),
                 ),
               ],
@@ -609,9 +740,7 @@ class _TrafficEmptyState extends StatelessWidget {
 class _TrafficErrorState extends StatelessWidget {
   final Future<void> Function() onRetry;
 
-  const _TrafficErrorState({
-    required this.onRetry,
-  });
+  const _TrafficErrorState({required this.onRetry});
 
   @override
   Widget build(BuildContext context) {
@@ -644,15 +773,25 @@ class _TrafficErrorState extends StatelessWidget {
 }
 
 class _TrafficMap extends StatelessWidget {
+  static const String _cartoApiKey = String.fromEnvironment(
+    'CARTO_BASEMAPS_API_KEY',
+  );
+
   final List<TrafficIncident> incidents;
   final List<ConstructionDetour> detours;
   final List<TrafficCamera> cameras;
+  final List<RoadConditionSegment> roadConditions;
+  final bool showRoadConditions;
+  final ValueChanged<bool> onToggleRoadConditions;
   final String Function(DateTime?) formatDateTime;
 
   const _TrafficMap({
     required this.incidents,
     required this.detours,
     required this.cameras,
+    required this.roadConditions,
+    required this.showRoadConditions,
+    required this.onToggleRoadConditions,
     required this.formatDateTime,
   });
 
@@ -686,28 +825,26 @@ class _TrafficMap extends StatelessWidget {
   Widget build(BuildContext context) {
     final mappableIncidents = incidents
         .where(
-          (incident) =>
-              incident.latitude != null && incident.longitude != null,
+          (incident) => incident.latitude != null && incident.longitude != null,
         )
         .toList();
 
     final mappableDetours = detours
-        .where(
-          (detour) =>
-              detour.latitude != null && detour.longitude != null,
-        )
+        .where((detour) => detour.latitude != null && detour.longitude != null)
         .toList();
 
     final mappableCameras = cameras
-        .where(
-          (camera) =>
-              camera.latitude != null && camera.longitude != null,
-        )
+        .where((camera) => camera.latitude != null && camera.longitude != null)
         .toList();
+
+    final visibleRoadConditions = showRoadConditions
+        ? roadConditions
+        : const <RoadConditionSegment>[];
 
     if (mappableIncidents.isEmpty &&
         mappableDetours.isEmpty &&
-        mappableCameras.isEmpty) {
+        mappableCameras.isEmpty &&
+        visibleRoadConditions.isEmpty) {
       return const _TrafficEmptyState();
     }
 
@@ -717,9 +854,22 @@ class _TrafficMap extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Wrap(
-          spacing: 16,
-          runSpacing: 4,
+          spacing: 12,
+          runSpacing: 6,
+          crossAxisAlignment: WrapCrossAlignment.center,
           children: [
+            FilterChip(
+              avatar: const Icon(Icons.ac_unit, size: 16),
+              label: Text(
+                roadConditions.isEmpty
+                    ? 'Road conditions'
+                    : 'Road conditions (${roadConditions.length})',
+                style: const TextStyle(fontSize: 12),
+              ),
+              selected: showRoadConditions,
+              onSelected: onToggleRoadConditions,
+              visualDensity: VisualDensity.compact,
+            ),
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
@@ -753,11 +903,7 @@ class _TrafficMap extends StatelessWidget {
             Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
-                  Icons.videocam,
-                  size: 18,
-                  color: Color(0xFF1565C0),
-                ),
+                const Icon(Icons.videocam, size: 18, color: Color(0xFF1565C0)),
                 const SizedBox(width: 4),
                 Text(
                   'Traffic camera (${mappableCameras.length})',
@@ -767,6 +913,47 @@ class _TrafficMap extends StatelessWidget {
             ),
           ],
         ),
+        if (showRoadConditions) ...[
+          const SizedBox(height: 6),
+          if (roadConditions.isNotEmpty)
+            Wrap(
+              spacing: 12,
+              runSpacing: 4,
+              children: [
+                const _RoadLegendItem(color: Color(0xFF2E7D32), label: 'Bare'),
+                const _RoadLegendItem(
+                  color: Color(0xFFF9A825),
+                  label: 'Partly covered',
+                ),
+                const _RoadLegendItem(
+                  color: Color(0xFF1976D2),
+                  label: 'Snow covered',
+                ),
+                const _RoadLegendItem(color: Color(0xFF8E24AA), label: 'Icy'),
+                const _RoadLegendItem(
+                  color: Color(0xFFC62828),
+                  label: 'Closed',
+                ),
+                if (roadConditions.any(
+                  (segment) => segment.level == RoadConditionLevel.unknown,
+                ))
+                  const _RoadLegendItem(
+                    color: Color(0xFF546E7A),
+                    label: 'Not reported',
+                  ),
+              ],
+            )
+          else if (!RoadConditionsService.isConfigured)
+            Text(
+              'Add ALBERTA_511_API_KEY in env.json to display 511 Alberta winter road conditions on the map.',
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+            )
+          else
+            Text(
+              'Road conditions unavailable here (511 Alberta blocks direct browser CORS requests on Web). Run on Windows/mobile or set ALBERTA_511_WINTER_ROADS_PROXY_URL in env.json.',
+              style: TextStyle(fontSize: 12, color: Colors.grey.shade700),
+            ),
+        ],
         const SizedBox(height: 8),
         SizedBox(
           height: 460,
@@ -779,18 +966,129 @@ class _TrafficMap extends StatelessWidget {
               ),
               children: [
                 TileLayer(
-                  urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  urlTemplate: showRoadConditions && _cartoApiKey.isNotEmpty
+                      ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}.png?key=$_cartoApiKey'
+                      : 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
+                  subdomains: showRoadConditions && _cartoApiKey.isNotEmpty
+                      ? const ['a', 'b', 'c', 'd']
+                      : const [],
                   userAgentPackageName: 'ca.neighbourcare.app',
                 ),
+
+                // --- ROAD CONDITIONS POLYLINE LAYER (511 ALBERTA) ---
+                if (visibleRoadConditions.isNotEmpty)
+                  PolylineLayer(
+                    polylines: [
+                      for (final segment in visibleRoadConditions)
+                        for (final line in segment.polylines)
+                          Polyline(
+                            points: line,
+                            color: segment.color.withValues(alpha: 0.85),
+                            strokeWidth: 5,
+                          ),
+                    ],
+                  ),
+
+                // --- ROAD CONDITION TAP MARKERS ---
+                if (visibleRoadConditions.isNotEmpty)
+                  MarkerLayer(
+                    markers: visibleRoadConditions
+                        .where((segment) => segment.midpoint != null)
+                        .map((segment) {
+                          return Marker(
+                            point: segment.midpoint!,
+                            width: 18,
+                            height: 18,
+                            child: GestureDetector(
+                              onTap: () {
+                                showModalBottomSheet<void>(
+                                  context: context,
+                                  showDragHandle: true,
+                                  builder: (sheetContext) {
+                                    return Padding(
+                                      padding: const EdgeInsets.all(20),
+                                      child: Wrap(
+                                        runSpacing: 10,
+                                        children: [
+                                          Text(
+                                            segment.roadwayName.isEmpty
+                                                ? 'Highway road condition'
+                                                : segment.roadwayName,
+                                            style: Theme.of(
+                                              sheetContext,
+                                            ).textTheme.titleLarge,
+                                          ),
+                                          if (segment
+                                              .locationDescription
+                                              .isNotEmpty)
+                                            Text(segment.locationDescription),
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 10,
+                                              vertical: 4,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: segment.color.withValues(
+                                                alpha: 0.16,
+                                              ),
+                                              borderRadius:
+                                                  BorderRadius.circular(8),
+                                              border: Border.all(
+                                                color: segment.color,
+                                              ),
+                                            ),
+                                            child: Text(
+                                              segment.primaryCondition,
+                                              style: TextStyle(
+                                                color: segment.color,
+                                                fontWeight: FontWeight.bold,
+                                              ),
+                                            ),
+                                          ),
+                                          if (segment
+                                              .secondaryConditions
+                                              .isNotEmpty)
+                                            Text(
+                                              'Additional: ${segment.secondaryConditions.join(', ')}',
+                                            ),
+                                          if (segment.visibility.isNotEmpty)
+                                            Text(
+                                              'Visibility: ${segment.visibility}',
+                                            ),
+                                          Text(
+                                            '511 Alberta · Updated ${formatDateTime(segment.lastUpdated)}',
+                                            style: TextStyle(
+                                              fontSize: 12,
+                                              color: Colors.grey.shade600,
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    );
+                                  },
+                                );
+                              },
+                              child: Container(
+                                decoration: BoxDecoration(
+                                  color: segment.color,
+                                  shape: BoxShape.circle,
+                                  border: Border.all(
+                                    color: Colors.white,
+                                    width: 1.5,
+                                  ),
+                                ),
+                              ),
+                            ),
+                          );
+                        })
+                        .toList(),
+                  ),
 
                 // --- TRAFFIC CAMERA MARKERS ---
                 MarkerLayer(
                   markers: mappableCameras.map((camera) {
                     return Marker(
-                      point: LatLng(
-                        camera.latitude!,
-                        camera.longitude!,
-                      ),
+                      point: LatLng(camera.latitude!, camera.longitude!),
                       width: 28,
                       height: 28,
                       child: GestureDetector(
@@ -808,9 +1106,9 @@ class _TrafficMap extends StatelessWidget {
                                       camera.name.isEmpty
                                           ? 'Traffic camera'
                                           : camera.name,
-                                      style: Theme.of(sheetContext)
-                                          .textTheme
-                                          .titleLarge,
+                                      style: Theme.of(
+                                        sheetContext,
+                                      ).textTheme.titleLarge,
                                     ),
                                     if (camera.quadrant.isNotEmpty)
                                       Text('${camera.quadrant} Calgary'),
@@ -864,10 +1162,7 @@ class _TrafficMap extends StatelessWidget {
                 MarkerLayer(
                   markers: mappableDetours.map((detour) {
                     return Marker(
-                      point: LatLng(
-                        detour.latitude!,
-                        detour.longitude!,
-                      ),
+                      point: LatLng(detour.latitude!, detour.longitude!),
                       width: 28,
                       height: 28,
                       child: GestureDetector(
@@ -885,9 +1180,9 @@ class _TrafficMap extends StatelessWidget {
                                       detour.title.isEmpty
                                           ? 'Construction detour'
                                           : detour.title,
-                                      style: Theme.of(sheetContext)
-                                          .textTheme
-                                          .titleLarge,
+                                      style: Theme.of(
+                                        sheetContext,
+                                      ).textTheme.titleLarge,
                                     ),
                                     if (detour.description.isNotEmpty)
                                       Text(detour.description),
@@ -928,10 +1223,7 @@ class _TrafficMap extends StatelessWidget {
                 MarkerLayer(
                   markers: mappableIncidents.map((incident) {
                     return Marker(
-                      point: LatLng(
-                        incident.latitude!,
-                        incident.longitude!,
-                      ),
+                      point: LatLng(incident.latitude!, incident.longitude!),
                       width: 28,
                       height: 28,
                       child: GestureDetector(
@@ -947,19 +1239,29 @@ class _TrafficMap extends StatelessWidget {
                                   children: [
                                     Text(
                                       incident.incidentInfo.isEmpty
-                                          ? AppLocalizations.of(context)!.trafficIncidentFallback
+                                          ? AppLocalizations.of(
+                                              context,
+                                            )!.trafficIncidentFallback
                                           : incident.incidentInfo,
-                                      style: Theme.of(sheetContext)
-                                          .textTheme
-                                          .titleLarge,
+                                      style: Theme.of(
+                                        sheetContext,
+                                      ).textTheme.titleLarge,
                                     ),
                                     Text(
                                       incident.description.isEmpty
-                                          ? AppLocalizations.of(context)!.trafficIncidentReported
+                                          ? AppLocalizations.of(
+                                              context,
+                                            )!.trafficIncidentReported
                                           : incident.description,
                                     ),
                                     Text(
-                                      AppLocalizations.of(context)!.updatedPrefix(formatDateTime(incident.modifiedDateTime)),
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.updatedPrefix(
+                                        formatDateTime(
+                                          incident.modifiedDateTime,
+                                        ),
+                                      ),
                                     ),
                                     FilledButton.icon(
                                       onPressed: () {
@@ -970,7 +1272,11 @@ class _TrafficMap extends StatelessWidget {
                                         );
                                       },
                                       icon: const Icon(Icons.directions),
-                                      label: Text(AppLocalizations.of(context)!.getDirections),
+                                      label: Text(
+                                        AppLocalizations.of(
+                                          context,
+                                        )!.getDirections,
+                                      ),
                                     ),
                                   ],
                                 ),
@@ -988,8 +1294,34 @@ class _TrafficMap extends StatelessWidget {
                   }).toList(),
                 ),
 
-                const SimpleAttributionWidget(
-                  source: Text('© OpenStreetMap contributors'),
+                Align(
+                  alignment: Alignment.bottomRight,
+                  child: Padding(
+                    padding: const EdgeInsets.all(6),
+                    child: DecoratedBox(
+                      decoration: BoxDecoration(
+                        color: Colors.white.withValues(alpha: 0.85),
+                        borderRadius: BorderRadius.circular(4),
+                      ),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 6,
+                          vertical: 2,
+                        ),
+                        child: Text(
+                          showRoadConditions && _cartoApiKey.isNotEmpty
+                              ? '© OpenStreetMap · © CARTO'
+                              : '© OpenStreetMap contributors',
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: const TextStyle(
+                            fontSize: 11,
+                            color: Colors.black87,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ),
                 ),
               ],
             ),
@@ -1000,7 +1332,7 @@ class _TrafficMap extends StatelessWidget {
   }
 }
 
-class _ConstructionSection extends StatelessWidget {
+class _ConstructionSection extends StatefulWidget {
   final List<ConstructionDetour> detours;
   final bool isLoading;
   final Object? error;
@@ -1013,10 +1345,27 @@ class _ConstructionSection extends StatelessWidget {
     required this.distanceFor,
   });
 
+  @override
+  State<_ConstructionSection> createState() => _ConstructionSectionState();
+}
+
+class _ConstructionSectionState extends State<_ConstructionSection> {
+  bool _expanded = false;
+
   String _dateLabel(ConstructionDetour detour) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     String format(DateTime value) {
@@ -1040,7 +1389,10 @@ class _ConstructionSection extends StatelessWidget {
     return 'End date not listed';
   }
 
-  Future<void> _openDirections(BuildContext context, ConstructionDetour detour) async {
+  Future<void> _openDirections(
+    BuildContext context,
+    ConstructionDetour detour,
+  ) async {
     final latitude = detour.latitude;
     final longitude = detour.longitude;
 
@@ -1069,94 +1421,177 @@ class _ConstructionSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.start,
-      children: [
-        Text(
-          'Construction & detours',
-          style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: const Color(0xFF092C4C),
-              ),
-        ),
-        const SizedBox(height: 4),
-        Text(
-          'Scheduled closures from the City of Calgary, updated twice daily.',
-          style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
-        ),
-        const SizedBox(height: 12),
+    final detours = widget.detours;
+    final isLoading = widget.isLoading;
+    final error = widget.error;
+    final distanceFor = widget.distanceFor;
 
-        if (isLoading)
-          const Padding(
-            padding: EdgeInsets.all(24),
-            child: Center(child: CircularProgressIndicator()),
-          )
-        else if (error != null)
-          SelectableText(
-            'Construction error: $error',
-            style: const TextStyle(color: Colors.red),
-          )
-        else if (detours.isEmpty)
-          const Text('No construction detours listed right now.')
-        else
-          ...detours.take(5).map((detour) {
-            final km = distanceFor(detour);
-            final hasLocation =
-                detour.latitude != null && detour.longitude != null;
-
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              child: ListTile(
-                contentPadding: const EdgeInsets.all(16),
-                leading: const CircleAvatar(
-                  backgroundColor: Color(0xFFFFF4D6),
-                  child: Icon(
-                    Icons.construction,
-                    color: Color(0xFF8A5A00),
-                  ),
-                ),
-                title: Text(
-                  detour.title.isEmpty
-                      ? 'Construction detour'
-                      : detour.title,
-                  style: const TextStyle(fontWeight: FontWeight.w600),
-                ),
-                subtitle: Padding(
-                  padding: const EdgeInsets.only(top: 8),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      if (detour.description.isNotEmpty)
-                        Text(detour.description),
-                      const SizedBox(height: 8),
-                      Text(
-                        km == null
-                            ? _dateLabel(detour)
-                            : '${_dateLabel(detour)} · ${km.toStringAsFixed(1)} km away',
-                        style: TextStyle(
-                          fontSize: 12,
-                          color: Colors.grey.shade600,
+    return Card(
+      clipBehavior: Clip.antiAlias,
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          InkWell(
+            onTap: () {
+              setState(() {
+                _expanded = !_expanded;
+              });
+            },
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              child: Row(
+                children: [
+                  const Icon(Icons.construction, color: Color(0xFF8A5A00)),
+                  const SizedBox(width: 10),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Construction & detours (${detours.length})',
+                          style: Theme.of(context).textTheme.titleMedium
+                              ?.copyWith(
+                                fontWeight: FontWeight.bold,
+                                color: const Color(0xFF092C4C),
+                              ),
                         ),
-                      ),
-                      if (hasLocation) ...[
-                        const SizedBox(height: 4),
-                        Align(
-                          alignment: Alignment.centerLeft,
-                          child: TextButton.icon(
-                            onPressed: () => _openDirections(context, detour),
-                            icon: const Icon(Icons.directions),
-                            label: Text(
-                              AppLocalizations.of(context)!.getDirections,
-                            ),
+                        const SizedBox(height: 2),
+                        Text(
+                          'Scheduled closures from the City of Calgary, updated twice daily.',
+                          style: TextStyle(
+                            color: Colors.grey.shade700,
+                            fontSize: 12,
                           ),
                         ),
                       ],
-                    ],
+                    ),
                   ),
-                ),
+                  Text(
+                    _expanded ? 'Hide' : 'Show',
+                    style: const TextStyle(
+                      color: Color(0xFF0C7A6C),
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    _expanded ? Icons.expand_less : Icons.expand_more,
+                    color: const Color(0xFF0C7A6C),
+                  ),
+                ],
               ),
-            );
-          }),
+            ),
+          ),
+          if (_expanded) ...[
+            const Divider(height: 1),
+            Padding(
+              padding: const EdgeInsets.all(12),
+              child: isLoading
+                  ? const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    )
+                  : error != null
+                  ? SelectableText(
+                      'Construction error: $error',
+                      style: const TextStyle(color: Colors.red),
+                    )
+                  : detours.isEmpty
+                  ? const Text('No construction detours listed right now.')
+                  : Column(
+                      children: detours.take(5).map((detour) {
+                        final km = distanceFor(detour);
+                        final hasLocation =
+                            detour.latitude != null && detour.longitude != null;
+
+                        return Card(
+                          margin: const EdgeInsets.only(bottom: 12),
+                          child: ListTile(
+                            contentPadding: const EdgeInsets.all(16),
+                            leading: const CircleAvatar(
+                              backgroundColor: Color(0xFFFFF4D6),
+                              child: Icon(
+                                Icons.construction,
+                                color: Color(0xFF8A5A00),
+                              ),
+                            ),
+                            title: Text(
+                              detour.title.isEmpty
+                                  ? 'Construction detour'
+                                  : detour.title,
+                              style: const TextStyle(
+                                fontWeight: FontWeight.w600,
+                              ),
+                            ),
+                            subtitle: Padding(
+                              padding: const EdgeInsets.only(top: 8),
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  if (detour.description.isNotEmpty)
+                                    Text(detour.description),
+                                  const SizedBox(height: 8),
+                                  Text(
+                                    km == null
+                                        ? _dateLabel(detour)
+                                        : '${_dateLabel(detour)} · ${km.toStringAsFixed(1)} km away',
+                                    style: TextStyle(
+                                      fontSize: 12,
+                                      color: Colors.grey.shade600,
+                                    ),
+                                  ),
+                                  if (hasLocation) ...[
+                                    const SizedBox(height: 4),
+                                    Align(
+                                      alignment: Alignment.centerLeft,
+                                      child: TextButton.icon(
+                                        onPressed: () =>
+                                            _openDirections(context, detour),
+                                        icon: const Icon(Icons.directions),
+                                        label: Text(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.getDirections,
+                                        ),
+                                      ),
+                                    ),
+                                  ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        );
+                      }).toList(),
+                    ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _RoadLegendItem extends StatelessWidget {
+  final Color color;
+  final String label;
+
+  const _RoadLegendItem({required this.color, required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 14,
+          height: 4,
+          decoration: BoxDecoration(
+            color: color,
+            borderRadius: BorderRadius.circular(2),
+          ),
+        ),
+        const SizedBox(width: 4),
+        Text(label, style: const TextStyle(fontSize: 12)),
       ],
     );
   }

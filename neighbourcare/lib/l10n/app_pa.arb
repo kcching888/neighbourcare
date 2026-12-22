@@ -411,5 +411,8 @@
     "weatherLow": "کم از کم {temp}",
     "@weatherLow": {
       "placeholders": { "temp": { "type": "String" } }
-    }
+    },
+    "snowLight": "ہلکی برف",
+    "snowModerate": "برف باری",
+    "snowHeavy": "شدید برف"
   }

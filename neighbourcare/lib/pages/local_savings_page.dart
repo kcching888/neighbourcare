@@ -5,7 +5,9 @@ import '../l10n/app_localizations.dart';
 
 import '../services/locale_provider.dart';
 import '../services/font_size_provider.dart';
+import '../services/user_preferences_service.dart';
 import '../widgets/drag_scroll_row.dart';
+import '../widgets/sign_in_prompt.dart';
 import '../widgets/top_banner_widget.dart';
 import 'login_page.dart';
 
@@ -25,8 +27,15 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
   String _selectedStore = 'All';
   String _searchText = '';
   bool _verifiedOnly = false;
+  bool _hideExpired = true;
+  bool _myStoresOnly = false;
+  bool _watchlistOnly = false;
+  bool _savedOnly = false;
+  bool _groupByStore = false;
+  double? _maxPrice;
   _DealSort _sort = _DealSort.best;
   bool _bestDealsExpanded = false;
+  bool _prefsApplied = false;
 
   final LocalSavingsService _localSavingsService = LocalSavingsService();
 
@@ -100,8 +109,9 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
         break;
       case _DealSort.store:
         deals.sort((a, b) {
-          final byStore =
-              a.store.toLowerCase().compareTo(b.store.toLowerCase());
+          final byStore = a.store.toLowerCase().compareTo(
+            b.store.toLowerCase(),
+          );
           if (byStore != 0) return byStore;
           return a.item.toLowerCase().compareTo(b.item.toLowerCase());
         });
@@ -117,12 +127,187 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
     await _dealsFuture;
   }
 
+  void _openPersonalizeSheet(
+    BuildContext context,
+    UserPreferencesService prefs,
+    List<String> allStores,
+  ) {
+    if (!prefs.isSignedIn) {
+      promptSignInForPersonalization(
+        context,
+        featureName: 'favorite stores, watchlist keywords, and saved deals',
+      );
+      return;
+    }
+
+    final keywordController = TextEditingController();
+
+    showModalBottomSheet<void>(
+      context: context,
+      showDragHandle: true,
+      isScrollControlled: true,
+      builder: (sheetContext) {
+        return StatefulBuilder(
+          builder: (sheetContext, setSheetState) {
+            final livePrefs = sheetContext.watch<UserPreferencesService>();
+            final favStores = livePrefs.favoriteStores;
+            final watchlist = livePrefs.watchlistKeywords;
+
+            return ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: MediaQuery.sizeOf(sheetContext).height * 0.82,
+              ),
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(
+                  20,
+                  4,
+                  20,
+                  24 + MediaQuery.viewInsetsOf(sheetContext).bottom,
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Text(
+                      'Personalize grocery deals',
+                      style: Theme.of(sheetContext).textTheme.titleLarge
+                          ?.copyWith(fontWeight: FontWeight.bold),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      'Saved to your account and synced across devices.',
+                      style: TextStyle(
+                        color: Colors.grey.shade700,
+                        fontSize: 13,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      'My favorite stores',
+                      style: Theme.of(sheetContext).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: allStores.map((store) {
+                        final selected = favStores.contains(store);
+                        return FilterChip(
+                          label: Text(store),
+                          selected: selected,
+                          selectedColor: const Color(0xFFA8D9D2),
+                          onSelected: (_) {
+                            livePrefs.toggleFavoriteStore(store);
+                            setSheetState(() {});
+                          },
+                        );
+                      }).toList(),
+                    ),
+                    const SizedBox(height: 18),
+                    Text(
+                      'Watchlist keywords',
+                      style: Theme.of(sheetContext).textTheme.titleMedium
+                          ?.copyWith(fontWeight: FontWeight.w700),
+                    ),
+                    const SizedBox(height: 8),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: TextField(
+                            controller: keywordController,
+                            decoration: const InputDecoration(
+                              hintText: 'e.g. eggs, milk, chicken, rice',
+                              border: OutlineInputBorder(),
+                              isDense: true,
+                            ),
+                            onSubmitted: (value) {
+                              livePrefs.addWatchlistKeyword(value);
+                              keywordController.clear();
+                              setSheetState(() {});
+                            },
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        FilledButton(
+                          onPressed: () {
+                            livePrefs.addWatchlistKeyword(
+                              keywordController.text,
+                            );
+                            keywordController.clear();
+                            setSheetState(() {});
+                          },
+                          child: const Text('Add'),
+                        ),
+                      ],
+                    ),
+                    if (watchlist.isNotEmpty) ...[
+                      const SizedBox(height: 8),
+                      Wrap(
+                        spacing: 8,
+                        runSpacing: 6,
+                        children: watchlist.map((kw) {
+                          return InputChip(
+                            label: Text(kw),
+                            onDeleted: () {
+                              livePrefs.removeWatchlistKeyword(kw);
+                              setSheetState(() {});
+                            },
+                          );
+                        }).toList(),
+                      ),
+                    ],
+                    const SizedBox(height: 18),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Hide expired deals by default'),
+                      value: livePrefs.groceriesHideExpired,
+                      onChanged: (value) {
+                        livePrefs.updateGroceries({'hideExpired': value});
+                        setState(() => _hideExpired = value);
+                      },
+                    ),
+                    SwitchListTile(
+                      contentPadding: EdgeInsets.zero,
+                      title: const Text('Group results by store by default'),
+                      value: livePrefs.groceriesGroupByStore,
+                      onChanged: (value) {
+                        livePrefs.updateGroceries({'groupByStore': value});
+                        setState(() => _groupByStore = value);
+                      },
+                    ),
+                  ],
+                ),
+              ),
+            );
+          },
+        );
+      },
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context)!;
     final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
-    final fontSizeProvider =
-        Provider.of<FontSizeProvider>(context, listen: false);
+    final fontSizeProvider = Provider.of<FontSizeProvider>(
+      context,
+      listen: false,
+    );
+    final prefs = context.watch<UserPreferencesService>();
+
+    if (!_prefsApplied && prefs.isSignedIn && !prefs.isLoading) {
+      _prefsApplied = true;
+      _verifiedOnly = prefs.groceriesVerifiedOnly;
+      _hideExpired = prefs.groceriesHideExpired;
+      _groupByStore = prefs.groceriesGroupByStore;
+      _maxPrice = prefs.groceriesMaxPrice;
+      final defaultSort = prefs.groceriesDefaultSort;
+      _sort = _DealSort.values.firstWhere(
+        (s) => s.name == defaultSort,
+        orElse: () => _DealSort.best,
+      );
+    }
 
     return Scaffold(
       backgroundColor: const Color(0xFFF8F7F4),
@@ -137,18 +322,16 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
         },
         onRefresh: _refreshDeals,
         onSignInPressed: () {
-          Navigator.of(context).push(
-            MaterialPageRoute(builder: (_) => const LoginPage()),
-          );
+          Navigator.of(
+            context,
+          ).push(MaterialPageRoute(builder: (_) => const LoginPage()));
         },
       ),
       body: FutureBuilder<List<LocalDeal>>(
         future: _dealsFuture,
         builder: (context, snapshot) {
           if (snapshot.connectionState == ConnectionState.waiting) {
-            return const Center(
-              child: CircularProgressIndicator(),
-            );
+            return const Center(child: CircularProgressIndicator());
           }
 
           if (snapshot.hasError) {
@@ -156,8 +339,9 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
               child: Padding(
                 padding: const EdgeInsets.all(24),
                 child: SelectableText(
-                  AppLocalizations.of(context)!
-                      .localSavingsCouldNotUpdate(snapshot.error.toString()),
+                  AppLocalizations.of(
+                    context,
+                  )!.localSavingsCouldNotUpdate(snapshot.error.toString()),
                   textAlign: TextAlign.center,
                   style: const TextStyle(fontSize: 19),
                 ),
@@ -173,17 +357,57 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
           final categoriesPresent = allDeals.map((d) => d.category).toSet();
           final storesPresent = allDeals.map((d) => d.store).toSet();
 
-          final search = _searchText.trim().toLowerCase();
+          final searchTokens = _searchText
+              .trim()
+              .toLowerCase()
+              .split(RegExp(r'\s+'))
+              .where((t) => t.isNotEmpty)
+              .toList();
+          final favStores = prefs.favoriteStores;
+          final watchlist = prefs.watchlistKeywords
+              .map((k) => k.toLowerCase())
+              .toList();
+          final savedKeys = prefs.bookmarkedDealKeys.toSet();
+          final now = DateTime.now();
+
+          String dealKeyFor(LocalDeal deal) =>
+              UserPreferencesService.dealKey(deal.store, deal.item, deal.units);
 
           // Filters that always apply, regardless of chip selection.
           bool matchesCommon(LocalDeal deal) {
+            if (_hideExpired &&
+                deal.validUntil != null &&
+                now.isAfter(deal.validUntil!)) {
+              return false;
+            }
             if (_verifiedOnly && !deal.hasVerifiedSavings) return false;
+            if (_maxPrice != null &&
+                (deal.salePrice == null || deal.salePrice! > _maxPrice!)) {
+              return false;
+            }
+            if (_myStoresOnly &&
+                favStores.isNotEmpty &&
+                !favStores.contains(deal.store)) {
+              return false;
+            }
+            if (_watchlistOnly && watchlist.isNotEmpty) {
+              final haystack =
+                  '${deal.item} ${deal.keyword} ${deal.productDescription} ${deal.category}'
+                      .toLowerCase();
+              if (!watchlist.any((kw) => haystack.contains(kw))) {
+                return false;
+              }
+            }
+            if (_savedOnly && !savedKeys.contains(dealKeyFor(deal))) {
+              return false;
+            }
 
-            if (search.isEmpty) return true;
+            if (searchTokens.isEmpty) return true;
 
-            return deal.store.toLowerCase().contains(search) ||
-                deal.item.toLowerCase().contains(search) ||
-                deal.category.toLowerCase().contains(search);
+            final searchable =
+                '${deal.store} ${deal.item} ${deal.category} ${deal.keyword} ${deal.productDescription}'
+                    .toLowerCase();
+            return searchTokens.every((token) => searchable.contains(token));
           }
 
           bool matchesCategory(LocalDeal deal) =>
@@ -195,10 +419,12 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
           // Category counts respect the store filter; store counts respect
           // the category filter. Each chip count equals the list length you
           // get by tapping it.
-          final categoryFacetDeals =
-              allDeals.where((d) => matchesCommon(d) && matchesStore(d));
-          final storeFacetDeals =
-              allDeals.where((d) => matchesCommon(d) && matchesCategory(d));
+          final categoryFacetDeals = allDeals.where(
+            (d) => matchesCommon(d) && matchesStore(d),
+          );
+          final storeFacetDeals = allDeals.where(
+            (d) => matchesCommon(d) && matchesCategory(d),
+          );
 
           final categoryCounts = <String, int>{};
           for (final deal in categoryFacetDeals) {
@@ -217,16 +443,18 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
           // Sort chips by live count, highest first; ties alphabetical.
           final sortedCategories = categoriesPresent.toList()
             ..sort((a, b) {
-              final byCount =
-                  (categoryCounts[b] ?? 0).compareTo(categoryCounts[a] ?? 0);
+              final byCount = (categoryCounts[b] ?? 0).compareTo(
+                categoryCounts[a] ?? 0,
+              );
               if (byCount != 0) return byCount;
               return a.toLowerCase().compareTo(b.toLowerCase());
             });
 
           final sortedStores = storesPresent.toList()
             ..sort((a, b) {
-              final byCount =
-                  (storeCounts[b] ?? 0).compareTo(storeCounts[a] ?? 0);
+              final byCount = (storeCounts[b] ?? 0).compareTo(
+                storeCounts[a] ?? 0,
+              );
               if (byCount != 0) return byCount;
               return a.toLowerCase().compareTo(b.toLowerCase());
             });
@@ -237,26 +465,22 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
           final selectedCategory = categoryOptions.contains(_selectedCategory)
               ? _selectedCategory
               : 'All';
-          final selectedStore =
-              storeOptions.contains(_selectedStore) ? _selectedStore : 'All';
+          final selectedStore = storeOptions.contains(_selectedStore)
+              ? _selectedStore
+              : 'All';
 
           final filteredDeals = allDeals
               .where(
                 (d) =>
-                    matchesCommon(d) &&
-                    matchesCategory(d) &&
-                    matchesStore(d),
+                    matchesCommon(d) && matchesCategory(d) && matchesStore(d),
               )
               .toList();
 
           _sortDeals(filteredDeals);
 
-          final featuredDeals = allDeals
-              .where((deal) => deal.hasVerifiedSavings)
-              .toList()
-            ..sort(
-              (a, b) => b.percentSaved.compareTo(a.percentSaved),
-            );
+          final featuredDeals =
+              allDeals.where((deal) => deal.hasVerifiedSavings).toList()
+                ..sort((a, b) => b.percentSaved.compareTo(a.percentSaved));
 
           // --- FIXED HEADER: search + filters always visible ---
           final header = Column(
@@ -267,16 +491,36 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(
-                      AppLocalizations.of(context)!.saveOnGroceriesTitle,
-                      style: Theme.of(context)
-                          .textTheme
-                          .headlineSmall
-                          ?.copyWith(
-                            color: const Color(0xFF092C4C),
-                            fontWeight: FontWeight.w800,
-                            fontSize: 26,
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            AppLocalizations.of(context)!.saveOnGroceriesTitle,
+                            style: Theme.of(context).textTheme.headlineSmall
+                                ?.copyWith(
+                                  color: const Color(0xFF092C4C),
+                                  fontWeight: FontWeight.w800,
+                                  fontSize: 26,
+                                ),
                           ),
+                        ),
+                        OutlinedButton.icon(
+                          onPressed: () => _openPersonalizeSheet(
+                            context,
+                            prefs,
+                            storesPresent.toList()..sort(),
+                          ),
+                          icon: Icon(
+                            prefs.isSignedIn ? Icons.tune : Icons.lock_outline,
+                            size: 18,
+                          ),
+                          label: Text(
+                            prefs.isSignedIn
+                                ? 'Personalize'
+                                : 'Sign in to save',
+                          ),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 6),
                     Text(
@@ -296,10 +540,13 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                       },
                       style: const TextStyle(fontSize: 19),
                       decoration: InputDecoration(
-                        hintText: AppLocalizations.of(context)!
-                            .searchByProductOrStore,
+                        hintText: AppLocalizations.of(
+                          context,
+                        )!.searchByProductOrStore,
                         hintStyle: TextStyle(
-                            fontSize: 19, color: Colors.grey.shade600),
+                          fontSize: 19,
+                          color: Colors.grey.shade600,
+                        ),
                         prefixIcon: const Icon(Icons.search),
                         filled: true,
                         fillColor: Colors.white,
@@ -413,6 +660,136 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                             setState(() {
                               _verifiedOnly = value;
                             });
+                            if (prefs.isSignedIn) {
+                              prefs.updateGroceries({'verifiedOnly': value});
+                            }
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 6),
+                    // --- PERSONALIZED & BUDGET QUICK CHIPS ---
+                    DragScrollRow(
+                      children: [
+                        FilterChip(
+                          avatar: Icon(
+                            prefs.isSignedIn
+                                ? Icons.storefront
+                                : Icons.lock_outline,
+                            size: 16,
+                          ),
+                          label: Text(
+                            favStores.isEmpty
+                                ? 'My stores'
+                                : 'My stores (${favStores.length})',
+                          ),
+                          selected: _myStoresOnly,
+                          selectedColor: const Color(0xFFD9E6F7),
+                          onSelected: (value) {
+                            if (!prefs.isSignedIn) {
+                              promptSignInForPersonalization(
+                                context,
+                                featureName: 'favorite stores',
+                              );
+                              return;
+                            }
+                            if (value && favStores.isEmpty) {
+                              _openPersonalizeSheet(
+                                context,
+                                prefs,
+                                storesPresent.toList()..sort(),
+                              );
+                              return;
+                            }
+                            setState(() => _myStoresOnly = value);
+                          },
+                        ),
+                        FilterChip(
+                          avatar: Icon(
+                            prefs.isSignedIn
+                                ? Icons.checklist
+                                : Icons.lock_outline,
+                            size: 16,
+                          ),
+                          label: Text(
+                            watchlist.isEmpty
+                                ? 'Watchlist'
+                                : 'Watchlist (${watchlist.length})',
+                          ),
+                          selected: _watchlistOnly,
+                          selectedColor: const Color(0xFFD9E6F7),
+                          onSelected: (value) {
+                            if (!prefs.isSignedIn) {
+                              promptSignInForPersonalization(
+                                context,
+                                featureName: 'shopping watchlist keywords',
+                              );
+                              return;
+                            }
+                            if (value && watchlist.isEmpty) {
+                              _openPersonalizeSheet(
+                                context,
+                                prefs,
+                                storesPresent.toList()..sort(),
+                              );
+                              return;
+                            }
+                            setState(() => _watchlistOnly = value);
+                          },
+                        ),
+                        FilterChip(
+                          avatar: Icon(
+                            prefs.isSignedIn ? Icons.star : Icons.lock_outline,
+                            size: 16,
+                          ),
+                          label: Text('Saved (${savedKeys.length})'),
+                          selected: _savedOnly,
+                          selectedColor: const Color(0xFFFFF0C2),
+                          onSelected: (value) {
+                            if (!prefs.isSignedIn) {
+                              promptSignInForPersonalization(
+                                context,
+                                featureName: 'saved grocery deals',
+                              );
+                              return;
+                            }
+                            setState(() => _savedOnly = value);
+                          },
+                        ),
+                        FilterChip(
+                          label: const Text('Under \$5'),
+                          selected: _maxPrice == 5,
+                          selectedColor: const Color(0xFFA8D9D2),
+                          onSelected: (value) {
+                            setState(() => _maxPrice = value ? 5 : null);
+                          },
+                        ),
+                        FilterChip(
+                          label: const Text('Under \$10'),
+                          selected: _maxPrice == 10,
+                          selectedColor: const Color(0xFFA8D9D2),
+                          onSelected: (value) {
+                            setState(() => _maxPrice = value ? 10 : null);
+                          },
+                        ),
+                        FilterChip(
+                          label: const Text('Hide expired'),
+                          selected: _hideExpired,
+                          selectedColor: const Color(0xFFA8D9D2),
+                          onSelected: (value) {
+                            setState(() => _hideExpired = value);
+                          },
+                        ),
+                        FilterChip(
+                          avatar: const Icon(
+                            Icons.view_agenda_outlined,
+                            size: 16,
+                          ),
+                          label: const Text('Group by store'),
+                          selected: _groupByStore,
+                          selectedColor: const Color(0xFFD9E6F7),
+                          onSelected: (value) {
+                            setState(() => _groupByStore = value);
                           },
                         ),
                       ],
@@ -453,12 +830,12 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                             children: [
                               Expanded(
                                 child: Column(
-                                  crossAxisAlignment:
-                                      CrossAxisAlignment.start,
+                                  crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
-                                      AppLocalizations.of(context)!
-                                          .bestDealsThisWeek,
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.bestDealsThisWeek,
                                       style: Theme.of(context)
                                           .textTheme
                                           .titleLarge
@@ -470,8 +847,9 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
-                                      AppLocalizations.of(context)!
-                                          .rankedByVerifiedSavings,
+                                      AppLocalizations.of(
+                                        context,
+                                      )!.rankedByVerifiedSavings,
                                       style: TextStyle(
                                         color: Colors.grey.shade800,
                                         fontSize: 16,
@@ -498,13 +876,15 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                             children: [
                               if (featuredDeals.isEmpty)
                                 _EmptyDealsCard(
-                                  message: AppLocalizations.of(context)!
-                                      .noVerifiedPriceReductions,
+                                  message: AppLocalizations.of(
+                                    context,
+                                  )!.noVerifiedPriceReductions,
                                 )
                               else
-                                ...featuredDeals.take(5).map(
-                                      (deal) =>
-                                          _FeaturedDealCard(deal: deal),
+                                ...featuredDeals
+                                    .take(5)
+                                    .map(
+                                      (deal) => _FeaturedDealCard(deal: deal),
                                     ),
                             ],
                           ),
@@ -516,7 +896,8 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
 
                 _SectionTitle(
                   title: AppLocalizations.of(context)!.browseGroceryDeals,
-                  subtitle: '${filteredDeals.length} live deal'
+                  subtitle:
+                      '${filteredDeals.length} live deal'
                       '${filteredDeals.length == 1 ? '' : 's'} shown',
                 ),
                 const SizedBox(height: 12),
@@ -525,9 +906,61 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                   _EmptyDealsCard(
                     message: AppLocalizations.of(context)!.noActiveDealsMatch,
                   )
+                else if (_groupByStore)
+                  ...() {
+                    final grouped = <String, List<LocalDeal>>{};
+                    for (final deal in filteredDeals) {
+                      grouped.putIfAbsent(deal.store, () => []).add(deal);
+                    }
+                    final storeNames = grouped.keys.toList()..sort();
+                    return [
+                      for (final store in storeNames) ...[
+                        Padding(
+                          padding: const EdgeInsets.fromLTRB(4, 10, 4, 6),
+                          child: Text(
+                            '$store (${grouped[store]!.length})',
+                            style: Theme.of(context).textTheme.titleMedium
+                                ?.copyWith(
+                                  fontWeight: FontWeight.w800,
+                                  color: const Color(0xFF092C4C),
+                                ),
+                          ),
+                        ),
+                        ...grouped[store]!.map(
+                          (deal) => _DealCard(
+                            deal: deal,
+                            isSaved: savedKeys.contains(dealKeyFor(deal)),
+                            onToggleSave: () {
+                              if (!prefs.isSignedIn) {
+                                promptSignInForPersonalization(
+                                  context,
+                                  featureName: 'saved grocery deals',
+                                );
+                                return;
+                              }
+                              prefs.toggleBookmarkedDeal(dealKeyFor(deal));
+                            },
+                          ),
+                        ),
+                      ],
+                    ];
+                  }()
                 else
                   ...filteredDeals.map(
-                    (deal) => _DealCard(deal: deal),
+                    (deal) => _DealCard(
+                      deal: deal,
+                      isSaved: savedKeys.contains(dealKeyFor(deal)),
+                      onToggleSave: () {
+                        if (!prefs.isSignedIn) {
+                          promptSignInForPersonalization(
+                            context,
+                            featureName: 'saved grocery deals',
+                          );
+                          return;
+                        }
+                        prefs.toggleBookmarkedDeal(dealKeyFor(deal));
+                      },
+                    ),
                   ),
                 const SizedBox(height: 16),
                 Text(
@@ -617,10 +1050,7 @@ class _SectionTitle extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const _SectionTitle({
-    required this.title,
-    required this.subtitle,
-  });
+  const _SectionTitle({required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -630,18 +1060,15 @@ class _SectionTitle extends StatelessWidget {
         Text(
           title,
           style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                color: const Color(0xFF092C4C),
-                fontWeight: FontWeight.w800,
-                fontSize: 22,
-              ),
+            color: const Color(0xFF092C4C),
+            fontWeight: FontWeight.w800,
+            fontSize: 22,
+          ),
         ),
         const SizedBox(height: 3),
         Text(
           subtitle,
-          style: TextStyle(
-            color: Colors.grey.shade800,
-            fontSize: 18,
-          ),
+          style: TextStyle(color: Colors.grey.shade800, fontSize: 18),
         ),
       ],
     );
@@ -651,9 +1078,7 @@ class _SectionTitle extends StatelessWidget {
 class _FeaturedDealCard extends StatelessWidget {
   final LocalDeal deal;
 
-  const _FeaturedDealCard({
-    required this.deal,
-  });
+  const _FeaturedDealCard({required this.deal});
 
   @override
   Widget build(BuildContext context) {
@@ -744,7 +1169,8 @@ class _FeaturedDealCard extends StatelessWidget {
                     const SizedBox(height: 3),
                     Text(
                       AppLocalizations.of(context)!.regularPriceValue(
-                          deal.regularPrice!.toStringAsFixed(2)),
+                        deal.regularPrice!.toStringAsFixed(2),
+                      ),
                       style: TextStyle(
                         decoration: TextDecoration.lineThrough,
                         color: Colors.grey.shade700,
@@ -760,10 +1186,7 @@ class _FeaturedDealCard extends StatelessWidget {
                   const SizedBox(height: 8),
                   Text(
                     deal.expiryLabel,
-                    style: TextStyle(
-                      color: Colors.grey.shade700,
-                      fontSize: 17,
-                    ),
+                    style: TextStyle(color: Colors.grey.shade700, fontSize: 17),
                   ),
                 ],
               ),
@@ -777,9 +1200,13 @@ class _FeaturedDealCard extends StatelessWidget {
 
 class _DealCard extends StatelessWidget {
   final LocalDeal deal;
+  final bool isSaved;
+  final VoidCallback onToggleSave;
 
   const _DealCard({
     required this.deal,
+    required this.isSaved,
+    required this.onToggleSave,
   });
 
   @override
@@ -857,6 +1284,16 @@ class _DealCard extends StatelessWidget {
                             ),
                           ),
                         ),
+                        IconButton(
+                          onPressed: onToggleSave,
+                          tooltip: isSaved ? 'Remove from saved' : 'Save deal',
+                          icon: Icon(
+                            isSaved ? Icons.star : Icons.star_border,
+                            color: isSaved
+                                ? Colors.amber.shade700
+                                : Colors.grey.shade600,
+                          ),
+                        ),
                       ],
                     ),
                     const SizedBox(height: 4),
@@ -877,7 +1314,8 @@ class _DealCard extends StatelessWidget {
                       const SizedBox(height: 3),
                       Text(
                         AppLocalizations.of(context)!.regularPriceValue(
-                            deal.regularPrice!.toStringAsFixed(2)),
+                          deal.regularPrice!.toStringAsFixed(2),
+                        ),
                         style: TextStyle(
                           decoration: TextDecoration.lineThrough,
                           color: Colors.grey.shade700,
@@ -914,9 +1352,7 @@ class _DealCard extends StatelessWidget {
 class _PriceAndUnits extends StatelessWidget {
   final LocalDeal deal;
 
-  const _PriceAndUnits({
-    required this.deal,
-  });
+  const _PriceAndUnits({required this.deal});
 
   @override
   Widget build(BuildContext context) {
@@ -950,18 +1386,12 @@ class _SavingsBadge extends StatelessWidget {
   final String text;
   final Color color;
 
-  const _SavingsBadge({
-    required this.text,
-    required this.color,
-  });
+  const _SavingsBadge({required this.text, required this.color});
 
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(
-        horizontal: 10,
-        vertical: 6,
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
         color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(20),
@@ -981,9 +1411,7 @@ class _SavingsBadge extends StatelessWidget {
 class _EmptyDealsCard extends StatelessWidget {
   final String message;
 
-  const _EmptyDealsCard({
-    required this.message,
-  });
+  const _EmptyDealsCard({required this.message});
 
   @override
   Widget build(BuildContext context) {

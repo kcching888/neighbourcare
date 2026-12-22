@@ -6,6 +6,7 @@ import '../l10n/app_localizations.dart';
 import 'package:provider/provider.dart';
 import '../services/locale_provider.dart';
 import '../services/font_size_provider.dart';
+import '../widgets/dining_news_section.dart';
 import '../widgets/top_banner_widget.dart';
 
 import 'login_page.dart';
@@ -14,7 +15,9 @@ import 'report_local_conditions_page.dart';
 import 'services_booking_page.dart';
 
 class WeatherForumPage extends StatelessWidget {
-  const WeatherForumPage({super.key});
+  final int initialTabIndex;
+
+  const WeatherForumPage({super.key, this.initialTabIndex = 0});
 
   void _openPostPage(BuildContext context, String category) {
     final t = AppLocalizations.of(context)!;
@@ -40,9 +43,7 @@ class WeatherForumPage extends StatelessWidget {
 
                   Navigator.push(
                     context,
-                    MaterialPageRoute(
-                      builder: (_) => const LoginPage(),
-                    ),
+                    MaterialPageRoute(builder: (_) => const LoginPage()),
                   );
                 },
                 child: Text(t.signIn),
@@ -57,69 +58,76 @@ class WeatherForumPage extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ReportLocalConditionsPage(
-          initialCategory: category,
-        ),
+        builder: (_) => ReportLocalConditionsPage(initialCategory: category),
       ),
     );
   }
 
- @override
-Widget build(BuildContext context) {
-  final t = AppLocalizations.of(context)!;
-  final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
-  final fontSizeProvider = Provider.of<FontSizeProvider>(context, listen: false);
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
+    final localeProvider = Provider.of<LocaleProvider>(context, listen: false);
+    final fontSizeProvider = Provider.of<FontSizeProvider>(
+      context,
+      listen: false,
+    );
 
-  return DefaultTabController(
-    length: 4,
-    child: Builder(
-      builder: (context) {
-        return Scaffold(
-          appBar: PreferredSize(
-            preferredSize: Size.fromHeight(kToolbarHeight + const TabBar(tabs: []).preferredSize.height + 26.0),
+    return DefaultTabController(
+      length: 4,
+      initialIndex: initialTabIndex.clamp(0, 3),
+      child: Builder(
+        builder: (context) {
+          final topBanner = TopBannerWidget(
+            title: t.neighbourCareCommunity,
+            fontScale: fontSizeProvider.scaleFactor,
+            onLanguageChanged: (locale) => localeProvider.setLocale(locale),
+            onFontScaleChanged: (scale) =>
+                fontSizeProvider.setScaleFactor(scale),
+            onRefresh: () {},
+            onSignInPressed: () {
+              Navigator.push(
+                context,
+                MaterialPageRoute(builder: (_) => const LoginPage()),
+              );
+            },
+          );
+          final tabBar = TabBar(
+            isScrollable: true,
+            tabs: [
+              Tab(icon: const Icon(Icons.cloud_outlined), text: t.weather),
+              Tab(icon: const Icon(Icons.restaurant_outlined), text: t.dining),
+              Tab(
+                icon: const Icon(Icons.home_repair_service_outlined),
+                text: t.diyHome,
+              ),
+              Tab(
+                icon: const Icon(Icons.forum_outlined),
+                text: t.communityFeeds,
+              ),
+            ],
+          );
+          final extraTextHeight =
+              (MediaQuery.textScalerOf(context).scale(1) - 1.0).clamp(
+                0.0,
+                2.0,
+              ) *
+              24.0;
 
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                TopBannerWidget(
-                  title: t.neighbourCareCommunity,
-                  fontScale: fontSizeProvider.scaleFactor,
-                  onLanguageChanged: (locale) => localeProvider.setLocale(locale),
-                  onFontScaleChanged: (scale) => fontSizeProvider.setScaleFactor(scale),
-                  onRefresh: () {
-
-  },
-                  onSignInPressed: () {
-                    Navigator.push(
-                      context,
-                      MaterialPageRoute(builder: (_) => const LoginPage()),
-                    );
-                  },
+          return Scaffold(
+            appBar: PreferredSize(
+              preferredSize: Size.fromHeight(
+                topBanner.preferredSize.height +
+                    tabBar.preferredSize.height +
+                    extraTextHeight,
+              ),
+              child: Material(
+                color: Theme.of(context).colorScheme.surface,
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [topBanner, tabBar],
                 ),
-                TabBar(
-                  isScrollable: true,
-                  tabs: [
-                    Tab(
-                      icon: const Icon(Icons.cloud_outlined),
-                      text: t.weather,
-                    ),
-                    Tab(
-                      icon: const Icon(Icons.restaurant_outlined),
-                      text: t.dining,
-                    ),
-                    Tab(
-                      icon: const Icon(Icons.home_repair_service_outlined),
-                      text: t.diyHome,
-                    ),
-                    Tab(
-                      icon: const Icon(Icons.forum_outlined),
-                      text: t.communityFeeds,
-                    ),
-                  ],
-                ),
-              ],
+              ),
             ),
-          ),
             floatingActionButton: AnimatedBuilder(
               animation: DefaultTabController.of(context),
               builder: (context, _) {
@@ -177,9 +185,7 @@ Widget build(BuildContext context) {
                   },
                   icon: const Icon(Icons.add),
                   label: Text(
-                    category == 'all'
-                        ? t.chooseTopicToPost
-                        : t.createPost,
+                    category == 'all' ? t.chooseTopicToPost : t.createPost,
                   ),
                 );
               },
@@ -202,10 +208,7 @@ Widget build(BuildContext context) {
 class ForumFeed extends StatelessWidget {
   final String? category;
 
-  const ForumFeed({
-    super.key,
-    this.category,
-  });
+  const ForumFeed({super.key, this.category});
 
   @override
   Widget build(BuildContext context) {
@@ -232,25 +235,26 @@ class ForumFeed extends StatelessWidget {
         }
 
         if (!snapshot.hasData) {
-          return const Center(
-            child: CircularProgressIndicator(),
-          );
+          return const Center(child: CircularProgressIndicator());
         }
 
         final posts = snapshot.data!;
+        final bool isDiningCategory = category == 'dining';
 
-        if (posts.isEmpty) {
-          return Center(
-            child: Text(t.noCommunityPosts),
-          );
+        if (posts.isEmpty && !isDiningCategory) {
+          return Center(child: Text(t.noCommunityPosts));
         }
 
         return ListView.separated(
           padding: const EdgeInsets.all(16),
-          itemCount: posts.length,
+          itemCount: posts.length + (isDiningCategory ? 1 : 0),
           separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
-            final post = posts[index];
+            if (isDiningCategory && index == 0) {
+              return const DiningNewsSection();
+            }
+
+            final post = posts[isDiningCategory ? index - 1 : index];
 
             final categoryName = (post['category'] ?? 'community')
                 .toString()
@@ -293,11 +297,7 @@ class ForumFeed extends StatelessWidget {
 
                           if (user == null) {
                             ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  t.signInToRequestHelp,
-                                ),
-                              ),
+                              SnackBar(content: Text(t.signInToRequestHelp)),
                             );
                             return;
                           }
@@ -309,16 +309,14 @@ class ForumFeed extends StatelessWidget {
                                 forumPostId: post['id']?.toString(),
                                 forumPostTitle:
                                     post['title']?.toString() ??
-                                        t.communityPost,
+                                    t.communityPost,
                                 forumCategory:
                                     post['category']?.toString() ?? 'other',
                               ),
                             ),
                           );
                         },
-                        icon: const Icon(
-                          Icons.volunteer_activism_outlined,
-                        ),
+                        icon: const Icon(Icons.volunteer_activism_outlined),
                         label: Text(t.requestHelp),
                       ),
                     ),
@@ -336,9 +334,7 @@ class ForumFeed extends StatelessWidget {
     return value
         .split(' ')
         .where((word) => word.isNotEmpty)
-        .map(
-          (word) => '${word[0].toUpperCase()}${word.substring(1)}',
-        )
+        .map((word) => '${word[0].toUpperCase()}${word.substring(1)}')
         .join(' ');
   }
 }

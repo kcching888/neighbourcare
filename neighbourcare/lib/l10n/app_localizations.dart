@@ -2444,6 +2444,24 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Low {temp}'**
   String weatherLow(String temp);
+
+  /// No description provided for @snowLight.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Snow'**
+  String get snowLight;
+
+  /// No description provided for @snowModerate.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get snowModerate;
+
+  /// No description provided for @snowHeavy.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy Snow'**
+  String get snowHeavy;
 }
 
 class _AppLocalizationsDelegate

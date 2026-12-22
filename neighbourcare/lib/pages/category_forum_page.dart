@@ -10,6 +10,7 @@ import '../services/auth_service.dart';
 import '../services/locale_provider.dart';
 import '../services/font_size_provider.dart';
 import '../services/weather_service.dart';
+import '../widgets/dining_news_section.dart';
 import '../widgets/top_banner_widget.dart';
 import 'login_page.dart';
 import 'report_local_conditions_page.dart';
@@ -36,23 +37,49 @@ class _EnvironmentCanadaWeatherBannerState
 
   // Maps text weather descriptions to Material Icons
   IconData _getWeatherIcon(String conditionText) {
-    final text = conditionText.toLowerCase();
-    if (text.contains('thunder') || text.contains('storm')) {
-      return Icons.thunderstorm;
-    } else if (text.contains('snow') || text.contains('flurry') || text.contains('blizzard')) {
-      return Icons.ac_unit;
-    } else if (text.contains('rain') || text.contains('shower') || text.contains('drizzle')) {
-      return Icons.water_drop;
-    } else if (text.contains('fog') || text.contains('mist') || text.contains('haze')) {
-      return Icons.cloud_queue;
-    } else if (text.contains('sunny') || text.contains('clear')) {
-      return Icons.wb_sunny;
-    } else if (text.contains('mix') || text.contains('partly') || text.contains('variable')) {
-      return Icons.wb_cloudy;
-    } else if (text.contains('cloud') || text.contains('overcast')) {
-      return Icons.cloud;
+    return WeatherService.getWeatherIcon(conditionText);
+  }
+
+  ({
+    String label,
+    Color accent,
+    Color cardBg,
+    Color badgeBg,
+    Color border,
+    double borderWidth,
+  })?
+  _getSnowVisuals(String snowIntensity, AppLocalizations l10n) {
+    switch (snowIntensity) {
+      case 'heavy':
+        return (
+          label: l10n.snowHeavy,
+          accent: Colors.indigo.shade800,
+          cardBg: Colors.indigo.withValues(alpha: 0.14),
+          badgeBg: Colors.indigo.withValues(alpha: 0.24),
+          border: Colors.indigo.withValues(alpha: 0.75),
+          borderWidth: 1.5,
+        );
+      case 'moderate':
+        return (
+          label: l10n.snowModerate,
+          accent: Colors.blue.shade700,
+          cardBg: Colors.blue.withValues(alpha: 0.11),
+          badgeBg: Colors.blue.withValues(alpha: 0.18),
+          border: Colors.blue.withValues(alpha: 0.55),
+          borderWidth: 1.2,
+        );
+      case 'light':
+        return (
+          label: l10n.snowLight,
+          accent: Colors.lightBlue.shade700,
+          cardBg: Colors.lightBlue.withValues(alpha: 0.10),
+          badgeBg: Colors.lightBlue.withValues(alpha: 0.16),
+          border: Colors.lightBlue.withValues(alpha: 0.45),
+          borderWidth: 1.0,
+        );
+      default:
+        return null;
     }
-    return Icons.wb_cloudy;
   }
 
   @override
@@ -98,7 +125,9 @@ class _EnvironmentCanadaWeatherBannerState
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text(
-                      AppLocalizations.of(context)!.weatherUpdateUnavailable(snapshot.error.toString()),
+                      AppLocalizations.of(
+                        context,
+                      )!.weatherUpdateUnavailable(snapshot.error.toString()),
                       style: TextStyle(
                         color: Theme.of(context).colorScheme.onErrorContainer,
                       ),
@@ -117,13 +146,19 @@ class _EnvironmentCanadaWeatherBannerState
         final condition = data['condition'] ?? 'N/A';
         final visibility = data['visibility'] ?? 'N/A';
         final pressure = data['pressure'] ?? 'N/A';
-        final station = data['station'] ?? AppLocalizations.of(context)!.calgaryIntlAirport;
+        final station =
+            data['station'] ?? AppLocalizations.of(context)!.calgaryIntlAirport;
         final List<Map<String, dynamic>> warnings =
-            (data['warnings'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
+            (data['warnings'] as List<dynamic>?)
+                ?.cast<Map<String, dynamic>>() ??
+            [];
         final List<Map<String, dynamic>> hourly =
-            (data['hourly'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ?? [];
+            (data['hourly'] as List<dynamic>?)?.cast<Map<String, dynamic>>() ??
+            [];
         final List<MapEntry<String, Map<String, dynamic>>> multiDayGrouped =
-            (data['multiDayGrouped'] as List<dynamic>?)?.cast<MapEntry<String, Map<String, dynamic>>>() ?? [];
+            (data['multiDayGrouped'] as List<dynamic>?)
+                ?.cast<MapEntry<String, Map<String, dynamic>>>() ??
+            [];
 
         return Card(
           elevation: 2,
@@ -148,11 +183,18 @@ class _EnvironmentCanadaWeatherBannerState
                       children: warnings.map((warning) {
                         return Row(
                           children: [
-                            const Icon(Icons.warning_amber_rounded, color: Colors.white, size: 20),
+                            const Icon(
+                              Icons.warning_amber_rounded,
+                              color: Colors.white,
+                              size: 20,
+                            ),
                             const SizedBox(width: 8),
                             Expanded(
                               child: Text(
-                                warning['title'] ?? AppLocalizations.of(context)!.weatherAlertIssued,
+                                warning['title'] ??
+                                    AppLocalizations.of(
+                                      context,
+                                    )!.weatherAlertIssued,
                                 style: const TextStyle(
                                   color: Colors.white,
                                   fontWeight: FontWeight.bold,
@@ -174,9 +216,11 @@ class _EnvironmentCanadaWeatherBannerState
                       child: Text(
                         station,
                         style: Theme.of(context).textTheme.titleSmall?.copyWith(
-                              fontWeight: FontWeight.bold,
-                              color: Theme.of(context).colorScheme.onPrimaryContainer,
-                            ),
+                          fontWeight: FontWeight.bold,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onPrimaryContainer,
+                        ),
                         overflow: TextOverflow.ellipsis,
                       ),
                     ),
@@ -185,14 +229,19 @@ class _EnvironmentCanadaWeatherBannerState
                         Icon(
                           _getWeatherIcon(condition),
                           size: 18,
-                          color: Theme.of(context).colorScheme.onPrimaryContainer,
+                          color: Theme.of(
+                            context,
+                          ).colorScheme.onPrimaryContainer,
                         ),
                         const SizedBox(width: 4),
                         Text(
                           condition,
-                          style: Theme.of(context).textTheme.labelMedium?.copyWith(
+                          style: Theme.of(context).textTheme.labelMedium
+                              ?.copyWith(
                                 fontWeight: FontWeight.w600,
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
                               ),
                         ),
                       ],
@@ -216,9 +265,12 @@ class _EnvironmentCanadaWeatherBannerState
                         const SizedBox(width: 8),
                         Text(
                           temp != 'N/A' ? '$temp°C' : 'N/A',
-                          style: Theme.of(context).textTheme.headlineMedium?.copyWith(
+                          style: Theme.of(context).textTheme.headlineMedium
+                              ?.copyWith(
                                 fontWeight: FontWeight.bold,
-                                color: Theme.of(context).colorScheme.onPrimaryContainer,
+                                color: Theme.of(
+                                  context,
+                                ).colorScheme.onPrimaryContainer,
                               ),
                         ),
                       ],
@@ -226,12 +278,22 @@ class _EnvironmentCanadaWeatherBannerState
                     Column(
                       crossAxisAlignment: CrossAxisAlignment.end,
                       children: [
-                        Text(AppLocalizations.of(context)!.weatherHumidity(humidity),
-                            style: Theme.of(context).textTheme.bodySmall),
-                        Text(AppLocalizations.of(context)!.weatherWind(wind),
-                            style: Theme.of(context).textTheme.bodySmall),
-                        Text(AppLocalizations.of(context)!.weatherVisPres(visibility, pressure),
-                            style: Theme.of(context).textTheme.bodySmall),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          )!.weatherHumidity(humidity),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        Text(
+                          AppLocalizations.of(context)!.weatherWind(wind),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
+                        Text(
+                          AppLocalizations.of(
+                            context,
+                          )!.weatherVisPres(visibility, pressure),
+                          style: Theme.of(context).textTheme.bodySmall,
+                        ),
                       ],
                     ),
                   ],
@@ -252,8 +314,11 @@ class _EnvironmentCanadaWeatherBannerState
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
                         Text(
-                          _isExpanded ? AppLocalizations.of(context)!.hideForecast : AppLocalizations.of(context)!.showFullForecast,
-                          style: Theme.of(context).textTheme.labelLarge?.copyWith(
+                          _isExpanded
+                              ? AppLocalizations.of(context)!.hideForecast
+                              : AppLocalizations.of(context)!.showFullForecast,
+                          style: Theme.of(context).textTheme.labelLarge
+                              ?.copyWith(
                                 color: Theme.of(context).colorScheme.primary,
                                 fontWeight: FontWeight.bold,
                               ),
@@ -276,56 +341,154 @@ class _EnvironmentCanadaWeatherBannerState
                     Text(
                       AppLocalizations.of(context)!.hourlyForecastTitle,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     SizedBox(
-                      height: 90,
+                      height: 126,
                       child: ListView.separated(
                         scrollDirection: Axis.horizontal,
                         itemCount: hourly.length,
                         separatorBuilder: (_, __) => const SizedBox(width: 8),
                         itemBuilder: (context, index) {
                           final h = hourly[index];
-                          return Container(
-                            width: 65,
-                            padding: const EdgeInsets.all(6),
-                            decoration: BoxDecoration(
-                              color: Theme.of(context).colorScheme.surface,
-                              borderRadius: BorderRadius.circular(8),
-                            ),
-                            child: Column(
-                              mainAxisAlignment: MainAxisAlignment.spaceAround,
-                              children: [
-                                Text(
-                                  h['time'] ?? '',
-                                  style: Theme.of(context).textTheme.labelSmall,
-                                ),
-                                Icon(
-                                  _getWeatherIcon(h['condition'] ?? ''),
-                                  size: 20,
-                                  color: Theme.of(context).colorScheme.primary,
-                                ),
-                                Text(
-                                  h['temp'] ?? '',
-                                  style: Theme.of(context)
-                                      .textTheme
-                                      .labelMedium
-                                      ?.copyWith(fontWeight: FontWeight.bold),
-                                ),
-                                if ((h['pop'] ?? '').isNotEmpty)
+                          final l10n = AppLocalizations.of(context)!;
+                          final condition = h['condition']?.toString() ?? '';
+                          final rawSnowIntensity =
+                              h['snowIntensity']?.toString() ?? '';
+                          final snowIntensity = rawSnowIntensity.isNotEmpty
+                              ? rawSnowIntensity
+                              : WeatherService.getSnowIntensity(condition);
+                          final snowVisuals = _getSnowVisuals(
+                            snowIntensity,
+                            l10n,
+                          );
+                          final pop = h['pop']?.toString() ?? '';
+                          final tooltipParts = <String>[
+                            if (condition.isNotEmpty) condition,
+                            if (pop.isNotEmpty) pop,
+                          ];
+
+                          return Tooltip(
+                            message: tooltipParts.join(' • '),
+                            child: Container(
+                              width: 82,
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 6,
+                                vertical: 6,
+                              ),
+                              decoration: BoxDecoration(
+                                color:
+                                    snowVisuals?.cardBg ??
+                                    Theme.of(context).colorScheme.surface,
+                                borderRadius: BorderRadius.circular(8),
+                                border: snowVisuals != null
+                                    ? Border.all(
+                                        color: snowVisuals.border,
+                                        width: snowVisuals.borderWidth,
+                                      )
+                                    : null,
+                              ),
+                              child: Column(
+                                mainAxisAlignment:
+                                    MainAxisAlignment.spaceBetween,
+                                children: [
                                   Text(
-                                    h['pop']!,
+                                    h['time']?.toString() ?? '',
+                                    style: Theme.of(
+                                      context,
+                                    ).textTheme.labelSmall,
+                                  ),
+                                  if (snowIntensity == 'heavy')
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          Icons.ac_unit,
+                                          size: 18,
+                                          color: snowVisuals!.accent,
+                                        ),
+                                        Icon(
+                                          Icons.ac_unit,
+                                          size: 13,
+                                          color: snowVisuals.accent,
+                                        ),
+                                      ],
+                                    )
+                                  else
+                                    Icon(
+                                      _getWeatherIcon(condition),
+                                      size: 20,
+                                      color:
+                                          snowVisuals?.accent ??
+                                          Theme.of(context).colorScheme.primary,
+                                    ),
+                                  Text(
+                                    h['temp']?.toString() ?? '',
                                     style: Theme.of(context)
                                         .textTheme
-                                        .labelSmall
-                                        ?.copyWith(
-                                          color: Colors.blueAccent,
-                                          fontSize: 10,
-                                        ),
+                                        .labelMedium
+                                        ?.copyWith(fontWeight: FontWeight.bold),
                                   ),
-                              ],
+                                  if (snowVisuals != null)
+                                    Container(
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: 4,
+                                        vertical: 1.5,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: snowVisuals.badgeBg,
+                                        borderRadius: BorderRadius.circular(4),
+                                      ),
+                                      child: Text(
+                                        snowVisuals.label,
+                                        maxLines: 1,
+                                        overflow: TextOverflow.ellipsis,
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .labelSmall
+                                            ?.copyWith(
+                                              color: snowVisuals.accent,
+                                              fontSize: 9.5,
+                                              fontWeight:
+                                                  snowIntensity == 'heavy'
+                                                  ? FontWeight.bold
+                                                  : FontWeight.w600,
+                                            ),
+                                      ),
+                                    ),
+                                  if (pop.isNotEmpty)
+                                    Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          snowVisuals != null
+                                              ? Icons.ac_unit
+                                              : Icons.water_drop,
+                                          size: 10,
+                                          color:
+                                              snowVisuals?.accent ??
+                                              Colors.blueAccent,
+                                        ),
+                                        const SizedBox(width: 2),
+                                        Text(
+                                          pop,
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(
+                                                color:
+                                                    snowVisuals?.accent ??
+                                                    Colors.blueAccent,
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                              ),
+                                        ),
+                                      ],
+                                    ),
+                                ],
+                              ),
                             ),
                           );
                         },
@@ -339,8 +502,8 @@ class _EnvironmentCanadaWeatherBannerState
                     Text(
                       AppLocalizations.of(context)!.multiDayOutlookTitle,
                       style: Theme.of(context).textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 8),
                     ListView.separated(
@@ -351,16 +514,23 @@ class _EnvironmentCanadaWeatherBannerState
                       itemBuilder: (context, index) {
                         final entry = multiDayGrouped[index];
                         final weekday = entry.key;
-                        final dayData = entry.value['day'] as Map<String, dynamic>?;
-                        final nightData = entry.value['night'] as Map<String, dynamic>?;
+                        final dayData =
+                            entry.value['day'] as Map<String, dynamic>?;
+                        final nightData =
+                            entry.value['night'] as Map<String, dynamic>?;
 
                         return Container(
                           padding: const EdgeInsets.all(10.0),
                           decoration: BoxDecoration(
-                            color: Theme.of(context).colorScheme.surface.withOpacity(0.7),
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.surface.withValues(alpha: 0.7),
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(
-                              color: Theme.of(context).colorScheme.outlineVariant.withOpacity(0.4),
+                              color: Theme.of(context)
+                                  .colorScheme
+                                  .outlineVariant
+                                  .withValues(alpha: 0.4),
                             ),
                           ),
                           child: Column(
@@ -369,9 +539,12 @@ class _EnvironmentCanadaWeatherBannerState
                               // Weekday Header Title
                               Text(
                                 weekday,
-                                style: Theme.of(context).textTheme.titleSmall?.copyWith(
+                                style: Theme.of(context).textTheme.titleSmall
+                                    ?.copyWith(
                                       fontWeight: FontWeight.bold,
-                                      color: Theme.of(context).colorScheme.primary,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.primary,
                                     ),
                               ),
                               const Divider(height: 10, thickness: 0.5),
@@ -381,25 +554,43 @@ class _EnvironmentCanadaWeatherBannerState
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.wb_sunny, size: 16, color: Colors.orangeAccent),
+                                    const Icon(
+                                      Icons.wb_sunny,
+                                      size: 16,
+                                      color: Colors.orangeAccent,
+                                    ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         dayData['summary'] ?? '',
-                                        style: Theme.of(context).textTheme.bodySmall,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
                                       ),
                                     ),
                                     if ((dayData['temp'] ?? '').isNotEmpty) ...[
                                       const SizedBox(width: 8),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: Colors.orange.withOpacity(0.2),
-                                          borderRadius: BorderRadius.circular(4),
+                                          color: Colors.orange.withValues(
+                                            alpha: 0.2,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
                                         ),
                                         child: Text(
-                                          AppLocalizations.of(context)!.weatherHigh(dayData['temp']),
-                                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.weatherHigh(dayData['temp']),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(
                                                 fontWeight: FontWeight.bold,
                                                 color: Colors.deepOrange,
                                               ),
@@ -410,32 +601,52 @@ class _EnvironmentCanadaWeatherBannerState
                                 ),
                               ],
 
-                              if (dayData != null && nightData != null) const SizedBox(height: 8),
+                              if (dayData != null && nightData != null)
+                                const SizedBox(height: 8),
 
                               // Night Forecast Row
                               if (nightData != null) ...[
                                 Row(
                                   crossAxisAlignment: CrossAxisAlignment.center,
                                   children: [
-                                    const Icon(Icons.nights_stay, size: 16, color: Colors.indigoAccent),
+                                    const Icon(
+                                      Icons.nights_stay,
+                                      size: 16,
+                                      color: Colors.indigoAccent,
+                                    ),
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(
                                         nightData['summary'] ?? '',
-                                        style: Theme.of(context).textTheme.bodySmall,
+                                        style: Theme.of(
+                                          context,
+                                        ).textTheme.bodySmall,
                                       ),
                                     ),
-                                    if ((nightData['temp'] ?? '').isNotEmpty) ...[
+                                    if ((nightData['temp'] ?? '')
+                                        .isNotEmpty) ...[
                                       const SizedBox(width: 8),
                                       Container(
-                                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                                        padding: const EdgeInsets.symmetric(
+                                          horizontal: 6,
+                                          vertical: 2,
+                                        ),
                                         decoration: BoxDecoration(
-                                          color: Colors.blue.withOpacity(0.2),
-                                          borderRadius: BorderRadius.circular(4),
+                                          color: Colors.blue.withValues(
+                                            alpha: 0.2,
+                                          ),
+                                          borderRadius: BorderRadius.circular(
+                                            4,
+                                          ),
                                         ),
                                         child: Text(
-                                          AppLocalizations.of(context)!.weatherLow(nightData['temp']),
-                                          style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                                          AppLocalizations.of(
+                                            context,
+                                          )!.weatherLow(nightData['temp']),
+                                          style: Theme.of(context)
+                                              .textTheme
+                                              .labelSmall
+                                              ?.copyWith(
                                                 fontWeight: FontWeight.bold,
                                                 color: Colors.blueAccent,
                                               ),
@@ -536,7 +747,8 @@ class CategoryForumPage extends StatelessWidget {
     Navigator.push(
       context,
       MaterialPageRoute(
-        builder: (_) => ReportLocalConditionsPage(initialCategory: targetCategory),
+        builder: (_) =>
+            ReportLocalConditionsPage(initialCategory: targetCategory),
       ),
     );
   }
@@ -594,7 +806,11 @@ class CategoryForumPage extends StatelessWidget {
       floatingActionButton: FloatingActionButton.extended(
         onPressed: () => _onCreatePost(context),
         icon: const Icon(Icons.add),
-        label: Text(category == null ? AppLocalizations.of(context)!.chooseTopicToPost : AppLocalizations.of(context)!.createPost),
+        label: Text(
+          category == null
+              ? AppLocalizations.of(context)!.chooseTopicToPost
+              : AppLocalizations.of(context)!.createPost,
+        ),
       ),
       body: CategoryFeed(category: category),
     );
@@ -626,7 +842,11 @@ class CategoryFeed extends StatelessWidget {
       builder: (context, snapshot) {
         if (snapshot.hasError) {
           return Center(
-            child: Text(AppLocalizations.of(context)!.couldNotLoadPostsError(snapshot.error.toString())),
+            child: Text(
+              AppLocalizations.of(
+                context,
+              )!.couldNotLoadPostsError(snapshot.error.toString()),
+            ),
           );
         }
 
@@ -636,19 +856,22 @@ class CategoryFeed extends StatelessWidget {
 
         final fetchedPosts = snapshot.data!;
         final bool isWeatherCategory = category == 'weather';
+        final bool isDiningCategory = category == 'dining';
+        final bool hasHeaderWidget = isWeatherCategory || isDiningCategory;
 
         return ListView.separated(
           padding: const EdgeInsets.all(16),
-          itemCount: fetchedPosts.length + (isWeatherCategory ? 1 : 0),
+          itemCount: fetchedPosts.length + (hasHeaderWidget ? 1 : 0),
           separatorBuilder: (_, __) => const SizedBox(height: 12),
           itemBuilder: (context, index) {
-            // Place the real-time weather widget at top of weather category feed
-            if (isWeatherCategory) {
+            if (hasHeaderWidget) {
               if (index == 0) {
-                return const EnvironmentCanadaWeatherBanner();
+                return isWeatherCategory
+                    ? const EnvironmentCanadaWeatherBanner()
+                    : const DiningNewsSection();
               }
               final postIndex = index - 1;
-              
+
               if (fetchedPosts.isEmpty) {
                 return Center(
                   child: Text(AppLocalizations.of(context)!.noPostsShareFirst),
@@ -729,7 +952,9 @@ class _PostCardState extends State<_PostCard> {
 
     if (user == null) {
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.signInToRequestHelp)),
+        SnackBar(
+          content: Text(AppLocalizations.of(context)!.signInToRequestHelp),
+        ),
       );
       return;
     }
@@ -739,7 +964,9 @@ class _PostCardState extends State<_PostCard> {
       MaterialPageRoute(
         builder: (_) => ServicesBookingPage(
           forumPostId: widget.post['id']?.toString(),
-          forumPostTitle: widget.post['title']?.toString() ?? AppLocalizations.of(context)!.communityPost,
+          forumPostTitle:
+              widget.post['title']?.toString() ??
+              AppLocalizations.of(context)!.communityPost,
           forumCategory: widget.post['category']?.toString() ?? 'other',
         ),
       ),
@@ -761,7 +988,10 @@ class _PostCardState extends State<_PostCard> {
     setState(() => _sendingReply = true);
 
     final authService = context.read<AuthService>();
-    final authorLoginName = authService.loginName ?? authService.email ?? AppLocalizations.of(context)!.memberFallback;
+    final authorLoginName =
+        authService.loginName ??
+        authService.email ??
+        AppLocalizations.of(context)!.memberFallback;
 
     try {
       await Supabase.instance.client.from('forum_replies').insert({
@@ -774,7 +1004,11 @@ class _PostCardState extends State<_PostCard> {
     } on PostgrestException catch (error) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(AppLocalizations.of(context)!.couldNotSendReply(error.message))),
+        SnackBar(
+          content: Text(
+            AppLocalizations.of(context)!.couldNotSendReply(error.message),
+          ),
+        ),
       );
     } finally {
       if (mounted) setState(() => _sendingReply = false);
@@ -791,12 +1025,7 @@ class _PostCardState extends State<_PostCard> {
           child: Stack(
             alignment: Alignment.topRight,
             children: [
-              InteractiveViewer(
-                child: Image.network(
-                  url,
-                  fit: BoxFit.contain,
-                ),
-              ),
+              InteractiveViewer(child: Image.network(url, fit: BoxFit.contain)),
               IconButton(
                 icon: const Icon(Icons.close, color: Colors.white, size: 30),
                 onPressed: () => Navigator.of(dialogContext).pop(),
@@ -820,7 +1049,8 @@ class _PostCardState extends State<_PostCard> {
             itemCount: attachments.length,
             itemBuilder: (context, index) {
               final url = attachments[index];
-              final isImage = url.toLowerCase().contains('.jpg') ||
+              final isImage =
+                  url.toLowerCase().contains('.jpg') ||
                   url.toLowerCase().contains('.jpeg') ||
                   url.toLowerCase().contains('.png') ||
                   url.toLowerCase().contains('.webp');
@@ -847,7 +1077,9 @@ class _PostCardState extends State<_PostCard> {
                         : Container(
                             width: 110,
                             height: 110,
-                            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+                            color: Theme.of(
+                              context,
+                            ).colorScheme.surfaceContainerHighest,
                             padding: const EdgeInsets.all(8),
                             child: Column(
                               mainAxisAlignment: MainAxisAlignment.center,
@@ -885,11 +1117,14 @@ class _PostCardState extends State<_PostCard> {
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(
-              AppLocalizations.of(context)!.couldNotLoadReplies(snapshot.error.toString()),
+              AppLocalizations.of(
+                context,
+              )!.couldNotLoadReplies(snapshot.error.toString()),
               style: TextStyle(color: Theme.of(context).colorScheme.error),
             ),
           )
-        else if (snapshot.connectionState == ConnectionState.waiting && items.isEmpty)
+        else if (snapshot.connectionState == ConnectionState.waiting &&
+            items.isEmpty)
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 8),
             child: Center(child: CircularProgressIndicator()),
@@ -908,10 +1143,12 @@ class _PostCardState extends State<_PostCard> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Text(
-                      (reply['author_login_name'] ?? AppLocalizations.of(context)!.memberFallback).toString(),
+                      (reply['author_login_name'] ??
+                              AppLocalizations.of(context)!.memberFallback)
+                          .toString(),
                       style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                            fontWeight: FontWeight.bold,
-                          ),
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                     const SizedBox(height: 2),
                     Text(
@@ -956,14 +1193,18 @@ class _PostCardState extends State<_PostCard> {
           ],
         ),
       ],
-    ); 
+    );
   }
 
   @override
   Widget build(BuildContext context) {
     final post = widget.post;
-    final categoryName = (post['category'] ?? 'community').toString().replaceAll('_', ' ');
-    final alertName = (post['alert_type'] ?? categoryName).toString().replaceAll('_', ' ');
+    final categoryName = (post['category'] ?? 'community')
+        .toString()
+        .replaceAll('_', ' ');
+    final alertName = (post['alert_type'] ?? categoryName)
+        .toString()
+        .replaceAll('_', ' ');
 
     // Extract attachments (handles JSON string, List<dynamic>, or null)
     List<String> attachments = [];
@@ -1013,7 +1254,9 @@ class _PostCardState extends State<_PostCard> {
 
             const SizedBox(height: 12),
             Text(
-              AppLocalizations.of(context)!.postedOn((post['created_at'] ?? '').toString()),
+              AppLocalizations.of(
+                context,
+              )!.postedOn((post['created_at'] ?? '').toString()),
               style: Theme.of(context).textTheme.bodySmall,
             ),
             const SizedBox(height: 12),
@@ -1032,20 +1275,28 @@ class _PostCardState extends State<_PostCard> {
                       children: [
                         TextButton.icon(
                           onPressed: () {
-                            setState(() => _repliesExpanded = !_repliesExpanded);
+                            setState(
+                              () => _repliesExpanded = !_repliesExpanded,
+                            );
                           },
                           icon: Icon(
-                            _repliesExpanded ? Icons.expand_less : Icons.chat_bubble_outline,
+                            _repliesExpanded
+                                ? Icons.expand_less
+                                : Icons.chat_bubble_outline,
                           ),
                           label: Text(
-                            replyCount > 0 ? '$replyLabel ($replyCount)' : replyLabel,
+                            replyCount > 0
+                                ? '$replyLabel ($replyCount)'
+                                : replyLabel,
                           ),
                         ),
                         const Spacer(),
                         OutlinedButton.icon(
                           onPressed: _requestHelp,
                           icon: const Icon(Icons.volunteer_activism_outlined),
-                          label: Text(AppLocalizations.of(context)!.requestHelp),
+                          label: Text(
+                            AppLocalizations.of(context)!.requestHelp,
+                          ),
                         ),
                       ],
                     ),

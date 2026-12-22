@@ -40,9 +40,8 @@ class HomeRepository {
     }
 
     return incidents.map((incident) {
-      final updatedAt = incident.modifiedDateTime ??
-          incident.startDateTime ??
-          DateTime.now();
+      final updatedAt =
+          incident.modifiedDateTime ?? incident.startDateTime ?? DateTime.now();
 
       return TrafficAlert(
         id: _createIncidentId(incident),
@@ -52,7 +51,7 @@ class HomeRepository {
         description: _buildDescription(incident),
         severity: _estimateSeverity(incident),
         updatedAt: updatedAt,
-        source: 'City of Calgary',
+        source: incident.source,
         distanceFromCommunityKm: distanceOf(incident),
       );
     }).toList();
@@ -154,8 +153,8 @@ class HomeRepository {
   }
 
   String _estimateSeverity(TrafficIncident incident) {
-    final text =
-        '${incident.incidentInfo} ${incident.description}'.toLowerCase();
+    final text = '${incident.incidentInfo} ${incident.description}'
+        .toLowerCase();
 
     if (text.contains('collision') ||
         text.contains('crash') ||
