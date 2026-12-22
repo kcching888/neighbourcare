@@ -987,6 +987,14 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
   }
 }
 
+String _storeLogoPath(String store) {
+  final lower = store.toLowerCase();
+  if (lower.contains('wholesale club')) {
+    return 'assets/images/stores/wholesale_club.png';
+  }
+  return 'assets/images/stores/${lower.replaceAll(' ', '_')}.png';
+}
+
 class _StoreChip extends StatelessWidget {
   final String store;
   final int count;
@@ -1004,41 +1012,52 @@ class _StoreChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final logoPath =
-        'assets/images/stores/${store.toLowerCase().replaceAll(' ', '_')}.png';
+    final isAll = store == 'All';
+    final logoPath = _storeLogoPath(store);
 
     return FilterChip(
-      label: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Image.asset(
-            logoPath,
-            height: 44,
-            width: 72,
-            fit: BoxFit.contain,
-            errorBuilder: (context, error, stackTrace) {
-              return Icon(
-                Icons.storefront,
-                size: 38,
+      label: isAll
+          ? Text(
+              'All ($count)',
+              style: TextStyle(
+                fontSize: 17,
+                fontWeight: FontWeight.w700,
                 color: isSelected
                     ? const Color(0xFF092C4C)
-                    : Colors.grey.shade700,
-              );
-            },
-          ),
-          const SizedBox(width: 6),
-          Text(
-            '$count',
-            style: TextStyle(
-              fontSize: 17,
-              fontWeight: FontWeight.w700,
-              color: isSelected
-                  ? const Color(0xFF092C4C)
-                  : Colors.grey.shade800,
+                    : Colors.grey.shade800,
+              ),
+            )
+          : Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Image.asset(
+                  logoPath,
+                  height: 44,
+                  width: 72,
+                  fit: BoxFit.contain,
+                  errorBuilder: (context, error, stackTrace) {
+                    return Icon(
+                      Icons.storefront,
+                      size: 38,
+                      color: isSelected
+                          ? const Color(0xFF092C4C)
+                          : Colors.grey.shade700,
+                    );
+                  },
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  '$count',
+                  style: TextStyle(
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    color: isSelected
+                        ? const Color(0xFF092C4C)
+                        : Colors.grey.shade800,
+                  ),
+                ),
+              ],
             ),
-          ),
-        ],
-      ),
       selected: isSelected,
       selectedColor: const Color(0xFFD9E6F7),
       onSelected: enabled ? onSelected : null,
@@ -1120,7 +1139,7 @@ class _FeaturedDealCard extends StatelessWidget {
                   Row(
                     children: [
                       Image.asset(
-                        'assets/images/stores/${deal.store.toLowerCase().replaceAll(' ', '_')}.png',
+                        _storeLogoPath(deal.store),
                         height: 48,
                         width: 84,
                         fit: BoxFit.contain,
@@ -1252,7 +1271,7 @@ class _DealCard extends StatelessWidget {
                     Row(
                       children: [
                         Image.asset(
-                          'assets/images/stores/${deal.store.toLowerCase().replaceAll(' ', '_')}.png',
+                          _storeLogoPath(deal.store),
                           height: 48,
                           width: 84,
                           fit: BoxFit.contain,
