@@ -12,6 +12,7 @@ class WeatherInfo {
   final String visibility;
   final String pressure;
   final String station;
+  final String observedAt;
   final List<Map<String, String>> warnings;
   final List<Map<String, String>> hourly;
   final List<MapEntry<String, Map<String, dynamic>>> multiDayGrouped;
@@ -24,6 +25,7 @@ class WeatherInfo {
     required this.visibility,
     required this.pressure,
     required this.station,
+    this.observedAt = '',
     required this.warnings,
     required this.hourly,
     required this.multiDayGrouped,
@@ -55,6 +57,7 @@ class WeatherInfo {
       visibility: map['visibility'] ?? 'N/A',
       pressure: map['pressure'] ?? 'N/A',
       station: map['station'] ?? 'Calgary Int\'l Airport',
+      observedAt: (map['observedAt'] ?? '').toString(),
       warnings: List<Map<String, String>>.from(
         (map['warnings'] as List<dynamic>? ?? []).map(
           (e) => Map<String, String>.from(e as Map),
@@ -84,8 +87,13 @@ class WeatherInfo {
 }
 
 class WeatherService {
-  static IconData getWeatherIcon(String conditionText, {int? windSpeedKmh}) {
+  static IconData getWeatherIcon(
+    String conditionText, {
+    int? windSpeedKmh,
+    String iconCode = '',
+  }) {
     final text = conditionText.toLowerCase();
+    final code = iconCode.trim();
     if (text.contains('thunder') || text.contains('storm')) {
       return Icons.thunderstorm;
     } else if (text.contains('snow') ||
@@ -108,6 +116,8 @@ class WeatherService {
         text.contains('mist') ||
         text.contains('haze')) {
       return Icons.cloud_queue;
+    } else if (code == '30' || (code == '31' && text.contains('clear'))) {
+      return Icons.nights_stay;
     } else if (text.contains('sunny') || text.contains('clear')) {
       return Icons.wb_sunny;
     } else if (text.contains('mix') ||
@@ -284,6 +294,22 @@ class WeatherService {
           current?.findElements('visibility').firstOrNull?.innerText.trim() ??
           'N/A';
 
+      String observedAt = '';
+      if (current != null) {
+        for (final dt in current.findElements('dateTime')) {
+          if (dt.getAttribute('name') != 'observation') continue;
+          final zone = (dt.getAttribute('zone') ?? '').toUpperCase();
+          if (zone == 'UTC') continue;
+          final summary =
+              dt.findElements('textSummary').firstOrNull?.innerText.trim() ??
+              '';
+          if (summary.isNotEmpty) {
+            observedAt = summary;
+            break;
+          }
+        }
+      }
+
       final pressureNode = current?.findElements('pressure').firstOrNull;
       final pressureVal = pressureNode?.innerText.trim() ?? 'N/A';
       final pressureTendency = pressureNode?.getAttribute('tendency') ?? '';
@@ -455,6 +481,7 @@ class WeatherService {
         'visibility': visibility != 'N/A' ? '$visibility km' : 'N/A',
         'pressure': pressureFormatted,
         'station': 'Calgary Int\'l Airport',
+        'observedAt': observedAt,
         'warnings': warningsList,
         'hourly': hourlyList,
         'multiDayGrouped': groupedDays.entries.toList(),

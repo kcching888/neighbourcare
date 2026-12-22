@@ -230,13 +230,31 @@ class WeatherForecastPage extends StatelessWidget {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Expanded(
-                              child: Text(
-                                weather.station.isEmpty
-                                    ? "Calgary Int'l Airport"
-                                    : weather.station,
-                                style: Theme.of(context).textTheme.titleSmall
-                                    ?.copyWith(fontWeight: FontWeight.bold),
-                                overflow: TextOverflow.ellipsis,
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    weather.station.isEmpty
+                                        ? "Calgary Int'l Airport"
+                                        : weather.station,
+                                    style: Theme.of(context)
+                                        .textTheme
+                                        .titleSmall
+                                        ?.copyWith(fontWeight: FontWeight.bold),
+                                    overflow: TextOverflow.ellipsis,
+                                  ),
+                                  if (weather.observedAt.isNotEmpty)
+                                    Text(
+                                      'Observed: ${weather.observedAt}',
+                                      style: Theme.of(context)
+                                          .textTheme
+                                          .labelSmall
+                                          ?.copyWith(
+                                            color: Colors.grey.shade700,
+                                          ),
+                                      overflow: TextOverflow.ellipsis,
+                                    ),
+                                ],
                               ),
                             ),
                             const SizedBox(width: 8),
@@ -605,6 +623,7 @@ class _HourPoint {
   final double? feelsLike;
   final int? windSpeedKmh;
   final String condition;
+  final String iconCode;
   final String pop;
   final String snowIntensity;
 
@@ -617,6 +636,7 @@ class _HourPoint {
     required this.feelsLike,
     required this.windSpeedKmh,
     required this.condition,
+    required this.iconCode,
     required this.pop,
     required this.snowIntensity,
   });
@@ -758,6 +778,7 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
         feelsLike: convertedFeels,
         windSpeedKmh: windSpeedKmh,
         condition: condition,
+        iconCode: hour['iconCode'] ?? '',
         pop: hour['pop'] ?? '',
         snowIntensity: snowIntensity,
       );
@@ -1414,9 +1435,12 @@ class _HourlyAreaPainter extends CustomPainter {
           final icon = WeatherService.getWeatherIcon(
             point.condition,
             windSpeedKmh: point.windSpeedKmh,
+            iconCode: point.iconCode,
           );
           final Color iconColor;
-          if (icon == Icons.air) {
+          if (icon == Icons.nights_stay) {
+            iconColor = const Color(0xFF3949AB);
+          } else if (icon == Icons.air) {
             iconColor = const Color(0xFF455A64);
           } else {
             iconColor = weatherIconColor(point.condition);
