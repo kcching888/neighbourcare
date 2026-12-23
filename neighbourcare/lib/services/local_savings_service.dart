@@ -46,6 +46,13 @@ class LocalDeal {
 
   bool get hasPrice => salePrice != null;
 
+  bool get isLiquorStore {
+    final lower = store.toLowerCase();
+    return RegExp(
+      r'\b(liquor|wine|spirits|beer|brewery|winery|alcohol|lcbo)\b',
+    ).hasMatch(lower);
+  }
+
   bool get hasVerifiedSavings {
     return salePrice != null &&
         regularPrice != null &&
@@ -218,26 +225,32 @@ class LocalDeal {
     final combined = '${keyword.toLowerCase()} ${item.toLowerCase()}';
 
     if (combined.contains('chicken')) return 'assets/images/deals/chicken.png';
-    if (combined.contains('ground beef') || combined.contains('beef')) return 'assets/images/deals/ground_beef.png';
+    if (combined.contains('ground beef') || combined.contains('beef'))
+      return 'assets/images/deals/ground_beef.png';
     if (combined.contains('pork')) return 'assets/images/deals/pork_chops.png';
     if (combined.contains('salmon')) return 'assets/images/deals/salmon.png';
     if (combined.contains('bacon')) return 'assets/images/deals/bacon.png';
     if (combined.contains('butter')) return 'assets/images/deals/butter.png';
     if (combined.contains('milk')) return 'assets/images/deals/milk.png';
     if (combined.contains('eggs')) return 'assets/images/deals/eggs.png';
-    if (combined.contains('cheddar cheese')) return 'assets/images/deals/cheddar_cheese.png';
+    if (combined.contains('cheddar cheese'))
+      return 'assets/images/deals/cheddar_cheese.png';
     if (combined.contains('yogurt')) return 'assets/images/deals/yogurt.png';
     if (combined.contains('coffee')) return 'assets/images/deals/coffee.png';
     if (combined.contains('cereal')) return 'assets/images/deals/cereal.png';
     if (combined.contains('bread')) return 'assets/images/deals/bread.png';
-    if (combined.contains('peanut butter')) return 'assets/images/deals/peanut_butter.png';
-    if (combined.contains('olive oil')) return 'assets/images/deals/olive_oil.png';
+    if (combined.contains('peanut butter'))
+      return 'assets/images/deals/peanut_butter.png';
+    if (combined.contains('olive oil'))
+      return 'assets/images/deals/olive_oil.png';
     if (combined.contains('pasta')) return 'assets/images/deals/pasta.png';
     if (combined.contains('avocado')) return 'assets/images/deals/avocado.png';
     if (combined.contains('bananas')) return 'assets/images/deals/bananas.png';
-    if (combined.contains('potatoes')) return 'assets/images/deals/potatoes.png';
+    if (combined.contains('potatoes'))
+      return 'assets/images/deals/potatoes.png';
     if (combined.contains('chips')) return 'assets/images/deals/chips.png';
-    if (combined.contains('crackers')) return 'assets/images/deals/crackers.png';
+    if (combined.contains('crackers'))
+      return 'assets/images/deals/crackers.png';
 
     return 'assets/images/deals/grocery_default.png';
   }
@@ -268,8 +281,18 @@ class LocalDeal {
 
   static String _monthName(int month) {
     const months = [
-      'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun',
-      'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec',
+      'Jan',
+      'Feb',
+      'Mar',
+      'Apr',
+      'May',
+      'Jun',
+      'Jul',
+      'Aug',
+      'Sep',
+      'Oct',
+      'Nov',
+      'Dec',
     ];
 
     return months[month - 1];
@@ -358,7 +381,14 @@ class LocalSavingsService {
     DateTime? parsedUntil = DateTime.tryParse(validUntilStr);
 
     if (parsedUntil != null) {
-      parsedUntil = DateTime(parsedUntil.year, parsedUntil.month, parsedUntil.day, 23, 59, 59);
+      parsedUntil = DateTime(
+        parsedUntil.year,
+        parsedUntil.month,
+        parsedUntil.day,
+        23,
+        59,
+        59,
+      );
     }
 
     return LocalDeal(
@@ -368,7 +398,11 @@ class LocalSavingsService {
       salePrice: _parsePrice(valueFor(['Sale Price', 'Price'])),
       units: valueFor(['Units', 'Unit', 'Size']),
       regularPrice: _parsePrice(valueFor(['Regular Price', 'Reg Price'])),
-      offerDetails: valueFor(['Points / Offer Details', 'Offer Details', 'Points']),
+      offerDetails: valueFor([
+        'Points / Offer Details',
+        'Offer Details',
+        'Points',
+      ]),
       productDescription: valueFor(['Product Description', 'Description']),
       validFrom: parsedFrom,
       validUntil: parsedUntil,
@@ -376,13 +410,9 @@ class LocalSavingsService {
   }
 
   double? _parsePrice(String value) {
-    final normalized = value
-        .replaceAll('\$', '')
-        .replaceAll(',', '')
-        .trim();
+    final normalized = value.replaceAll('\$', '').replaceAll(',', '').trim();
 
-    if (normalized.isEmpty ||
-        normalized.toLowerCase() == 'not listed') {
+    if (normalized.isEmpty || normalized.toLowerCase() == 'not listed') {
       return null;
     }
 

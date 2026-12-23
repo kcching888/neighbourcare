@@ -350,7 +350,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
           }
 
           final allDeals = (snapshot.data ?? []).where((deal) {
-            return deal.priceLabel.trim().isNotEmpty;
+            return deal.priceLabel.trim().isNotEmpty && !deal.isLiquorStore;
           }).toList();
 
           // Which options exist at all (stable, from the full data set).
