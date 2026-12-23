@@ -14,6 +14,7 @@ import '../../pages/weather_forum_page.dart';
 import '../../pages/weather_forecast_page.dart';
 import '../../services/community_service.dart';
 import '../../services/dining_news_service.dart';
+import '../../services/job_list_service.dart';
 import '../../services/local_savings_service.dart' as savings;
 import '../../services/weather_service.dart';
 import '../../widgets/app_logo.dart';
@@ -30,6 +31,7 @@ class _HomeScreenState extends State<HomeScreen> {
   final HomeRepository _repository = HomeRepository();
   final CommunityService _communityService = CommunityService();
   final DiningNewsService _diningNewsService = DiningNewsService();
+  final JobListService _jobListService = JobListService();
   final WeatherService _weatherService = WeatherService();
   final savings.LocalSavingsService _savingsService =
       savings.LocalSavingsService();
@@ -43,6 +45,7 @@ class _HomeScreenState extends State<HomeScreen> {
   late Future<List<LocalDeal>> _dealsFuture;
   late Future<List<ServiceProvider>> _providersFuture;
   late Future<List<DiningNewsItem>> _diningNewsFuture;
+  late Future<List<JobItem>> _jobsFuture;
   late Future<WeatherInfo> _weatherFuture;
   late Future<int?> _dealCountFuture;
 
@@ -53,6 +56,7 @@ class _HomeScreenState extends State<HomeScreen> {
     _dealsFuture = _repository.getDeals();
     _providersFuture = _repository.getNearbyProviders();
     _diningNewsFuture = _diningNewsService.fetchDiningNews(maxItems: 2);
+    _jobsFuture = _jobListService.fetchCachedJobs();
     _weatherFuture = _weatherService.fetchCurrentWeather();
     _dealCountFuture = _loadDealCount();
     _loadCommunities();
@@ -363,12 +367,46 @@ class _HomeScreenState extends State<HomeScreen> {
                 destination: JobListPage(),
               ),
             ),
-            const SliverToBoxAdapter(
-              child: _JobCard(
-                title: 'Weekend delivery driver',
-                company: 'Local delivery company',
-                location: 'NE Calgary',
-                pay: 'Flexible schedule',
+            SliverToBoxAdapter(
+              child: FutureBuilder<List<JobItem>>(
+                future: _jobsFuture,
+                builder: (context, snapshot) {
+                  if (snapshot.connectionState == ConnectionState.waiting) {
+                    return const Padding(
+                      padding: EdgeInsets.all(24),
+                      child: Center(child: CircularProgressIndicator()),
+                    );
+                  }
+
+                  final jobs = snapshot.data ?? const [];
+
+                  if (jobs.isEmpty) {
+                    return const _EmptyCard(
+                      text: 'No job openings available yet.',
+                    );
+                  }
+
+                  return Column(
+                    children: jobs.take(3).map((job) {
+                      final payParts = <String>[
+                        if (job.salary.trim().isNotEmpty) job.salary.trim(),
+                        if (job.type.trim().isNotEmpty) job.type.trim(),
+                      ];
+                      return _JobCard(
+                        title: job.title,
+                        company: job.company.trim().isEmpty
+                            ? 'Local employer'
+                            : job.company.trim(),
+                        location: job.location.trim().isEmpty
+                            ? 'Calgary'
+                            : job.location.trim(),
+                        pay: payParts.isEmpty
+                            ? 'See details'
+                            : payParts.join(' · '),
+                      );
+                    }).toList(),
+                  );
+                },
               ),
             ),
 
