@@ -2005,5 +2005,58 @@
       "source": { "type": "String" },
       "time": { "type": "String" }
     }
-  }
+  },
+  "categoryBakery": "Bakery",
+  "categoryProduce": "Produce",
+  "categoryPantry": "Pantry",
+  "categorySnacks": "Snacks",
+  "categoryBeverages": "Beverages",
+  "sortBy": "Sort by",
+  "sortBestSavings": "Best savings",
+  "sortLowestPrice": "Lowest price",
+  "sortEndingSoonest": "Ending soonest",
+  "sortStoreAZ": "Store A–Z",
+  "verifiedSavingsOnly": "Verified savings only",
+  "personalize": "Personalize",
+  "signInToSave": "Sign in to save",
+  "personalizeGroceryDeals": "Personalize grocery deals",
+  "savedAndSynced": "Saved to your account and synced across devices.",
+  "myFavoriteStores": "My favorite stores",
+  "watchlistKeywords": "Watchlist keywords",
+  "watchlistHint": "e.g. eggs, milk, chicken, rice",
+  "addButton": "Add",
+  "hideExpiredDefault": "Hide expired deals by default",
+  "groupByStoreDefault": "Group results by store by default",
+  "myStores": "My stores",
+  "watchlist": "Watchlist",
+  "savedCount": "Saved ({count})",
+  "@savedCount": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+  "underFiveDollars": "Under $5",
+  "underTenDollars": "Under $10",
+  "hideExpired": "Hide expired",
+  "groupByStore": "Group by store",
+  "liveDealsShown": "{count, plural, one{{count} live deal shown} other{{count} live deals shown}}",
+  "@liveDealsShown": {
+    "placeholders": { "count": { "type": "num" } }
+  },
+  "saveDeal": "Save deal",
+  "removeFromSaved": "Remove from saved",
+  "saveAmountPercentOff": "Save ${amount} · {percent}% off",
+  "@saveAmountPercentOff": {
+    "placeholders": {
+      "amount": { "type": "String" },
+      "percent": { "type": "String" }
+    }
+  },
+  "expiresOn": "Expires {date}",
+  "@expiresOn": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "expiryDateUnavailable": "Expiry date unavailable",
+  "groceryFeatureFavoriteStores": "favorite stores",
+  "groceryFeatureWatchlist": "shopping watchlist keywords",
+  "groceryFeatureSavedDeals": "saved grocery deals",
+  "groceryFeatureAll": "favorite stores, watchlist keywords, and saved deals"
 }

@@ -1974,4 +1974,134 @@ class AppLocalizationsEn extends AppLocalizations {
   String sourceUpdated(String source, String time) {
     return '$source · Updated $time';
   }
+
+  @override
+  String get categoryBakery => 'Bakery';
+
+  @override
+  String get categoryProduce => 'Produce';
+
+  @override
+  String get categoryPantry => 'Pantry';
+
+  @override
+  String get categorySnacks => 'Snacks';
+
+  @override
+  String get categoryBeverages => 'Beverages';
+
+  @override
+  String get sortBy => 'Sort by';
+
+  @override
+  String get sortBestSavings => 'Best savings';
+
+  @override
+  String get sortLowestPrice => 'Lowest price';
+
+  @override
+  String get sortEndingSoonest => 'Ending soonest';
+
+  @override
+  String get sortStoreAZ => 'Store A–Z';
+
+  @override
+  String get verifiedSavingsOnly => 'Verified savings only';
+
+  @override
+  String get personalize => 'Personalize';
+
+  @override
+  String get signInToSave => 'Sign in to save';
+
+  @override
+  String get personalizeGroceryDeals => 'Personalize grocery deals';
+
+  @override
+  String get savedAndSynced =>
+      'Saved to your account and synced across devices.';
+
+  @override
+  String get myFavoriteStores => 'My favorite stores';
+
+  @override
+  String get watchlistKeywords => 'Watchlist keywords';
+
+  @override
+  String get watchlistHint => 'e.g. eggs, milk, chicken, rice';
+
+  @override
+  String get addButton => 'Add';
+
+  @override
+  String get hideExpiredDefault => 'Hide expired deals by default';
+
+  @override
+  String get groupByStoreDefault => 'Group results by store by default';
+
+  @override
+  String get myStores => 'My stores';
+
+  @override
+  String get watchlist => 'Watchlist';
+
+  @override
+  String savedCount(String count) {
+    return 'Saved ($count)';
+  }
+
+  @override
+  String get underFiveDollars => 'Under \$5';
+
+  @override
+  String get underTenDollars => 'Under \$10';
+
+  @override
+  String get hideExpired => 'Hide expired';
+
+  @override
+  String get groupByStore => 'Group by store';
+
+  @override
+  String liveDealsShown(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count live deals shown',
+      one: '$count live deal shown',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveDeal => 'Save deal';
+
+  @override
+  String get removeFromSaved => 'Remove from saved';
+
+  @override
+  String saveAmountPercentOff(String amount, String percent) {
+    return 'Save \$$amount · $percent% off';
+  }
+
+  @override
+  String expiresOn(String date) {
+    return 'Expires $date';
+  }
+
+  @override
+  String get expiryDateUnavailable => 'Expiry date unavailable';
+
+  @override
+  String get groceryFeatureFavoriteStores => 'favorite stores';
+
+  @override
+  String get groceryFeatureWatchlist => 'shopping watchlist keywords';
+
+  @override
+  String get groceryFeatureSavedDeals => 'saved grocery deals';
+
+  @override
+  String get groceryFeatureAll =>
+      'favorite stores, watchlist keywords, and saved deals';
 }

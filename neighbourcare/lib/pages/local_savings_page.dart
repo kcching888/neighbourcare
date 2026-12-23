@@ -64,6 +64,16 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
         return l.categoryBreakfast;
       case 'Dairy':
         return l.categoryDairy;
+      case 'Bakery':
+        return l.categoryBakery;
+      case 'Produce':
+        return l.categoryProduce;
+      case 'Pantry':
+        return l.categoryPantry;
+      case 'Snacks':
+        return l.categorySnacks;
+      case 'Beverages':
+        return l.categoryBeverages;
       case 'Other':
         return l.categoryOther;
       default:
@@ -71,16 +81,17 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
     }
   }
 
-  String _sortLabel(_DealSort sort) {
+  String _sortLabel(BuildContext context, _DealSort sort) {
+    final l = AppLocalizations.of(context)!;
     switch (sort) {
       case _DealSort.best:
-        return 'Best savings';
+        return l.sortBestSavings;
       case _DealSort.priceLow:
-        return 'Lowest price';
+        return l.sortLowestPrice;
       case _DealSort.expiring:
-        return 'Ending soonest';
+        return l.sortEndingSoonest;
       case _DealSort.store:
-        return 'Store A–Z';
+        return l.sortStoreAZ;
     }
   }
 
@@ -135,7 +146,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
     if (!prefs.isSignedIn) {
       promptSignInForPersonalization(
         context,
-        featureName: 'favorite stores, watchlist keywords, and saved deals',
+        featureName: AppLocalizations.of(context)!.groceryFeatureAll,
       );
       return;
     }
@@ -149,6 +160,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
       builder: (sheetContext) {
         return StatefulBuilder(
           builder: (sheetContext, setSheetState) {
+            final l = AppLocalizations.of(sheetContext)!;
             final livePrefs = sheetContext.watch<UserPreferencesService>();
             final favStores = livePrefs.favoriteStores;
             final watchlist = livePrefs.watchlistKeywords;
@@ -169,13 +181,13 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                   mainAxisSize: MainAxisSize.min,
                   children: [
                     Text(
-                      'Personalize grocery deals',
+                      l.personalizeGroceryDeals,
                       style: Theme.of(sheetContext).textTheme.titleLarge
                           ?.copyWith(fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     Text(
-                      'Saved to your account and synced across devices.',
+                      l.savedAndSynced,
                       style: TextStyle(
                         color: Colors.grey.shade700,
                         fontSize: 13,
@@ -183,7 +195,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                     ),
                     const SizedBox(height: 16),
                     Text(
-                      'My favorite stores',
+                      l.myFavoriteStores,
                       style: Theme.of(sheetContext).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -206,7 +218,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                     ),
                     const SizedBox(height: 18),
                     Text(
-                      'Watchlist keywords',
+                      l.watchlistKeywords,
                       style: Theme.of(sheetContext).textTheme.titleMedium
                           ?.copyWith(fontWeight: FontWeight.w700),
                     ),
@@ -216,9 +228,9 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                         Expanded(
                           child: TextField(
                             controller: keywordController,
-                            decoration: const InputDecoration(
-                              hintText: 'e.g. eggs, milk, chicken, rice',
-                              border: OutlineInputBorder(),
+                            decoration: InputDecoration(
+                              hintText: l.watchlistHint,
+                              border: const OutlineInputBorder(),
                               isDense: true,
                             ),
                             onSubmitted: (value) {
@@ -237,7 +249,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                             keywordController.clear();
                             setSheetState(() {});
                           },
-                          child: const Text('Add'),
+                          child: Text(l.addButton),
                         ),
                       ],
                     ),
@@ -260,7 +272,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                     const SizedBox(height: 18),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Hide expired deals by default'),
+                      title: Text(l.hideExpiredDefault),
                       value: livePrefs.groceriesHideExpired,
                       onChanged: (value) {
                         livePrefs.updateGroceries({'hideExpired': value});
@@ -269,7 +281,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                     ),
                     SwitchListTile(
                       contentPadding: EdgeInsets.zero,
-                      title: const Text('Group results by store by default'),
+                      title: Text(l.groupByStoreDefault),
                       value: livePrefs.groceriesGroupByStore,
                       onChanged: (value) {
                         livePrefs.updateGroceries({'groupByStore': value});
@@ -515,9 +527,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                             size: 18,
                           ),
                           label: Text(
-                            prefs.isSignedIn
-                                ? 'Personalize'
-                                : 'Sign in to save',
+                            prefs.isSignedIn ? t.personalize : t.signInToSave,
                           ),
                         ),
                       ],
@@ -620,7 +630,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             Text(
-                              'Sort by',
+                              t.sortBy,
                               style: TextStyle(
                                 color: Colors.grey.shade800,
                                 fontSize: 17,
@@ -635,7 +645,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                                 return DropdownMenuItem<_DealSort>(
                                   value: sort,
                                   child: Text(
-                                    _sortLabel(sort),
+                                    _sortLabel(context, sort),
                                     style: const TextStyle(fontSize: 18),
                                   ),
                                 );
@@ -650,9 +660,9 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                           ],
                         ),
                         FilterChip(
-                          label: const Text(
-                            'Verified savings only',
-                            style: TextStyle(fontSize: 17),
+                          label: Text(
+                            t.verifiedSavingsOnly,
+                            style: const TextStyle(fontSize: 17),
                           ),
                           selected: _verifiedOnly,
                           selectedColor: const Color(0xFFA8D9D2),
@@ -680,8 +690,8 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                           ),
                           label: Text(
                             favStores.isEmpty
-                                ? 'My stores'
-                                : 'My stores (${favStores.length})',
+                                ? t.myStores
+                                : '${t.myStores} (${favStores.length})',
                           ),
                           selected: _myStoresOnly,
                           selectedColor: const Color(0xFFD9E6F7),
@@ -689,7 +699,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                             if (!prefs.isSignedIn) {
                               promptSignInForPersonalization(
                                 context,
-                                featureName: 'favorite stores',
+                                featureName: t.groceryFeatureFavoriteStores,
                               );
                               return;
                             }
@@ -713,8 +723,8 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                           ),
                           label: Text(
                             watchlist.isEmpty
-                                ? 'Watchlist'
-                                : 'Watchlist (${watchlist.length})',
+                                ? t.watchlist
+                                : '${t.watchlist} (${watchlist.length})',
                           ),
                           selected: _watchlistOnly,
                           selectedColor: const Color(0xFFD9E6F7),
@@ -722,7 +732,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                             if (!prefs.isSignedIn) {
                               promptSignInForPersonalization(
                                 context,
-                                featureName: 'shopping watchlist keywords',
+                                featureName: t.groceryFeatureWatchlist,
                               );
                               return;
                             }
@@ -742,14 +752,16 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                             prefs.isSignedIn ? Icons.star : Icons.lock_outline,
                             size: 16,
                           ),
-                          label: Text('Saved (${savedKeys.length})'),
+                          label: Text(
+                            t.savedCount(savedKeys.length.toString()),
+                          ),
                           selected: _savedOnly,
                           selectedColor: const Color(0xFFFFF0C2),
                           onSelected: (value) {
                             if (!prefs.isSignedIn) {
                               promptSignInForPersonalization(
                                 context,
-                                featureName: 'saved grocery deals',
+                                featureName: t.groceryFeatureSavedDeals,
                               );
                               return;
                             }
@@ -757,7 +769,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                           },
                         ),
                         FilterChip(
-                          label: const Text('Under \$5'),
+                          label: Text(t.underFiveDollars),
                           selected: _maxPrice == 5,
                           selectedColor: const Color(0xFFA8D9D2),
                           onSelected: (value) {
@@ -765,7 +777,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                           },
                         ),
                         FilterChip(
-                          label: const Text('Under \$10'),
+                          label: Text(t.underTenDollars),
                           selected: _maxPrice == 10,
                           selectedColor: const Color(0xFFA8D9D2),
                           onSelected: (value) {
@@ -773,7 +785,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                           },
                         ),
                         FilterChip(
-                          label: const Text('Hide expired'),
+                          label: Text(t.hideExpired),
                           selected: _hideExpired,
                           selectedColor: const Color(0xFFA8D9D2),
                           onSelected: (value) {
@@ -785,7 +797,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                             Icons.view_agenda_outlined,
                             size: 16,
                           ),
-                          label: const Text('Group by store'),
+                          label: Text(t.groupByStore),
                           selected: _groupByStore,
                           selectedColor: const Color(0xFFD9E6F7),
                           onSelected: (value) {
@@ -895,10 +907,8 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                 const SizedBox(height: 16),
 
                 _SectionTitle(
-                  title: AppLocalizations.of(context)!.browseGroceryDeals,
-                  subtitle:
-                      '${filteredDeals.length} live deal'
-                      '${filteredDeals.length == 1 ? '' : 's'} shown',
+                  title: t.browseGroceryDeals,
+                  subtitle: t.liveDealsShown(filteredDeals.length),
                 ),
                 const SizedBox(height: 12),
 
@@ -934,7 +944,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                               if (!prefs.isSignedIn) {
                                 promptSignInForPersonalization(
                                   context,
-                                  featureName: 'saved grocery deals',
+                                  featureName: t.groceryFeatureSavedDeals,
                                 );
                                 return;
                               }
@@ -954,7 +964,7 @@ class _LocalSavingsPageState extends State<LocalSavingsPage> {
                         if (!prefs.isSignedIn) {
                           promptSignInForPersonalization(
                             context,
-                            featureName: 'saved grocery deals',
+                            featureName: t.groceryFeatureSavedDeals,
                           );
                           return;
                         }
@@ -995,6 +1005,40 @@ String _storeLogoPath(String store) {
   return 'assets/images/stores/${lower.replaceAll(' ', '_')}.png';
 }
 
+String _localizedSavingsLabel(BuildContext context, LocalDeal deal) {
+  final l = AppLocalizations.of(context)!;
+  if (deal.hasVerifiedSavings) {
+    return l.saveAmountPercentOff(
+      deal.dollarSaved.toStringAsFixed(2),
+      deal.percentSaved.toString(),
+    );
+  }
+  return deal.savingsLabel;
+}
+
+String _localizedExpiryLabel(BuildContext context, LocalDeal deal) {
+  final l = AppLocalizations.of(context)!;
+  if (deal.validUntil == null) {
+    return l.expiryDateUnavailable;
+  }
+  final local = deal.validUntil!.toLocal();
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return l.expiresOn('${months[local.month - 1]} ${local.day}');
+}
+
 class _StoreChip extends StatelessWidget {
   final String store;
   final int count;
@@ -1018,7 +1062,7 @@ class _StoreChip extends StatelessWidget {
     return FilterChip(
       label: isAll
           ? Text(
-              'All ($count)',
+              '${AppLocalizations.of(context)!.filterAll} ($count)',
               style: TextStyle(
                 fontSize: 17,
                 fontWeight: FontWeight.w700,
@@ -1199,12 +1243,12 @@ class _FeaturedDealCard extends StatelessWidget {
                   ],
                   const SizedBox(height: 8),
                   _SavingsBadge(
-                    text: deal.savingsLabel,
+                    text: _localizedSavingsLabel(context, deal),
                     color: deal.accentColor,
                   ),
                   const SizedBox(height: 8),
                   Text(
-                    deal.expiryLabel,
+                    _localizedExpiryLabel(context, deal),
                     style: TextStyle(color: Colors.grey.shade700, fontSize: 17),
                   ),
                 ],
@@ -1305,7 +1349,9 @@ class _DealCard extends StatelessWidget {
                         ),
                         IconButton(
                           onPressed: onToggleSave,
-                          tooltip: isSaved ? 'Remove from saved' : 'Save deal',
+                          tooltip: isSaved
+                              ? AppLocalizations.of(context)!.removeFromSaved
+                              : AppLocalizations.of(context)!.saveDeal,
                           icon: Icon(
                             isSaved ? Icons.star : Icons.star_border,
                             color: isSaved
@@ -1344,12 +1390,12 @@ class _DealCard extends StatelessWidget {
                     ],
                     const SizedBox(height: 8),
                     _SavingsBadge(
-                      text: deal.savingsLabel,
+                      text: _localizedSavingsLabel(context, deal),
                       color: deal.accentColor,
                     ),
                     const SizedBox(height: 8),
                     Text(
-                      deal.expiryLabel,
+                      _localizedExpiryLabel(context, deal),
                       style: TextStyle(
                         color: Colors.grey.shade700,
                         fontSize: 17,

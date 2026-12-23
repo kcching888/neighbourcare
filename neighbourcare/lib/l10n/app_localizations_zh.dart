@@ -1926,6 +1926,128 @@ class AppLocalizationsZh extends AppLocalizations {
   String sourceUpdated(String source, String time) {
     return '$source · 更新于 $time';
   }
+
+  @override
+  String get categoryBakery => '烘焙';
+
+  @override
+  String get categoryProduce => '蔬果';
+
+  @override
+  String get categoryPantry => '粮油干货';
+
+  @override
+  String get categorySnacks => '零食';
+
+  @override
+  String get categoryBeverages => '饮品';
+
+  @override
+  String get sortBy => '排序';
+
+  @override
+  String get sortBestSavings => '最省钱';
+
+  @override
+  String get sortLowestPrice => '价格最低';
+
+  @override
+  String get sortEndingSoonest => '即将到期';
+
+  @override
+  String get sortStoreAZ => '商店 A–Z';
+
+  @override
+  String get verifiedSavingsOnly => '仅显示已验证优惠';
+
+  @override
+  String get personalize => '个性化';
+
+  @override
+  String get signInToSave => '登录以保存';
+
+  @override
+  String get personalizeGroceryDeals => '个性化杂货优惠';
+
+  @override
+  String get savedAndSynced => '已保存到您的账户并跨设备同步。';
+
+  @override
+  String get myFavoriteStores => '我喜欢的商店';
+
+  @override
+  String get watchlistKeywords => '关注关键词';
+
+  @override
+  String get watchlistHint => '例如：鸡蛋、牛奶、鸡肉、大米';
+
+  @override
+  String get addButton => '添加';
+
+  @override
+  String get hideExpiredDefault => '默认隐藏过期优惠';
+
+  @override
+  String get groupByStoreDefault => '默认按商店分组';
+
+  @override
+  String get myStores => '我的商店';
+
+  @override
+  String get watchlist => '关注清单';
+
+  @override
+  String savedCount(String count) {
+    return '已收藏 ($count)';
+  }
+
+  @override
+  String get underFiveDollars => '\$5 以下';
+
+  @override
+  String get underTenDollars => '\$10 以下';
+
+  @override
+  String get hideExpired => '隐藏过期';
+
+  @override
+  String get groupByStore => '按商店分组';
+
+  @override
+  String liveDealsShown(num count) {
+    return '当前显示 $count 条实时优惠';
+  }
+
+  @override
+  String get saveDeal => '收藏优惠';
+
+  @override
+  String get removeFromSaved => '取消收藏';
+
+  @override
+  String saveAmountPercentOff(String amount, String percent) {
+    return '省 \$$amount · $percent% 折扣';
+  }
+
+  @override
+  String expiresOn(String date) {
+    return '有效期至 $date';
+  }
+
+  @override
+  String get expiryDateUnavailable => '暂无到期日';
+
+  @override
+  String get groceryFeatureFavoriteStores => '常用商店';
+
+  @override
+  String get groceryFeatureWatchlist => '关注关键词';
+
+  @override
+  String get groceryFeatureSavedDeals => '收藏的优惠';
+
+  @override
+  String get groceryFeatureAll => '常用商店、关注关键词和收藏优惠';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3850,4 +3972,126 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String sourceUpdated(String source, String time) {
     return '$source · 更新於 $time';
   }
+
+  @override
+  String get categoryBakery => '烘焙';
+
+  @override
+  String get categoryProduce => '蔬果';
+
+  @override
+  String get categoryPantry => '乾貨雜糧';
+
+  @override
+  String get categorySnacks => '零食';
+
+  @override
+  String get categoryBeverages => '飲品';
+
+  @override
+  String get sortBy => '排序';
+
+  @override
+  String get sortBestSavings => '最省錢';
+
+  @override
+  String get sortLowestPrice => '價格最低';
+
+  @override
+  String get sortEndingSoonest => '即將到期';
+
+  @override
+  String get sortStoreAZ => '商店 A–Z';
+
+  @override
+  String get verifiedSavingsOnly => '僅顯示已驗證優惠';
+
+  @override
+  String get personalize => '個人化';
+
+  @override
+  String get signInToSave => '登入以儲存';
+
+  @override
+  String get personalizeGroceryDeals => '個人化雜貨優惠';
+
+  @override
+  String get savedAndSynced => '已儲存至您的帳戶並跨裝置同步。';
+
+  @override
+  String get myFavoriteStores => '我喜歡的商店';
+
+  @override
+  String get watchlistKeywords => '關注關鍵字';
+
+  @override
+  String get watchlistHint => '例如：雞蛋、牛奶、雞肉、米';
+
+  @override
+  String get addButton => '新增';
+
+  @override
+  String get hideExpiredDefault => '預設隱藏過期優惠';
+
+  @override
+  String get groupByStoreDefault => '預設依商店分組';
+
+  @override
+  String get myStores => '我的商店';
+
+  @override
+  String get watchlist => '關注清單';
+
+  @override
+  String savedCount(String count) {
+    return '已收藏 ($count)';
+  }
+
+  @override
+  String get underFiveDollars => '\$5 以下';
+
+  @override
+  String get underTenDollars => '\$10 以下';
+
+  @override
+  String get hideExpired => '隱藏過期';
+
+  @override
+  String get groupByStore => '依商店分組';
+
+  @override
+  String liveDealsShown(num count) {
+    return '目前顯示 $count 項即時優惠';
+  }
+
+  @override
+  String get saveDeal => '收藏優惠';
+
+  @override
+  String get removeFromSaved => '取消收藏';
+
+  @override
+  String saveAmountPercentOff(String amount, String percent) {
+    return '省 \$$amount · $percent% 折扣';
+  }
+
+  @override
+  String expiresOn(String date) {
+    return '有效期限至 $date';
+  }
+
+  @override
+  String get expiryDateUnavailable => '暫無到期日';
+
+  @override
+  String get groceryFeatureFavoriteStores => '常用商店';
+
+  @override
+  String get groceryFeatureWatchlist => '關注關鍵字';
+
+  @override
+  String get groceryFeatureSavedDeals => '收藏的優惠';
+
+  @override
+  String get groceryFeatureAll => '常用商店、關注關鍵字與收藏優惠';
 }

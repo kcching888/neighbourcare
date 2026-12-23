@@ -3476,6 +3476,234 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{source} · Updated {time}'**
   String sourceUpdated(String source, String time);
+
+  /// No description provided for @categoryBakery.
+  ///
+  /// In en, this message translates to:
+  /// **'Bakery'**
+  String get categoryBakery;
+
+  /// No description provided for @categoryProduce.
+  ///
+  /// In en, this message translates to:
+  /// **'Produce'**
+  String get categoryProduce;
+
+  /// No description provided for @categoryPantry.
+  ///
+  /// In en, this message translates to:
+  /// **'Pantry'**
+  String get categoryPantry;
+
+  /// No description provided for @categorySnacks.
+  ///
+  /// In en, this message translates to:
+  /// **'Snacks'**
+  String get categorySnacks;
+
+  /// No description provided for @categoryBeverages.
+  ///
+  /// In en, this message translates to:
+  /// **'Beverages'**
+  String get categoryBeverages;
+
+  /// No description provided for @sortBy.
+  ///
+  /// In en, this message translates to:
+  /// **'Sort by'**
+  String get sortBy;
+
+  /// No description provided for @sortBestSavings.
+  ///
+  /// In en, this message translates to:
+  /// **'Best savings'**
+  String get sortBestSavings;
+
+  /// No description provided for @sortLowestPrice.
+  ///
+  /// In en, this message translates to:
+  /// **'Lowest price'**
+  String get sortLowestPrice;
+
+  /// No description provided for @sortEndingSoonest.
+  ///
+  /// In en, this message translates to:
+  /// **'Ending soonest'**
+  String get sortEndingSoonest;
+
+  /// No description provided for @sortStoreAZ.
+  ///
+  /// In en, this message translates to:
+  /// **'Store A–Z'**
+  String get sortStoreAZ;
+
+  /// No description provided for @verifiedSavingsOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Verified savings only'**
+  String get verifiedSavingsOnly;
+
+  /// No description provided for @personalize.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalize'**
+  String get personalize;
+
+  /// No description provided for @signInToSave.
+  ///
+  /// In en, this message translates to:
+  /// **'Sign in to save'**
+  String get signInToSave;
+
+  /// No description provided for @personalizeGroceryDeals.
+  ///
+  /// In en, this message translates to:
+  /// **'Personalize grocery deals'**
+  String get personalizeGroceryDeals;
+
+  /// No description provided for @savedAndSynced.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your account and synced across devices.'**
+  String get savedAndSynced;
+
+  /// No description provided for @myFavoriteStores.
+  ///
+  /// In en, this message translates to:
+  /// **'My favorite stores'**
+  String get myFavoriteStores;
+
+  /// No description provided for @watchlistKeywords.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist keywords'**
+  String get watchlistKeywords;
+
+  /// No description provided for @watchlistHint.
+  ///
+  /// In en, this message translates to:
+  /// **'e.g. eggs, milk, chicken, rice'**
+  String get watchlistHint;
+
+  /// No description provided for @addButton.
+  ///
+  /// In en, this message translates to:
+  /// **'Add'**
+  String get addButton;
+
+  /// No description provided for @hideExpiredDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide expired deals by default'**
+  String get hideExpiredDefault;
+
+  /// No description provided for @groupByStoreDefault.
+  ///
+  /// In en, this message translates to:
+  /// **'Group results by store by default'**
+  String get groupByStoreDefault;
+
+  /// No description provided for @myStores.
+  ///
+  /// In en, this message translates to:
+  /// **'My stores'**
+  String get myStores;
+
+  /// No description provided for @watchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'Watchlist'**
+  String get watchlist;
+
+  /// No description provided for @savedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved ({count})'**
+  String savedCount(String count);
+
+  /// No description provided for @underFiveDollars.
+  ///
+  /// In en, this message translates to:
+  /// **'Under \$5'**
+  String get underFiveDollars;
+
+  /// No description provided for @underTenDollars.
+  ///
+  /// In en, this message translates to:
+  /// **'Under \$10'**
+  String get underTenDollars;
+
+  /// No description provided for @hideExpired.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide expired'**
+  String get hideExpired;
+
+  /// No description provided for @groupByStore.
+  ///
+  /// In en, this message translates to:
+  /// **'Group by store'**
+  String get groupByStore;
+
+  /// No description provided for @liveDealsShown.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, one{{count} live deal shown} other{{count} live deals shown}}'**
+  String liveDealsShown(num count);
+
+  /// No description provided for @saveDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Save deal'**
+  String get saveDeal;
+
+  /// No description provided for @removeFromSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove from saved'**
+  String get removeFromSaved;
+
+  /// No description provided for @saveAmountPercentOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Save \${amount} · {percent}% off'**
+  String saveAmountPercentOff(String amount, String percent);
+
+  /// No description provided for @expiresOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Expires {date}'**
+  String expiresOn(String date);
+
+  /// No description provided for @expiryDateUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Expiry date unavailable'**
+  String get expiryDateUnavailable;
+
+  /// No description provided for @groceryFeatureFavoriteStores.
+  ///
+  /// In en, this message translates to:
+  /// **'favorite stores'**
+  String get groceryFeatureFavoriteStores;
+
+  /// No description provided for @groceryFeatureWatchlist.
+  ///
+  /// In en, this message translates to:
+  /// **'shopping watchlist keywords'**
+  String get groceryFeatureWatchlist;
+
+  /// No description provided for @groceryFeatureSavedDeals.
+  ///
+  /// In en, this message translates to:
+  /// **'saved grocery deals'**
+  String get groceryFeatureSavedDeals;
+
+  /// No description provided for @groceryFeatureAll.
+  ///
+  /// In en, this message translates to:
+  /// **'favorite stores, watchlist keywords, and saved deals'**
+  String get groceryFeatureAll;
 }
 
 class _AppLocalizationsDelegate

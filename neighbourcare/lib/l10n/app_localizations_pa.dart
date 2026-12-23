@@ -1981,4 +1981,132 @@ class AppLocalizationsPa extends AppLocalizations {
   String sourceUpdated(String source, String time) {
     return '$source · ਅੱਪਡੇਟ $time';
   }
+
+  @override
+  String get categoryBakery => 'ਬੇਕਰੀ';
+
+  @override
+  String get categoryProduce => 'ਸਬਜ਼ੀਆਂ ਅਤੇ ਫਲ';
+
+  @override
+  String get categoryPantry => 'ਰਸੋਈ ਦਾ ਸਮਾਨ';
+
+  @override
+  String get categorySnacks => 'ਸਨੈਕਸ';
+
+  @override
+  String get categoryBeverages => 'ਪੀਣ ਵਾਲੇ ਪਦਾਰਥ';
+
+  @override
+  String get sortBy => 'ਕ੍ਰਮਬੱਧ ਕਰੋ';
+
+  @override
+  String get sortBestSavings => 'ਸਭ ਤੋਂ ਵੱਧ ਬੱਚਤ';
+
+  @override
+  String get sortLowestPrice => 'ਸਭ ਤੋਂ ਘੱਟ ਕੀਮਤ';
+
+  @override
+  String get sortEndingSoonest => 'ਜਲਦੀ ਖਤਮ ਹੋਣ ਵਾਲੇ';
+
+  @override
+  String get sortStoreAZ => 'ਸਟੋਰ A–Z';
+
+  @override
+  String get verifiedSavingsOnly => 'ਸਿਰਫ਼ ਪ੍ਰਮਾਣਿਤ ਬੱਚਤ';
+
+  @override
+  String get personalize => 'ਵਿਅਕਤੀਗਤ';
+
+  @override
+  String get signInToSave => 'ਸੁਰੱਖਿਅਤ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ';
+
+  @override
+  String get personalizeGroceryDeals => 'ਕਰਿਆਨੇ ਦੀਆਂ ਡੀਲਾਂ ਵਿਅਕਤੀਗਤ ਬਣਾਓ';
+
+  @override
+  String get savedAndSynced => 'ਤੁਹਾਡੇ ਖਾਤੇ ਵਿੱਚ ਸੁਰੱਖਿਅਤ ਅਤੇ ਸਿੰਕ ਕੀਤਾ ਗਿਆ।';
+
+  @override
+  String get myFavoriteStores => 'ਮੇਰੇ ਮਨਪਸੰਦ ਸਟੋਰ';
+
+  @override
+  String get watchlistKeywords => 'ਵਾਚਲਿਸਟ ਸ਼ਬਦ';
+
+  @override
+  String get watchlistHint => 'ਜਿਵੇਂ ਅੰਡੇ, ਦੁੱਧ, ਚਿਕਨ, ਚੌਲ';
+
+  @override
+  String get addButton => 'ਸ਼ਾਮਲ ਕਰੋ';
+
+  @override
+  String get hideExpiredDefault => 'ਮਿਆਦ ਪੁੱਗੀਆਂ ਡੀਲਾਂ ਡਿਫਾਲਟ ਰੂਪ ਵਿੱਚ ਛੁਪਾਓ';
+
+  @override
+  String get groupByStoreDefault => 'ਸਟੋਰ ਅਨੁਸਾਰ ਸਮੂਹ ਬਣਾਓ';
+
+  @override
+  String get myStores => 'ਮੇਰੇ ਸਟੋਰ';
+
+  @override
+  String get watchlist => 'ਵਾਚਲਿਸਟ';
+
+  @override
+  String savedCount(String count) {
+    return 'ਸੁਰੱਖਿਅਤ ($count)';
+  }
+
+  @override
+  String get underFiveDollars => '\$5 ਤੋਂ ਘੱਟ';
+
+  @override
+  String get underTenDollars => '\$10 ਤੋਂ ਘੱਟ';
+
+  @override
+  String get hideExpired => 'ਮਿਆਦ ਪੁੱਗੀਆਂ ਛੁਪਾਓ';
+
+  @override
+  String get groupByStore => 'ਸਟੋਰ ਅਨੁਸਾਰ';
+
+  @override
+  String liveDealsShown(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count ਲਾਈਵ ਡੀਲਾਂ',
+      one: '$count ਲਾਈਵ ਡੀਲ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveDeal => 'ਡੀਲ ਸੁਰੱਖਿਅਤ ਕਰੋ';
+
+  @override
+  String get removeFromSaved => 'ਸੁਰੱਖਿਅਤ ਵਿੱਚੋਂ ਹਟਾਓ';
+
+  @override
+  String saveAmountPercentOff(String amount, String percent) {
+    return '\$$amount ਬਚਾਓ · $percent% ਛੋਟ';
+  }
+
+  @override
+  String expiresOn(String date) {
+    return '$date ਤੱਕ';
+  }
+
+  @override
+  String get expiryDateUnavailable => 'ਮਿਆਦ ਮਿਤੀ ਉਪਲਬਧ ਨਹੀਂ';
+
+  @override
+  String get groceryFeatureFavoriteStores => 'ਮਨਪਸੰਦ ਸਟੋਰ';
+
+  @override
+  String get groceryFeatureWatchlist => 'ਵਾਚਲਿਸਟ ਸ਼ਬਦ';
+
+  @override
+  String get groceryFeatureSavedDeals => 'ਸੁਰੱਖਿਅਤ ਡੀਲਾਂ';
+
+  @override
+  String get groceryFeatureAll => 'ਮਨਪਸੰਦ ਸਟੋਰ, ਵਾਚਲਿਸਟ ਅਤੇ ਸੁਰੱਖਿਅਤ ਡੀਲਾਂ';
 }

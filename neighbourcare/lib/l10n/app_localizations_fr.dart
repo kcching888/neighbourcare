@@ -2011,4 +2011,134 @@ class AppLocalizationsFr extends AppLocalizations {
   String sourceUpdated(String source, String time) {
     return '$source · Mis à jour $time';
   }
+
+  @override
+  String get categoryBakery => 'Boulangerie';
+
+  @override
+  String get categoryProduce => 'Fruits et légumes';
+
+  @override
+  String get categoryPantry => 'Épicerie sèche';
+
+  @override
+  String get categorySnacks => 'Collations';
+
+  @override
+  String get categoryBeverages => 'Boissons';
+
+  @override
+  String get sortBy => 'Trier par';
+
+  @override
+  String get sortBestSavings => 'Meilleures économies';
+
+  @override
+  String get sortLowestPrice => 'Prix le plus bas';
+
+  @override
+  String get sortEndingSoonest => 'Se termine bientôt';
+
+  @override
+  String get sortStoreAZ => 'Magasin A–Z';
+
+  @override
+  String get verifiedSavingsOnly => 'Économies vérifiées uniquement';
+
+  @override
+  String get personalize => 'Personnaliser';
+
+  @override
+  String get signInToSave => 'Connectez-vous pour enregistrer';
+
+  @override
+  String get personalizeGroceryDeals => 'Personnaliser les offres';
+
+  @override
+  String get savedAndSynced =>
+      'Enregistré dans votre compte et synchronisé sur vos appareils.';
+
+  @override
+  String get myFavoriteStores => 'Mes magasins favoris';
+
+  @override
+  String get watchlistKeywords => 'Mots-clés suivis';
+
+  @override
+  String get watchlistHint => 'ex. œufs, lait, poulet, riz';
+
+  @override
+  String get addButton => 'Ajouter';
+
+  @override
+  String get hideExpiredDefault => 'Masquer les offres expirées par défaut';
+
+  @override
+  String get groupByStoreDefault => 'Grouper par magasin par défaut';
+
+  @override
+  String get myStores => 'Mes magasins';
+
+  @override
+  String get watchlist => 'Liste';
+
+  @override
+  String savedCount(String count) {
+    return 'Enregistrés ($count)';
+  }
+
+  @override
+  String get underFiveDollars => 'Moins de 5 \$';
+
+  @override
+  String get underTenDollars => 'Moins de 10 \$';
+
+  @override
+  String get hideExpired => 'Masquer expirées';
+
+  @override
+  String get groupByStore => 'Grouper par magasin';
+
+  @override
+  String liveDealsShown(num count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count offres en direct',
+      one: '$count offre en direct',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get saveDeal => 'Enregistrer l\'offre';
+
+  @override
+  String get removeFromSaved => 'Retirer des favoris';
+
+  @override
+  String saveAmountPercentOff(String amount, String percent) {
+    return 'Économisez $amount \$ · -$percent%';
+  }
+
+  @override
+  String expiresOn(String date) {
+    return 'Expire le $date';
+  }
+
+  @override
+  String get expiryDateUnavailable => 'Date d\'expiration indisponible';
+
+  @override
+  String get groceryFeatureFavoriteStores => 'magasins favoris';
+
+  @override
+  String get groceryFeatureWatchlist => 'mots-clés suivis';
+
+  @override
+  String get groceryFeatureSavedDeals => 'offres enregistrées';
+
+  @override
+  String get groceryFeatureAll =>
+      'magasins favoris, mots-clés et offres enregistrées';
 }
