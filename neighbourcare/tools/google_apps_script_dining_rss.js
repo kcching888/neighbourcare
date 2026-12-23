@@ -13,7 +13,7 @@
  * 6. Paste that URL into `neighbourcare/env.json` as `"DINING_NEWS_SHEET_URL"`.
  */
 
-const SHEET_NAME = 'DiningNews';
+const DINING_SHEET_NAME = 'DiningNews';
 const MAX_ITEMS = 50;
 
 const FEEDS = [
@@ -46,9 +46,9 @@ const FOOD_KEYWORDS =
 
 function refreshDiningNews() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
+  let sheet = ss.getSheetByName(DINING_SHEET_NAME);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
+    sheet = ss.insertSheet(DINING_SHEET_NAME);
   }
 
   const seenLinks = new Set();
@@ -153,7 +153,7 @@ function doGet(e) {
 
 function getDiningNewsJson_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  const sheet = ss.getSheetByName(SHEET_NAME);
+  const sheet = ss.getSheetByName(DINING_SHEET_NAME);
   if (!sheet) {
     return jsonResponse_([]);
   }
