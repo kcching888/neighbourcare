@@ -1410,4 +1410,254 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get snowHeavy => 'Heavy Snow';
+
+  @override
+  String get chooseYourCommunity => 'Choose your community';
+
+  @override
+  String get tapChangeToPersonalize =>
+      'Tap Change to personalize your home page';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get couldNotLoadCommunities =>
+      'Could not load communities. Please try again.';
+
+  @override
+  String get homeSearchHint => 'Search services, deals, dining, jobs, events…';
+
+  @override
+  String get trafficAlerts => 'Traffic alerts';
+
+  @override
+  String get trafficNearYou => 'Traffic near you';
+
+  @override
+  String get noTrafficAlertsNearby => 'No traffic alerts nearby.';
+
+  @override
+  String get weatherUnavailable => 'Weather is unavailable.';
+
+  @override
+  String get forecastUnavailable => 'Forecast unavailable';
+
+  @override
+  String get dealsEndingSoon => 'Deals ending soon';
+
+  @override
+  String get noDealsAvailableYet => 'No deals available yet.';
+
+  @override
+  String get diningAndFood => 'Dining & food';
+
+  @override
+  String get noDiningPostsYet => 'No dining & food posts yet.';
+
+  @override
+  String get diningUpdateFallback => 'Dining update';
+
+  @override
+  String get jobsAndHiring => 'Jobs & hiring';
+
+  @override
+  String get noJobOpeningsYet => 'No job openings available yet.';
+
+  @override
+  String get localEmployer => 'Local employer';
+
+  @override
+  String get seeDetails => 'See details';
+
+  @override
+  String get eventsThisWeek => 'Events this week';
+
+  @override
+  String get freeLabel => 'Free';
+
+  @override
+  String get paidLabel => 'Paid';
+
+  @override
+  String get trustedNearbyServices => 'Trusted nearby services';
+
+  @override
+  String get noNearbyProvidersYet => 'No nearby service providers yet.';
+
+  @override
+  String get book => 'Book';
+
+  @override
+  String get postOrRequest => 'Post / Request';
+
+  @override
+  String get navHome => 'Home';
+
+  @override
+  String get navExplore => 'Explore';
+
+  @override
+  String get navPost => 'Post';
+
+  @override
+  String get navBookings => 'Bookings';
+
+  @override
+  String get navProfile => 'Profile';
+
+  @override
+  String get whatWouldYouLikeToDo => 'What would you like to do?';
+
+  @override
+  String get actionRequestService => 'Request a service';
+
+  @override
+  String get actionCreateCommunityPost => 'Create community post';
+
+  @override
+  String get actionShareDeal => 'Share a deal';
+
+  @override
+  String get actionRecommendRestaurant => 'Recommend a restaurant';
+
+  @override
+  String get actionPostJob => 'Post a job';
+
+  @override
+  String get actionCreateEvent => 'Create an event';
+
+  @override
+  String get seeAll => 'See all';
+
+  @override
+  String get tapForWeatherAlertDetails => 'Tap for weather alert details';
+
+  @override
+  String get weatherForecastTitle => 'Weather forecast';
+
+  @override
+  String get weatherPreferences => 'Weather preferences';
+
+  @override
+  String get savedAcrossDevices => 'Saved to your account across devices.';
+
+  @override
+  String get useFahrenheit => 'Use Fahrenheit (°F)';
+
+  @override
+  String get showingFahrenheit => 'Showing °F';
+
+  @override
+  String get showingCelsius => 'Showing °C (metric)';
+
+  @override
+  String get useMphForWind => 'Use mph for wind speed';
+
+  @override
+  String get showingMph => 'Showing mph';
+
+  @override
+  String get showingKmh => 'Showing km/h';
+
+  @override
+  String get unitsSignIn => 'Units (Sign in)';
+
+  @override
+  String observedAtLabel(String time) {
+    return 'Observed: $time';
+  }
+
+  @override
+  String couldNotLoadWeather(String error) {
+    return 'Could not load weather: $error';
+  }
+
+  @override
+  String get hourlyForecastHeading => 'Hourly forecast';
+
+  @override
+  String get hourlyForecastUnavailable =>
+      'Hourly forecast unavailable. The feed has no upcoming hours right now.';
+
+  @override
+  String get sevenDayForecastHeading => '7-day forecast';
+
+  @override
+  String get weatherAlertFallback => 'Weather Alert';
+
+  @override
+  String get tempLegend => 'Temp';
+
+  @override
+  String get feelsLikeLegend => 'Feels like';
+
+  @override
+  String get tapForDetails => 'Tap for details';
+
+  @override
+  String untilDateTime(String time) {
+    return 'until $time';
+  }
+
+  @override
+  String issuedLabel(String time) {
+    return 'Issued: $time';
+  }
+
+  @override
+  String inEffectUntilLabel(String time) {
+    return 'In effect until: $time';
+  }
+
+  @override
+  String get sourceEnvCanada => 'Source: Environment and Climate Change Canada';
+
+  @override
+  String get viewFullEnvCanadaDetails => 'View full Environment Canada details';
+
+  @override
+  String get scrollLeft => 'Scroll left';
+
+  @override
+  String get scrollRight => 'Scroll right';
+
+  @override
+  String get weatherRelatedPosts => 'Weather-related posts';
+
+  @override
+  String get postUpdate => 'Post update';
+
+  @override
+  String get signInToPostWeather => 'Please sign in to post a weather update.';
+
+  @override
+  String couldNotLoadWeatherPosts(String error) {
+    return 'Could not load weather posts: $error';
+  }
+
+  @override
+  String get noWeatherPostsYet =>
+      'No weather-related posts yet. Share local conditions with your neighbours.';
+
+  @override
+  String postedAtLabel(String time) {
+    return 'Posted $time';
+  }
+
+  @override
+  String get notSpecified => 'Not specified';
+
+  @override
+  String get justNow => 'Just now';
+
+  @override
+  String distanceKmAway(String distance) {
+    return '$distance km away';
+  }
+
+  @override
+  String providerSummary(String category, String rating, String count) {
+    return '$category · $rating ★ ($count reviews)';
+  }
 }

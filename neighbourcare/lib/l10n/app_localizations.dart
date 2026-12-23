@@ -2462,6 +2462,462 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Heavy Snow'**
   String get snowHeavy;
+
+  /// No description provided for @chooseYourCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose your community'**
+  String get chooseYourCommunity;
+
+  /// No description provided for @tapChangeToPersonalize.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap Change to personalize your home page'**
+  String get tapChangeToPersonalize;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @couldNotLoadCommunities.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load communities. Please try again.'**
+  String get couldNotLoadCommunities;
+
+  /// No description provided for @homeSearchHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Search services, deals, dining, jobs, events…'**
+  String get homeSearchHint;
+
+  /// No description provided for @trafficAlerts.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic alerts'**
+  String get trafficAlerts;
+
+  /// No description provided for @trafficNearYou.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic near you'**
+  String get trafficNearYou;
+
+  /// No description provided for @noTrafficAlertsNearby.
+  ///
+  /// In en, this message translates to:
+  /// **'No traffic alerts nearby.'**
+  String get noTrafficAlertsNearby;
+
+  /// No description provided for @weatherUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather is unavailable.'**
+  String get weatherUnavailable;
+
+  /// No description provided for @forecastUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Forecast unavailable'**
+  String get forecastUnavailable;
+
+  /// No description provided for @dealsEndingSoon.
+  ///
+  /// In en, this message translates to:
+  /// **'Deals ending soon'**
+  String get dealsEndingSoon;
+
+  /// No description provided for @noDealsAvailableYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No deals available yet.'**
+  String get noDealsAvailableYet;
+
+  /// No description provided for @diningAndFood.
+  ///
+  /// In en, this message translates to:
+  /// **'Dining & food'**
+  String get diningAndFood;
+
+  /// No description provided for @noDiningPostsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No dining & food posts yet.'**
+  String get noDiningPostsYet;
+
+  /// No description provided for @diningUpdateFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Dining update'**
+  String get diningUpdateFallback;
+
+  /// No description provided for @jobsAndHiring.
+  ///
+  /// In en, this message translates to:
+  /// **'Jobs & hiring'**
+  String get jobsAndHiring;
+
+  /// No description provided for @noJobOpeningsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No job openings available yet.'**
+  String get noJobOpeningsYet;
+
+  /// No description provided for @localEmployer.
+  ///
+  /// In en, this message translates to:
+  /// **'Local employer'**
+  String get localEmployer;
+
+  /// No description provided for @seeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'See details'**
+  String get seeDetails;
+
+  /// No description provided for @eventsThisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'Events this week'**
+  String get eventsThisWeek;
+
+  /// No description provided for @freeLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Free'**
+  String get freeLabel;
+
+  /// No description provided for @paidLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid'**
+  String get paidLabel;
+
+  /// No description provided for @trustedNearbyServices.
+  ///
+  /// In en, this message translates to:
+  /// **'Trusted nearby services'**
+  String get trustedNearbyServices;
+
+  /// No description provided for @noNearbyProvidersYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No nearby service providers yet.'**
+  String get noNearbyProvidersYet;
+
+  /// No description provided for @book.
+  ///
+  /// In en, this message translates to:
+  /// **'Book'**
+  String get book;
+
+  /// No description provided for @postOrRequest.
+  ///
+  /// In en, this message translates to:
+  /// **'Post / Request'**
+  String get postOrRequest;
+
+  /// No description provided for @navHome.
+  ///
+  /// In en, this message translates to:
+  /// **'Home'**
+  String get navHome;
+
+  /// No description provided for @navExplore.
+  ///
+  /// In en, this message translates to:
+  /// **'Explore'**
+  String get navExplore;
+
+  /// No description provided for @navPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Post'**
+  String get navPost;
+
+  /// No description provided for @navBookings.
+  ///
+  /// In en, this message translates to:
+  /// **'Bookings'**
+  String get navBookings;
+
+  /// No description provided for @navProfile.
+  ///
+  /// In en, this message translates to:
+  /// **'Profile'**
+  String get navProfile;
+
+  /// No description provided for @whatWouldYouLikeToDo.
+  ///
+  /// In en, this message translates to:
+  /// **'What would you like to do?'**
+  String get whatWouldYouLikeToDo;
+
+  /// No description provided for @actionRequestService.
+  ///
+  /// In en, this message translates to:
+  /// **'Request a service'**
+  String get actionRequestService;
+
+  /// No description provided for @actionCreateCommunityPost.
+  ///
+  /// In en, this message translates to:
+  /// **'Create community post'**
+  String get actionCreateCommunityPost;
+
+  /// No description provided for @actionShareDeal.
+  ///
+  /// In en, this message translates to:
+  /// **'Share a deal'**
+  String get actionShareDeal;
+
+  /// No description provided for @actionRecommendRestaurant.
+  ///
+  /// In en, this message translates to:
+  /// **'Recommend a restaurant'**
+  String get actionRecommendRestaurant;
+
+  /// No description provided for @actionPostJob.
+  ///
+  /// In en, this message translates to:
+  /// **'Post a job'**
+  String get actionPostJob;
+
+  /// No description provided for @actionCreateEvent.
+  ///
+  /// In en, this message translates to:
+  /// **'Create an event'**
+  String get actionCreateEvent;
+
+  /// No description provided for @seeAll.
+  ///
+  /// In en, this message translates to:
+  /// **'See all'**
+  String get seeAll;
+
+  /// No description provided for @tapForWeatherAlertDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap for weather alert details'**
+  String get tapForWeatherAlertDetails;
+
+  /// No description provided for @weatherForecastTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather forecast'**
+  String get weatherForecastTitle;
+
+  /// No description provided for @weatherPreferences.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather preferences'**
+  String get weatherPreferences;
+
+  /// No description provided for @savedAcrossDevices.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved to your account across devices.'**
+  String get savedAcrossDevices;
+
+  /// No description provided for @useFahrenheit.
+  ///
+  /// In en, this message translates to:
+  /// **'Use Fahrenheit (°F)'**
+  String get useFahrenheit;
+
+  /// No description provided for @showingFahrenheit.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing °F'**
+  String get showingFahrenheit;
+
+  /// No description provided for @showingCelsius.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing °C (metric)'**
+  String get showingCelsius;
+
+  /// No description provided for @useMphForWind.
+  ///
+  /// In en, this message translates to:
+  /// **'Use mph for wind speed'**
+  String get useMphForWind;
+
+  /// No description provided for @showingMph.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing mph'**
+  String get showingMph;
+
+  /// No description provided for @showingKmh.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing km/h'**
+  String get showingKmh;
+
+  /// No description provided for @unitsSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Units (Sign in)'**
+  String get unitsSignIn;
+
+  /// No description provided for @observedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Observed: {time}'**
+  String observedAtLabel(String time);
+
+  /// No description provided for @couldNotLoadWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load weather: {error}'**
+  String couldNotLoadWeather(String error);
+
+  /// No description provided for @hourlyForecastHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly forecast'**
+  String get hourlyForecastHeading;
+
+  /// No description provided for @hourlyForecastUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Hourly forecast unavailable. The feed has no upcoming hours right now.'**
+  String get hourlyForecastUnavailable;
+
+  /// No description provided for @sevenDayForecastHeading.
+  ///
+  /// In en, this message translates to:
+  /// **'7-day forecast'**
+  String get sevenDayForecastHeading;
+
+  /// No description provided for @weatherAlertFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather Alert'**
+  String get weatherAlertFallback;
+
+  /// No description provided for @tempLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Temp'**
+  String get tempLegend;
+
+  /// No description provided for @feelsLikeLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Feels like'**
+  String get feelsLikeLegend;
+
+  /// No description provided for @tapForDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap for details'**
+  String get tapForDetails;
+
+  /// No description provided for @untilDateTime.
+  ///
+  /// In en, this message translates to:
+  /// **'until {time}'**
+  String untilDateTime(String time);
+
+  /// No description provided for @issuedLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Issued: {time}'**
+  String issuedLabel(String time);
+
+  /// No description provided for @inEffectUntilLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'In effect until: {time}'**
+  String inEffectUntilLabel(String time);
+
+  /// No description provided for @sourceEnvCanada.
+  ///
+  /// In en, this message translates to:
+  /// **'Source: Environment and Climate Change Canada'**
+  String get sourceEnvCanada;
+
+  /// No description provided for @viewFullEnvCanadaDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'View full Environment Canada details'**
+  String get viewFullEnvCanadaDetails;
+
+  /// No description provided for @scrollLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll left'**
+  String get scrollLeft;
+
+  /// No description provided for @scrollRight.
+  ///
+  /// In en, this message translates to:
+  /// **'Scroll right'**
+  String get scrollRight;
+
+  /// No description provided for @weatherRelatedPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Weather-related posts'**
+  String get weatherRelatedPosts;
+
+  /// No description provided for @postUpdate.
+  ///
+  /// In en, this message translates to:
+  /// **'Post update'**
+  String get postUpdate;
+
+  /// No description provided for @signInToPostWeather.
+  ///
+  /// In en, this message translates to:
+  /// **'Please sign in to post a weather update.'**
+  String get signInToPostWeather;
+
+  /// No description provided for @couldNotLoadWeatherPosts.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not load weather posts: {error}'**
+  String couldNotLoadWeatherPosts(String error);
+
+  /// No description provided for @noWeatherPostsYet.
+  ///
+  /// In en, this message translates to:
+  /// **'No weather-related posts yet. Share local conditions with your neighbours.'**
+  String get noWeatherPostsYet;
+
+  /// No description provided for @postedAtLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Posted {time}'**
+  String postedAtLabel(String time);
+
+  /// No description provided for @notSpecified.
+  ///
+  /// In en, this message translates to:
+  /// **'Not specified'**
+  String get notSpecified;
+
+  /// No description provided for @justNow.
+  ///
+  /// In en, this message translates to:
+  /// **'Just now'**
+  String get justNow;
+
+  /// No description provided for @distanceKmAway.
+  ///
+  /// In en, this message translates to:
+  /// **'{distance} km away'**
+  String distanceKmAway(String distance);
+
+  /// No description provided for @providerSummary.
+  ///
+  /// In en, this message translates to:
+  /// **'{category} · {rating} ★ ({count} reviews)'**
+  String providerSummary(String category, String rating, String count);
 }
 
 class _AppLocalizationsDelegate

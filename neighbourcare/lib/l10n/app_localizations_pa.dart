@@ -1410,11 +1410,262 @@ class AppLocalizationsPa extends AppLocalizations {
   }
 
   @override
-  String get snowLight => 'ہلکی برف';
+  String get snowLight => 'ਹਲਕੀ ਬਰਫ਼';
 
   @override
-  String get snowModerate => 'برف باری';
+  String get snowModerate => 'ਬਰਫ਼';
 
   @override
-  String get snowHeavy => 'شدید برف';
+  String get snowHeavy => 'ਭਾਰੀ ਬਰਫ਼';
+
+  @override
+  String get chooseYourCommunity => 'ਆਪਣਾ ਭਾਈਚਾਰਾ ਚੁਣੋ';
+
+  @override
+  String get tapChangeToPersonalize =>
+      'ਆਪਣੇ ਹੋਮ ਪੇਜ ਨੂੰ ਵਿਅਕਤੀਗਤ ਬਣਾਉਣ ਲਈ ਬਦਲੋ \'ਤੇ ਟੈਪ ਕਰੋ';
+
+  @override
+  String get change => 'ਬਦਲੋ';
+
+  @override
+  String get couldNotLoadCommunities =>
+      'ਭਾਈਚਾਰੇ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੇ। ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।';
+
+  @override
+  String get homeSearchHint => 'ਸੇਵਾਵਾਂ, ਡੀਲਾਂ, ਖਾਣਾ, ਨੌਕਰੀਆਂ, ਸਮਾਗਮ ਖੋਜੋ…';
+
+  @override
+  String get trafficAlerts => 'ਟ੍ਰੈਫਿਕ ਚੇਤਾਵਨੀਆਂ';
+
+  @override
+  String get trafficNearYou => 'ਤੁਹਾਡੇ ਨੇੜੇ ਟ੍ਰੈਫਿਕ';
+
+  @override
+  String get noTrafficAlertsNearby => 'ਨੇੜੇ ਕੋਈ ਟ੍ਰੈਫਿਕ ਚੇਤਾਵਨੀ ਨਹੀਂ।';
+
+  @override
+  String get weatherUnavailable => 'ਮੌਸਮ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।';
+
+  @override
+  String get forecastUnavailable => 'ਪੂਰਵ ਅਨੁਮਾਨ ਉਪਲਬਧ ਨਹੀਂ';
+
+  @override
+  String get dealsEndingSoon => 'ਜਲਦੀ ਖਤਮ ਹੋਣ ਵਾਲੀਆਂ ਡੀਲਾਂ';
+
+  @override
+  String get noDealsAvailableYet => 'ਹਾਲੇ ਕੋਈ ਡੀਲ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।';
+
+  @override
+  String get diningAndFood => 'ਖਾਣਾ ਅਤੇ ਰੈਸਟੋਰੈਂਟ';
+
+  @override
+  String get noDiningPostsYet => 'ਹਾਲੇ ਖਾਣੇ ਦੀਆਂ ਕੋਈ ਪੋਸਟਾਂ ਨਹੀਂ ਹਨ।';
+
+  @override
+  String get diningUpdateFallback => 'ਖਾਣੇ ਦੀ ਅੱਪਡੇਟ';
+
+  @override
+  String get jobsAndHiring => 'ਨੌਕਰੀਆਂ ਅਤੇ ਭਰਤੀ';
+
+  @override
+  String get noJobOpeningsYet => 'ਹਾਲੇ ਕੋਈ ਨੌਕਰੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।';
+
+  @override
+  String get localEmployer => 'ਸਥਾਨਕ ਮਾਲਕ';
+
+  @override
+  String get seeDetails => 'ਵੇਰਵੇ ਦੇਖੋ';
+
+  @override
+  String get eventsThisWeek => 'ਇਸ ਹਫ਼ਤੇ ਦੇ ਸਮਾਗਮ';
+
+  @override
+  String get freeLabel => 'ਮੁਫ਼ਤ';
+
+  @override
+  String get paidLabel => 'ਅਦਾਇਗੀ';
+
+  @override
+  String get trustedNearbyServices => 'ਨੇੜਲੀਆਂ ਭਰੋਸੇਯੋਗ ਸੇਵਾਵਾਂ';
+
+  @override
+  String get noNearbyProvidersYet => 'ਹਾਲੇ ਨੇੜੇ ਕੋਈ ਸੇਵਾ ਪ੍ਰਦਾਤਾ ਨਹੀਂ ਹੈ।';
+
+  @override
+  String get book => 'ਬੁੱਕ ਕਰੋ';
+
+  @override
+  String get postOrRequest => 'ਪੋਸਟ / ਬੇਨਤੀ';
+
+  @override
+  String get navHome => 'ਹੋਮ';
+
+  @override
+  String get navExplore => 'ਖੋਜੋ';
+
+  @override
+  String get navPost => 'ਪੋਸਟ';
+
+  @override
+  String get navBookings => 'ਬੁਕਿੰਗਾਂ';
+
+  @override
+  String get navProfile => 'ਪ੍ਰੋਫਾਈਲ';
+
+  @override
+  String get whatWouldYouLikeToDo => 'ਤੁਸੀਂ ਕੀ ਕਰਨਾ ਚਾਹੁੰਦੇ ਹੋ?';
+
+  @override
+  String get actionRequestService => 'ਸੇਵਾ ਦੀ ਬੇਨਤੀ ਕਰੋ';
+
+  @override
+  String get actionCreateCommunityPost => 'ਭਾਈਚਾਰਕ ਪੋਸਟ ਬਣਾਓ';
+
+  @override
+  String get actionShareDeal => 'ਡੀਲ ਸਾਂਝੀ ਕਰੋ';
+
+  @override
+  String get actionRecommendRestaurant => 'ਰੈਸਟੋਰੈਂਟ ਸੁਝਾਓ';
+
+  @override
+  String get actionPostJob => 'ਨੌਕਰੀ ਪੋਸਟ ਕਰੋ';
+
+  @override
+  String get actionCreateEvent => 'ਸਮਾਗਮ ਬਣਾਓ';
+
+  @override
+  String get seeAll => 'ਸਾਰੇ ਦੇਖੋ';
+
+  @override
+  String get tapForWeatherAlertDetails => 'ਮੌਸਮ ਚੇਤਾਵਨੀ ਵੇਰਵਿਆਂ ਲਈ ਟੈਪ ਕਰੋ';
+
+  @override
+  String get weatherForecastTitle => 'ਮੌਸਮ ਦਾ ਪੂਰਵ ਅਨੁਮਾਨ';
+
+  @override
+  String get weatherPreferences => 'ਮੌਸਮ ਤਰਜੀਹਾਂ';
+
+  @override
+  String get savedAcrossDevices =>
+      'ਸਾਰੇ ਡਿਵਾਈਸਾਂ \'ਤੇ ਤੁਹਾਡੇ ਖਾਤੇ ਵਿੱਚ ਸੁਰੱਖਿਅਤ।';
+
+  @override
+  String get useFahrenheit => 'ਫਾਰਨਹੀਟ (°F) ਵਰਤੋ';
+
+  @override
+  String get showingFahrenheit => '°F ਦਿਖਾ ਰਿਹਾ ਹੈ';
+
+  @override
+  String get showingCelsius => '°C ਦਿਖਾ ਰਿਹਾ ਹੈ (ਮੀਟ੍ਰਿਕ)';
+
+  @override
+  String get useMphForWind => 'ਹਵਾ ਦੀ ਰਫ਼ਤਾਰ ਲਈ mph ਵਰਤੋ';
+
+  @override
+  String get showingMph => 'mph ਦਿਖਾ ਰਿਹਾ ਹੈ';
+
+  @override
+  String get showingKmh => 'km/h ਦਿਖਾ ਰਿਹਾ ਹੈ';
+
+  @override
+  String get unitsSignIn => 'ਇਕਾਈਆਂ (ਸਾਈਨ ਇਨ)';
+
+  @override
+  String observedAtLabel(String time) {
+    return 'ਦਰਜ ਸਮਾਂ: $time';
+  }
+
+  @override
+  String couldNotLoadWeather(String error) {
+    return 'ਮੌਸਮ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕਿਆ: $error';
+  }
+
+  @override
+  String get hourlyForecastHeading => 'ਘੰਟੇਵਾਰ ਪੂਰਵ ਅਨੁਮਾਨ';
+
+  @override
+  String get hourlyForecastUnavailable =>
+      'ਘੰਟੇਵਾਰ ਪੂਰਵ ਅਨੁਮਾਨ ਫਿਲਹਾਲ ਉਪਲਬਧ ਨਹੀਂ ਹੈ।';
+
+  @override
+  String get sevenDayForecastHeading => '7-ਦਿਨਾਂ ਦਾ ਪੂਰਵ ਅਨੁਮਾਨ';
+
+  @override
+  String get weatherAlertFallback => 'ਮੌਸਮ ਚੇਤਾਵਨੀ';
+
+  @override
+  String get tempLegend => 'ਤਾਪਮਾਨ';
+
+  @override
+  String get feelsLikeLegend => 'ਮਹਿਸੂਸ';
+
+  @override
+  String get tapForDetails => 'ਵੇਰਵਿਆਂ ਲਈ ਟੈਪ ਕਰੋ';
+
+  @override
+  String untilDateTime(String time) {
+    return '$time ਤੱਕ';
+  }
+
+  @override
+  String issuedLabel(String time) {
+    return 'ਜਾਰੀ: $time';
+  }
+
+  @override
+  String inEffectUntilLabel(String time) {
+    return 'ਲਾਗੂ ਰਹੇਗੀ: $time';
+  }
+
+  @override
+  String get sourceEnvCanada => 'ਸਰੋਤ: ਐਨਵਾਇਰਮੈਂਟ ਐਂਡ ਕਲਾਈਮੇਟ ਚੇਂਜ ਕੈਨੇਡਾ';
+
+  @override
+  String get viewFullEnvCanadaDetails => 'ਐਨਵਾਇਰਮੈਂਟ ਕੈਨੇਡਾ ਦੇ ਪੂਰੇ ਵੇਰਵੇ ਦੇਖੋ';
+
+  @override
+  String get scrollLeft => 'ਖੱਬੇ ਸਕ੍ਰੋਲ ਕਰੋ';
+
+  @override
+  String get scrollRight => 'ਸੱਜੇ ਸਕ੍ਰੋਲ ਕਰੋ';
+
+  @override
+  String get weatherRelatedPosts => 'ਮੌਸਮ ਨਾਲ ਸਬੰਧਤ ਪੋਸਟਾਂ';
+
+  @override
+  String get postUpdate => 'ਅੱਪਡੇਟ ਪੋਸਟ ਕਰੋ';
+
+  @override
+  String get signInToPostWeather => 'ਮੌਸਮ ਅੱਪਡੇਟ ਪੋਸਟ ਕਰਨ ਲਈ ਸਾਈਨ ਇਨ ਕਰੋ।';
+
+  @override
+  String couldNotLoadWeatherPosts(String error) {
+    return 'ਮੌਸਮ ਪੋਸਟਾਂ ਲੋਡ ਨਹੀਂ ਹੋ ਸਕੀਆਂ: $error';
+  }
+
+  @override
+  String get noWeatherPostsYet =>
+      'ਹਾਲੇ ਮੌਸਮ ਨਾਲ ਸਬੰਧਤ ਕੋਈ ਪੋਸਟ ਨਹੀਂ ਹੈ। ਗੁਆਂਢੀਆਂ ਨਾਲ ਸਥਾਨਕ ਹਾਲਾਤ ਸਾਂਝੇ ਕਰੋ।';
+
+  @override
+  String postedAtLabel(String time) {
+    return 'ਪੋਸਟ ਕੀਤਾ $time';
+  }
+
+  @override
+  String get notSpecified => 'ਨਿਰਧਾਰਤ ਨਹੀਂ';
+
+  @override
+  String get justNow => 'ਹੁਣੇ ਹੀ';
+
+  @override
+  String distanceKmAway(String distance) {
+    return '$distance km ਦੂਰ';
+  }
+
+  @override
+  String providerSummary(String category, String rating, String count) {
+    return '$category · $rating ★ ($count ਸਮੀਖਿਆਵਾਂ)';
+  }
 }

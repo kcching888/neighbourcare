@@ -4,6 +4,7 @@ import 'package:url_launcher/url_launcher.dart';
 
 import '../../data/models/home_models.dart';
 import '../../data/repositories/home_repository.dart';
+import '../../l10n/app_localizations.dart';
 import '../../pages/client_profile_page.dart';
 import '../../pages/discover_calgary_page.dart';
 import '../../pages/job_list_page.dart';
@@ -99,8 +100,10 @@ class _HomeScreenState extends State<HomeScreen> {
       if (!loaded || _communities.isEmpty) {
         if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
-          const SnackBar(
-            content: Text('Could not load communities. Please try again.'),
+          SnackBar(
+            content: Text(
+              AppLocalizations.of(context)!.couldNotLoadCommunities,
+            ),
           ),
         );
         return;
@@ -158,19 +161,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final community = _community;
 
     return Scaffold(
-      appBar: const BrandedAppBar(title: 'NeighbourCare'),
+      appBar: BrandedAppBar(title: l10n.appName),
       body: SafeArea(
         child: CustomScrollView(
           slivers: [
             SliverToBoxAdapter(
               child: _CommunityHeader(
-                communityName: community?.name ?? 'Choose your community',
+                communityName: community?.name ?? l10n.chooseYourCommunity,
                 sector: community == null || community.sector.isEmpty
-                    ? 'Tap Change to personalize your home page'
-                    : '${community.sector} Calgary',
+                    ? l10n.tapChangeToPersonalize
+                    : '${community.sector} ${l10n.calgary}',
                 onChange: _changeCommunity,
               ),
             ),
@@ -183,10 +187,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: _SectionHeader(
-                title: 'Traffic near you',
-                destination: TrafficPage(),
+                title: l10n.trafficNearYou,
+                destination: const TrafficPage(),
               ),
             ),
             SliverToBoxAdapter(
@@ -203,7 +207,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final alerts = snapshot.data ?? const [];
 
                   if (alerts.isEmpty) {
-                    return const _EmptyCard(text: 'No traffic alerts nearby.');
+                    return _EmptyCard(text: l10n.noTrafficAlertsNearby);
                   }
 
                   return Column(
@@ -228,7 +232,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   }
 
                   if (snapshot.hasError || snapshot.data == null) {
-                    return const _EmptyCard(text: 'Weather is unavailable.');
+                    return _EmptyCard(text: l10n.weatherUnavailable);
                   }
 
                   return _WeatherCard(weather: snapshot.data!);
@@ -236,10 +240,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: _SectionHeader(
-                title: 'Deals ending soon',
-                destination: LocalSavingsPage(),
+                title: l10n.dealsEndingSoon,
+                destination: const LocalSavingsPage(),
               ),
             ),
             SliverToBoxAdapter(
@@ -256,7 +260,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final deals = snapshot.data ?? const [];
 
                   if (deals.isEmpty) {
-                    return const _EmptyCard(text: 'No deals available yet.');
+                    return _EmptyCard(text: l10n.noDealsAvailableYet);
                   }
 
                   return Column(
@@ -269,10 +273,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: _SectionHeader(
-                title: 'Dining & food',
-                destination: WeatherForumPage(initialTabIndex: 1),
+                title: l10n.diningAndFood,
+                destination: const WeatherForumPage(initialTabIndex: 1),
               ),
             ),
             SliverToBoxAdapter(
@@ -318,11 +322,13 @@ class _HomeScreenState extends State<HomeScreen> {
                                 isUtc: true,
                               ),
                           card: _DiningCard(
-                            title: title.isEmpty ? 'Dining update' : title,
+                            title: title.isEmpty
+                                ? l10n.diningUpdateFallback
+                                : title,
                             location: neighbourhood.isEmpty
-                                ? 'Calgary'
+                                ? l10n.calgary
                                 : neighbourhood,
-                            timeAgo: _formatTimeAgo(createdAt),
+                            timeAgo: _formatTimeAgo(createdAt, l10n),
                           ),
                         ));
                       }
@@ -340,9 +346,7 @@ class _HomeScreenState extends State<HomeScreen> {
                       }
 
                       if (combined.isEmpty) {
-                        return const _EmptyCard(
-                          text: 'No dining & food posts yet.',
-                        );
+                        return _EmptyCard(text: l10n.noDiningPostsYet);
                       }
 
                       combined.sort(
@@ -361,10 +365,10 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: _SectionHeader(
-                title: 'Jobs & hiring',
-                destination: JobListPage(),
+                title: l10n.jobsAndHiring,
+                destination: const JobListPage(),
               ),
             ),
             SliverToBoxAdapter(
@@ -381,9 +385,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final jobs = snapshot.data ?? const [];
 
                   if (jobs.isEmpty) {
-                    return const _EmptyCard(
-                      text: 'No job openings available yet.',
-                    );
+                    return _EmptyCard(text: l10n.noJobOpeningsYet);
                   }
 
                   return Column(
@@ -395,13 +397,13 @@ class _HomeScreenState extends State<HomeScreen> {
                       return _JobCard(
                         title: job.title,
                         company: job.company.trim().isEmpty
-                            ? 'Local employer'
+                            ? l10n.localEmployer
                             : job.company.trim(),
                         location: job.location.trim().isEmpty
-                            ? 'Calgary'
+                            ? l10n.calgary
                             : job.location.trim(),
                         pay: payParts.isEmpty
-                            ? 'See details'
+                            ? l10n.seeDetails
                             : payParts.join(' · '),
                       );
                     }).toList(),
@@ -410,23 +412,23 @@ class _HomeScreenState extends State<HomeScreen> {
               ),
             ),
 
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: _SectionHeader(
-                title: 'Events this week',
-                destination: WeatherForumPage(),
+                title: l10n.eventsThisWeek,
+                destination: const WeatherForumPage(),
               ),
             ),
-            const SliverToBoxAdapter(
+            SliverToBoxAdapter(
               child: _EventCard(
                 title: 'U/D Night Market',
                 dateText: 'Wed, Nov 26',
-                location: 'Calgary',
+                location: l10n.calgary,
                 isFree: true,
               ),
             ),
 
-            const SliverToBoxAdapter(
-              child: _SectionHeader(title: 'Trusted nearby services'),
+            SliverToBoxAdapter(
+              child: _SectionHeader(title: l10n.trustedNearbyServices),
             ),
             SliverToBoxAdapter(
               child: FutureBuilder<List<ServiceProvider>>(
@@ -442,9 +444,7 @@ class _HomeScreenState extends State<HomeScreen> {
                   final providers = snapshot.data ?? const [];
 
                   if (providers.isEmpty) {
-                    return const _EmptyCard(
-                      text: 'No nearby service providers yet.',
-                    );
+                    return _EmptyCard(text: l10n.noNearbyProvidersYet);
                   }
 
                   return Column(
@@ -463,7 +463,7 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       floatingActionButton: FloatingActionButton.extended(
         onPressed: _openPostSheet,
-        label: const Text('Post / Request'),
+        label: Text(l10n.postOrRequest),
         icon: const Icon(Icons.add),
       ),
       bottomNavigationBar: _HomeBottomNav(
@@ -506,27 +506,30 @@ class _HomeBottomNav extends StatelessWidget {
       child: NavigationBar(
         selectedIndex: selectedIndex,
         onDestinationSelected: onSelected,
-        destinations: const [
+        destinations: [
           NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
-          ),
-          NavigationDestination(icon: Icon(Icons.search), label: 'Explore'),
-          NavigationDestination(
-            icon: Icon(Icons.add_circle_outline),
-            selectedIcon: Icon(Icons.add_circle),
-            label: 'Post',
+            icon: const Icon(Icons.home_outlined),
+            selectedIcon: const Icon(Icons.home),
+            label: AppLocalizations.of(context)!.navHome,
           ),
           NavigationDestination(
-            icon: Icon(Icons.calendar_month_outlined),
-            selectedIcon: Icon(Icons.calendar_month),
-            label: 'Bookings',
+            icon: const Icon(Icons.search),
+            label: AppLocalizations.of(context)!.navExplore,
           ),
           NavigationDestination(
-            icon: Icon(Icons.person_outline),
-            selectedIcon: Icon(Icons.person),
-            label: 'Profile',
+            icon: const Icon(Icons.add_circle_outline),
+            selectedIcon: const Icon(Icons.add_circle),
+            label: AppLocalizations.of(context)!.navPost,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.calendar_month_outlined),
+            selectedIcon: const Icon(Icons.calendar_month),
+            label: AppLocalizations.of(context)!.navBookings,
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.person_outline),
+            selectedIcon: const Icon(Icons.person),
+            label: AppLocalizations.of(context)!.navProfile,
           ),
         ],
       ),
@@ -575,7 +578,7 @@ class _CommunityHeader extends StatelessWidget {
                 fontWeight: FontWeight.w700,
               ),
             ),
-            child: const Text('Change'),
+            child: Text(AppLocalizations.of(context)!.change),
           ),
         ],
       ),
@@ -593,10 +596,10 @@ class _HomeSearchBar extends StatelessWidget {
       child: TextField(
         readOnly: true,
         onTap: () {},
-        decoration: const InputDecoration(
-          hintText: 'Search services, deals, dining, jobs, events…',
-          prefixIcon: Icon(Icons.search),
-          border: OutlineInputBorder(),
+        decoration: InputDecoration(
+          hintText: AppLocalizations.of(context)!.homeSearchHint,
+          prefixIcon: const Icon(Icons.search),
+          border: const OutlineInputBorder(),
         ),
       ),
     );
@@ -654,7 +657,9 @@ class _StatusTiles extends StatelessWidget {
                       : weather == null
                       ? '–'
                       : _tempLabel(weather.temp),
-                  subtitle: weather?.condition ?? 'Weather',
+                  subtitle:
+                      weather?.condition ??
+                      AppLocalizations.of(context)!.weather,
                   color: Colors.orange,
                   borderColor: warningPalette?.border,
                   alertIcon: warningPalette?.icon,
@@ -689,7 +694,7 @@ class _StatusTiles extends StatelessWidget {
                       : snapshot.hasError
                       ? '–'
                       : '${snapshot.data?.length ?? 0}',
-                  subtitle: 'Traffic alerts',
+                  subtitle: AppLocalizations.of(context)!.trafficAlerts,
                   color: Colors.red,
                   onTap: () {
                     Navigator.of(context).push(
@@ -715,7 +720,7 @@ class _StatusTiles extends StatelessWidget {
                       : snapshot.data == null
                       ? '–'
                       : '${snapshot.data}',
-                  subtitle: 'Deals',
+                  subtitle: AppLocalizations.of(context)!.deals,
                   color: Colors.green,
                   onTap: () {
                     Navigator.of(context).push(
@@ -799,7 +804,9 @@ class _StatusTile extends StatelessWidget {
               top: 4,
               right: 4,
               child: Tooltip(
-                message: 'Tap for weather alert details',
+                message: AppLocalizations.of(
+                  context,
+                )!.tapForWeatherAlertDetails,
                 child: InkWell(
                   borderRadius: BorderRadius.circular(12),
                   onTap: onAlertTap,
@@ -854,7 +861,7 @@ class _SectionHeader extends StatelessWidget {
                   context,
                 ).push(MaterialPageRoute(builder: (_) => destination!));
               },
-              child: const Text('See all'),
+              child: Text(AppLocalizations.of(context)!.seeAll),
             ),
         ],
       ),
@@ -869,6 +876,7 @@ class _TrafficCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final distance = alert.distanceFromCommunityKm;
 
     return Card(
@@ -879,7 +887,7 @@ class _TrafficCard extends StatelessWidget {
         subtitle: Text(
           distance == null
               ? alert.description
-              : '${alert.description}\n${distance.toStringAsFixed(1)} km away',
+              : '${alert.description}\n${l10n.distanceKmAway(distance.toStringAsFixed(1))}',
         ),
         isThreeLine: distance != null,
         trailing: const Icon(Icons.chevron_right),
@@ -909,9 +917,9 @@ class _WeatherCard extends StatelessWidget {
     return temp;
   }
 
-  String _rangeText() {
+  String _rangeText(AppLocalizations l10n) {
     if (weather.multiDayGrouped.isEmpty) {
-      return 'Forecast unavailable';
+      return l10n.forecastUnavailable;
     }
 
     final today = weather.multiDayGrouped.first.value;
@@ -919,15 +927,16 @@ class _WeatherCard extends StatelessWidget {
     final low = _tempOf(today['night'], 'low');
 
     final parts = <String>[
-      if (high != null) 'High $high',
-      if (low != null) 'Low $low',
+      if (high != null) l10n.weatherHigh(high),
+      if (low != null) l10n.weatherLow(low),
     ];
 
-    return parts.isEmpty ? 'Forecast unavailable' : parts.join(' · ');
+    return parts.isEmpty ? l10n.forecastUnavailable : parts.join(' · ');
   }
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final upcoming = <Map<String, String>>[
       for (final index in [0, 3, 6])
         if (index < weather.hourly.length) weather.hourly[index],
@@ -989,7 +998,8 @@ class _WeatherCard extends StatelessWidget {
                           const SizedBox(width: 8),
                           Expanded(
                             child: Text(
-                              activeWarning['title'] ?? 'Weather Alert',
+                              activeWarning['title'] ??
+                                  l10n.weatherAlertFallback,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
                               style: TextStyle(
@@ -1027,8 +1037,8 @@ class _WeatherCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: 8),
-              Text(_rangeText()),
-              if (weather.wind != 'N/A') Text('Wind ${weather.wind}'),
+              Text(_rangeText(l10n)),
+              if (weather.wind != 'N/A') Text(l10n.weatherWind(weather.wind)),
               if (upcoming.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Row(
@@ -1076,6 +1086,7 @@ class _DealCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final hasDistance = deal.distanceKm > 0;
 
     return Card(
@@ -1086,7 +1097,7 @@ class _DealCard extends StatelessWidget {
         subtitle: Text(
           hasDistance
               ? '${deal.businessName} · ${deal.description}\n'
-                    '${deal.distanceKm.toStringAsFixed(1)} km away'
+                    '${l10n.distanceKmAway(deal.distanceKm.toStringAsFixed(1))}'
               : '${deal.businessName} · ${deal.description}',
         ),
         isThreeLine: hasDistance,
@@ -1101,10 +1112,10 @@ class _DealCard extends StatelessWidget {
   }
 }
 
-String _formatTimeAgo(DateTime? timestamp) {
+String _formatTimeAgo(DateTime? timestamp, AppLocalizations l10n) {
   if (timestamp == null) return '';
   final diff = DateTime.now().difference(timestamp.toLocal());
-  if (diff.inMinutes < 1) return 'Just now';
+  if (diff.inMinutes < 1) return l10n.justNow;
   if (diff.inMinutes < 60) return '${diff.inMinutes}m ago';
   if (diff.inHours < 24) return '${diff.inHours}h ago';
   if (diff.inDays < 7) return '${diff.inDays}d ago';
@@ -1164,7 +1175,10 @@ class _DiningNewsCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final timeAgo = _formatTimeAgo(item.publishedAt);
+    final timeAgo = _formatTimeAgo(
+      item.publishedAt,
+      AppLocalizations.of(context)!,
+    );
     final subtitleParts = <String>[
       item.source,
       if (timeAgo.isNotEmpty) timeAgo,
@@ -1237,7 +1251,13 @@ class _EventCard extends StatelessWidget {
         leading: const Icon(Icons.event, color: Colors.purple),
         title: Text(title),
         subtitle: Text('$dateText · $location'),
-        trailing: Chip(label: Text(isFree ? 'Free' : 'Paid')),
+        trailing: Chip(
+          label: Text(
+            isFree
+                ? AppLocalizations.of(context)!.freeLabel
+                : AppLocalizations.of(context)!.paidLabel,
+          ),
+        ),
         onTap: () {
           Navigator.of(context).push(
             MaterialPageRoute(
@@ -1257,15 +1277,15 @@ class _ProviderCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     return Card(
       margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
       child: ListTile(
         leading: const Icon(Icons.handyman, color: Colors.teal),
         title: Text(provider.name),
         subtitle: Text(
-          '${provider.category} · ${provider.rating.toStringAsFixed(1)} ★ '
-          '(${provider.reviewCount} reviews)\n'
-          '${provider.distanceKm.toStringAsFixed(1)} km away',
+          '${l10n.providerSummary(provider.category, provider.rating.toStringAsFixed(1), provider.reviewCount.toString())}\n'
+          '${l10n.distanceKmAway(provider.distanceKm.toStringAsFixed(1))}',
         ),
         isThreeLine: true,
         trailing: FilledButton(
@@ -1274,7 +1294,7 @@ class _ProviderCard extends StatelessWidget {
               MaterialPageRoute(builder: (_) => const ServicesBookingPage()),
             );
           },
-          child: const Text('Book'),
+          child: Text(l10n.book),
         ),
       ),
     );
@@ -1300,13 +1320,14 @@ class _PostActionSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const actions = [
-      ('Request a service', Icons.handyman),
-      ('Create community post', Icons.campaign),
-      ('Share a deal', Icons.local_offer),
-      ('Recommend a restaurant', Icons.restaurant),
-      ('Post a job', Icons.work),
-      ('Create an event', Icons.event),
+    final l10n = AppLocalizations.of(context)!;
+    final actions = [
+      (l10n.actionRequestService, Icons.handyman),
+      (l10n.actionCreateCommunityPost, Icons.campaign),
+      (l10n.actionShareDeal, Icons.local_offer),
+      (l10n.actionRecommendRestaurant, Icons.restaurant),
+      (l10n.actionPostJob, Icons.work),
+      (l10n.actionCreateEvent, Icons.event),
     ];
 
     return SafeArea(
@@ -1316,7 +1337,7 @@ class _PostActionSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
-              'What would you like to do?',
+              l10n.whatWouldYouLikeToDo,
               style: Theme.of(context).textTheme.titleMedium,
             ),
             const SizedBox(height: 16),

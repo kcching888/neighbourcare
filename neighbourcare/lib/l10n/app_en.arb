@@ -1757,5 +1757,112 @@
 
   "snowLight": "Light Snow",
   "snowModerate": "Snow",
-  "snowHeavy": "Heavy Snow"
+  "snowHeavy": "Heavy Snow",
+  "chooseYourCommunity": "Choose your community",
+  "tapChangeToPersonalize": "Tap Change to personalize your home page",
+  "change": "Change",
+  "couldNotLoadCommunities": "Could not load communities. Please try again.",
+  "homeSearchHint": "Search services, deals, dining, jobs, events…",
+  "trafficAlerts": "Traffic alerts",
+  "trafficNearYou": "Traffic near you",
+  "noTrafficAlertsNearby": "No traffic alerts nearby.",
+  "weatherUnavailable": "Weather is unavailable.",
+  "forecastUnavailable": "Forecast unavailable",
+  "dealsEndingSoon": "Deals ending soon",
+  "noDealsAvailableYet": "No deals available yet.",
+  "diningAndFood": "Dining & food",
+  "noDiningPostsYet": "No dining & food posts yet.",
+  "diningUpdateFallback": "Dining update",
+  "jobsAndHiring": "Jobs & hiring",
+  "noJobOpeningsYet": "No job openings available yet.",
+  "localEmployer": "Local employer",
+  "seeDetails": "See details",
+  "eventsThisWeek": "Events this week",
+  "freeLabel": "Free",
+  "paidLabel": "Paid",
+  "trustedNearbyServices": "Trusted nearby services",
+  "noNearbyProvidersYet": "No nearby service providers yet.",
+  "book": "Book",
+  "postOrRequest": "Post / Request",
+  "navHome": "Home",
+  "navExplore": "Explore",
+  "navPost": "Post",
+  "navBookings": "Bookings",
+  "navProfile": "Profile",
+  "whatWouldYouLikeToDo": "What would you like to do?",
+  "actionRequestService": "Request a service",
+  "actionCreateCommunityPost": "Create community post",
+  "actionShareDeal": "Share a deal",
+  "actionRecommendRestaurant": "Recommend a restaurant",
+  "actionPostJob": "Post a job",
+  "actionCreateEvent": "Create an event",
+  "seeAll": "See all",
+  "tapForWeatherAlertDetails": "Tap for weather alert details",
+  "weatherForecastTitle": "Weather forecast",
+  "weatherPreferences": "Weather preferences",
+  "savedAcrossDevices": "Saved to your account across devices.",
+  "useFahrenheit": "Use Fahrenheit (°F)",
+  "showingFahrenheit": "Showing °F",
+  "showingCelsius": "Showing °C (metric)",
+  "useMphForWind": "Use mph for wind speed",
+  "showingMph": "Showing mph",
+  "showingKmh": "Showing km/h",
+  "unitsSignIn": "Units (Sign in)",
+  "observedAtLabel": "Observed: {time}",
+  "@observedAtLabel": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "couldNotLoadWeather": "Could not load weather: {error}",
+  "@couldNotLoadWeather": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "hourlyForecastHeading": "Hourly forecast",
+  "hourlyForecastUnavailable": "Hourly forecast unavailable. The feed has no upcoming hours right now.",
+  "sevenDayForecastHeading": "7-day forecast",
+  "weatherAlertFallback": "Weather Alert",
+  "tempLegend": "Temp",
+  "feelsLikeLegend": "Feels like",
+  "tapForDetails": "Tap for details",
+  "untilDateTime": "until {time}",
+  "@untilDateTime": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "issuedLabel": "Issued: {time}",
+  "@issuedLabel": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "inEffectUntilLabel": "In effect until: {time}",
+  "@inEffectUntilLabel": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "sourceEnvCanada": "Source: Environment and Climate Change Canada",
+  "viewFullEnvCanadaDetails": "View full Environment Canada details",
+  "scrollLeft": "Scroll left",
+  "scrollRight": "Scroll right",
+  "weatherRelatedPosts": "Weather-related posts",
+  "postUpdate": "Post update",
+  "signInToPostWeather": "Please sign in to post a weather update.",
+  "couldNotLoadWeatherPosts": "Could not load weather posts: {error}",
+  "@couldNotLoadWeatherPosts": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "noWeatherPostsYet": "No weather-related posts yet. Share local conditions with your neighbours.",
+  "postedAtLabel": "Posted {time}",
+  "@postedAtLabel": {
+    "placeholders": { "time": { "type": "String" } }
+  },
+  "notSpecified": "Not specified",
+  "justNow": "Just now",
+  "distanceKmAway": "{distance} km away",
+  "@distanceKmAway": {
+    "placeholders": { "distance": { "type": "String" } }
+  },
+  "providerSummary": "{category} · {rating} ★ ({count} reviews)",
+  "@providerSummary": {
+    "placeholders": {
+      "category": { "type": "String" },
+      "rating": { "type": "String" },
+      "count": { "type": "String" }
+    }
+  }
 }

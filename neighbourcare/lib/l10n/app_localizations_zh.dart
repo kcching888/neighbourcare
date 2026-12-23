@@ -1369,6 +1369,252 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get snowHeavy => '大雪';
+
+  @override
+  String get chooseYourCommunity => '选择您的社区';
+
+  @override
+  String get tapChangeToPersonalize => '点击“更改”以个性化您的首页';
+
+  @override
+  String get change => '更改';
+
+  @override
+  String get couldNotLoadCommunities => '无法加载社区列表，请重试。';
+
+  @override
+  String get homeSearchHint => '搜索服务、优惠、美食、工作、活动…';
+
+  @override
+  String get trafficAlerts => '交通警报';
+
+  @override
+  String get trafficNearYou => '附近交通';
+
+  @override
+  String get noTrafficAlertsNearby => '附近暂无交通警报。';
+
+  @override
+  String get weatherUnavailable => '天气信息暂不可用。';
+
+  @override
+  String get forecastUnavailable => '预报暂不可用';
+
+  @override
+  String get dealsEndingSoon => '即将结束的优惠';
+
+  @override
+  String get noDealsAvailableYet => '暂无优惠信息。';
+
+  @override
+  String get diningAndFood => '餐饮与美食';
+
+  @override
+  String get noDiningPostsYet => '暂无餐饮与美食动态。';
+
+  @override
+  String get diningUpdateFallback => '餐饮动态';
+
+  @override
+  String get jobsAndHiring => '工作与招聘';
+
+  @override
+  String get noJobOpeningsYet => '暂无招聘信息。';
+
+  @override
+  String get localEmployer => '本地雇主';
+
+  @override
+  String get seeDetails => '查看详情';
+
+  @override
+  String get eventsThisWeek => '本周活动';
+
+  @override
+  String get freeLabel => '免费';
+
+  @override
+  String get paidLabel => '收费';
+
+  @override
+  String get trustedNearbyServices => '附近信赖服务';
+
+  @override
+  String get noNearbyProvidersYet => '附近暂无服务提供商。';
+
+  @override
+  String get book => '预约';
+
+  @override
+  String get postOrRequest => '发布 / 请求';
+
+  @override
+  String get navHome => '首页';
+
+  @override
+  String get navExplore => '探索';
+
+  @override
+  String get navPost => '发布';
+
+  @override
+  String get navBookings => '预约';
+
+  @override
+  String get navProfile => '我的';
+
+  @override
+  String get whatWouldYouLikeToDo => '您想做什么？';
+
+  @override
+  String get actionRequestService => '请求服务';
+
+  @override
+  String get actionCreateCommunityPost => '发布社区帖子';
+
+  @override
+  String get actionShareDeal => '分享优惠';
+
+  @override
+  String get actionRecommendRestaurant => '推荐餐厅';
+
+  @override
+  String get actionPostJob => '发布招聘';
+
+  @override
+  String get actionCreateEvent => '创建活动';
+
+  @override
+  String get seeAll => '查看全部';
+
+  @override
+  String get tapForWeatherAlertDetails => '点击查看天气警报详情';
+
+  @override
+  String get weatherForecastTitle => '天气预报';
+
+  @override
+  String get weatherPreferences => '天气偏好设置';
+
+  @override
+  String get savedAcrossDevices => '已跨设备保存到您的账户。';
+
+  @override
+  String get useFahrenheit => '使用华氏度 (°F)';
+
+  @override
+  String get showingFahrenheit => '当前显示 °F';
+
+  @override
+  String get showingCelsius => '当前显示 °C（公制）';
+
+  @override
+  String get useMphForWind => '风速使用 mph';
+
+  @override
+  String get showingMph => '当前显示 mph';
+
+  @override
+  String get showingKmh => '当前显示 km/h';
+
+  @override
+  String get unitsSignIn => '单位（需登录）';
+
+  @override
+  String observedAtLabel(String time) {
+    return '观测时间：$time';
+  }
+
+  @override
+  String couldNotLoadWeather(String error) {
+    return '无法加载天气：$error';
+  }
+
+  @override
+  String get hourlyForecastHeading => '逐小时预报';
+
+  @override
+  String get hourlyForecastUnavailable => '逐小时预报暂不可用，当前没有未来时段数据。';
+
+  @override
+  String get sevenDayForecastHeading => '7天预报';
+
+  @override
+  String get weatherAlertFallback => '天气警报';
+
+  @override
+  String get tempLegend => '气温';
+
+  @override
+  String get feelsLikeLegend => '体感';
+
+  @override
+  String get tapForDetails => '点击查看详情';
+
+  @override
+  String untilDateTime(String time) {
+    return '至 $time';
+  }
+
+  @override
+  String issuedLabel(String time) {
+    return '发布时间：$time';
+  }
+
+  @override
+  String inEffectUntilLabel(String time) {
+    return '有效至：$time';
+  }
+
+  @override
+  String get sourceEnvCanada => '来源：加拿大环境与气候变化部';
+
+  @override
+  String get viewFullEnvCanadaDetails => '查看加拿大环境部完整详情';
+
+  @override
+  String get scrollLeft => '向左滚动';
+
+  @override
+  String get scrollRight => '向右滚动';
+
+  @override
+  String get weatherRelatedPosts => '天气相关帖子';
+
+  @override
+  String get postUpdate => '发布动态';
+
+  @override
+  String get signInToPostWeather => '请先登录以发布天气动态。';
+
+  @override
+  String couldNotLoadWeatherPosts(String error) {
+    return '无法加载天气帖子：$error';
+  }
+
+  @override
+  String get noWeatherPostsYet => '暂无天气相关帖子，欢迎与邻居分享当地天气。';
+
+  @override
+  String postedAtLabel(String time) {
+    return '发布于 $time';
+  }
+
+  @override
+  String get notSpecified => '未指定';
+
+  @override
+  String get justNow => '刚刚';
+
+  @override
+  String distanceKmAway(String distance) {
+    return '距离 $distance 公里';
+  }
+
+  @override
+  String providerSummary(String category, String rating, String count) {
+    return '$category · $rating ★（$count 条评价）';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -2736,4 +2982,250 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get snowHeavy => '大雪';
+
+  @override
+  String get chooseYourCommunity => '選擇您的社區';
+
+  @override
+  String get tapChangeToPersonalize => '點擊「更改」以個人化您的首頁';
+
+  @override
+  String get change => '更改';
+
+  @override
+  String get couldNotLoadCommunities => '無法載入社區列表，請重試。';
+
+  @override
+  String get homeSearchHint => '搜尋服務、優惠、美食、工作、活動…';
+
+  @override
+  String get trafficAlerts => '交通警報';
+
+  @override
+  String get trafficNearYou => '附近交通';
+
+  @override
+  String get noTrafficAlertsNearby => '附近暫無交通警報。';
+
+  @override
+  String get weatherUnavailable => '天氣資訊暫不可用。';
+
+  @override
+  String get forecastUnavailable => '預報暫不可用';
+
+  @override
+  String get dealsEndingSoon => '即將結束的優惠';
+
+  @override
+  String get noDealsAvailableYet => '暫無優惠資訊。';
+
+  @override
+  String get diningAndFood => '餐飲與美食';
+
+  @override
+  String get noDiningPostsYet => '暫無餐飲與美食動態。';
+
+  @override
+  String get diningUpdateFallback => '餐飲動態';
+
+  @override
+  String get jobsAndHiring => '工作與招聘';
+
+  @override
+  String get noJobOpeningsYet => '暫無招聘資訊。';
+
+  @override
+  String get localEmployer => '本地僱主';
+
+  @override
+  String get seeDetails => '查看詳情';
+
+  @override
+  String get eventsThisWeek => '本週活動';
+
+  @override
+  String get freeLabel => '免費';
+
+  @override
+  String get paidLabel => '收費';
+
+  @override
+  String get trustedNearbyServices => '附近信賴服務';
+
+  @override
+  String get noNearbyProvidersYet => '附近暫無服務提供商。';
+
+  @override
+  String get book => '預約';
+
+  @override
+  String get postOrRequest => '發布 / 請求';
+
+  @override
+  String get navHome => '首頁';
+
+  @override
+  String get navExplore => '探索';
+
+  @override
+  String get navPost => '發布';
+
+  @override
+  String get navBookings => '預約';
+
+  @override
+  String get navProfile => '我的';
+
+  @override
+  String get whatWouldYouLikeToDo => '您想做什麼？';
+
+  @override
+  String get actionRequestService => '請求服務';
+
+  @override
+  String get actionCreateCommunityPost => '發布社區貼文';
+
+  @override
+  String get actionShareDeal => '分享優惠';
+
+  @override
+  String get actionRecommendRestaurant => '推薦餐廳';
+
+  @override
+  String get actionPostJob => '發布招聘';
+
+  @override
+  String get actionCreateEvent => '建立活動';
+
+  @override
+  String get seeAll => '查看全部';
+
+  @override
+  String get tapForWeatherAlertDetails => '點擊查看天氣警報詳情';
+
+  @override
+  String get weatherForecastTitle => '天氣預報';
+
+  @override
+  String get weatherPreferences => '天氣偏好設定';
+
+  @override
+  String get savedAcrossDevices => '已跨裝置儲存至您的帳戶。';
+
+  @override
+  String get useFahrenheit => '使用華氏度 (°F)';
+
+  @override
+  String get showingFahrenheit => '目前顯示 °F';
+
+  @override
+  String get showingCelsius => '目前顯示 °C（公制）';
+
+  @override
+  String get useMphForWind => '風速使用 mph';
+
+  @override
+  String get showingMph => '目前顯示 mph';
+
+  @override
+  String get showingKmh => '目前顯示 km/h';
+
+  @override
+  String get unitsSignIn => '單位（需登入）';
+
+  @override
+  String observedAtLabel(String time) {
+    return '觀測時間：$time';
+  }
+
+  @override
+  String couldNotLoadWeather(String error) {
+    return '無法載入天氣：$error';
+  }
+
+  @override
+  String get hourlyForecastHeading => '逐小時預報';
+
+  @override
+  String get hourlyForecastUnavailable => '逐小時預報暫不可用，目前沒有未來時段資料。';
+
+  @override
+  String get sevenDayForecastHeading => '7天預報';
+
+  @override
+  String get weatherAlertFallback => '天氣警報';
+
+  @override
+  String get tempLegend => '氣溫';
+
+  @override
+  String get feelsLikeLegend => '體感';
+
+  @override
+  String get tapForDetails => '點擊查看詳情';
+
+  @override
+  String untilDateTime(String time) {
+    return '至 $time';
+  }
+
+  @override
+  String issuedLabel(String time) {
+    return '發布時間：$time';
+  }
+
+  @override
+  String inEffectUntilLabel(String time) {
+    return '有效至：$time';
+  }
+
+  @override
+  String get sourceEnvCanada => '來源：加拿大環境與氣候變化部';
+
+  @override
+  String get viewFullEnvCanadaDetails => '查看加拿大環境部完整詳情';
+
+  @override
+  String get scrollLeft => '向左滾動';
+
+  @override
+  String get scrollRight => '向右滾動';
+
+  @override
+  String get weatherRelatedPosts => '天氣相關貼文';
+
+  @override
+  String get postUpdate => '發布動態';
+
+  @override
+  String get signInToPostWeather => '請先登入以發布天氣動態。';
+
+  @override
+  String couldNotLoadWeatherPosts(String error) {
+    return '無法載入天氣貼文：$error';
+  }
+
+  @override
+  String get noWeatherPostsYet => '暫無天氣相關貼文，歡迎與鄰居分享當地天氣。';
+
+  @override
+  String postedAtLabel(String time) {
+    return '發布於 $time';
+  }
+
+  @override
+  String get notSpecified => '未指定';
+
+  @override
+  String get justNow => '剛剛';
+
+  @override
+  String distanceKmAway(String distance) {
+    return '距離 $distance 公里';
+  }
+
+  @override
+  String providerSummary(String category, String rating, String count) {
+    return '$category · $rating ★（$count 則評價）';
+  }
 }

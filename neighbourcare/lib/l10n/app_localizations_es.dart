@@ -1431,4 +1431,258 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get snowHeavy => 'Nieve intensa';
+
+  @override
+  String get chooseYourCommunity => 'Elige tu comunidad';
+
+  @override
+  String get tapChangeToPersonalize =>
+      'Toca Cambiar para personalizar tu página de inicio';
+
+  @override
+  String get change => 'Cambiar';
+
+  @override
+  String get couldNotLoadCommunities =>
+      'No se pudieron cargar las comunidades. Inténtalo de nuevo.';
+
+  @override
+  String get homeSearchHint =>
+      'Buscar servicios, ofertas, comida, empleos, eventos…';
+
+  @override
+  String get trafficAlerts => 'Alertas de tráfico';
+
+  @override
+  String get trafficNearYou => 'Tráfico cerca de ti';
+
+  @override
+  String get noTrafficAlertsNearby => 'No hay alertas de tráfico cerca.';
+
+  @override
+  String get weatherUnavailable => 'El clima no está disponible.';
+
+  @override
+  String get forecastUnavailable => 'Pronóstico no disponible';
+
+  @override
+  String get dealsEndingSoon => 'Ofertas por terminar';
+
+  @override
+  String get noDealsAvailableYet => 'Aún no hay ofertas disponibles.';
+
+  @override
+  String get diningAndFood => 'Gastronomía y comida';
+
+  @override
+  String get noDiningPostsYet => 'Aún no hay publicaciones de comida.';
+
+  @override
+  String get diningUpdateFallback => 'Actualización gastronómica';
+
+  @override
+  String get jobsAndHiring => 'Empleos y contrataciones';
+
+  @override
+  String get noJobOpeningsYet => 'Aún no hay ofertas de empleo.';
+
+  @override
+  String get localEmployer => 'Empleador local';
+
+  @override
+  String get seeDetails => 'Ver detalles';
+
+  @override
+  String get eventsThisWeek => 'Eventos esta semana';
+
+  @override
+  String get freeLabel => 'Gratis';
+
+  @override
+  String get paidLabel => 'Pago';
+
+  @override
+  String get trustedNearbyServices => 'Servicios cercanos de confianza';
+
+  @override
+  String get noNearbyProvidersYet => 'Aún no hay proveedores cercanos.';
+
+  @override
+  String get book => 'Reservar';
+
+  @override
+  String get postOrRequest => 'Publicar / Solicitar';
+
+  @override
+  String get navHome => 'Inicio';
+
+  @override
+  String get navExplore => 'Explorar';
+
+  @override
+  String get navPost => 'Publicar';
+
+  @override
+  String get navBookings => 'Reservas';
+
+  @override
+  String get navProfile => 'Perfil';
+
+  @override
+  String get whatWouldYouLikeToDo => '¿Qué te gustaría hacer?';
+
+  @override
+  String get actionRequestService => 'Solicitar un servicio';
+
+  @override
+  String get actionCreateCommunityPost => 'Crear publicación comunitaria';
+
+  @override
+  String get actionShareDeal => 'Compartir una oferta';
+
+  @override
+  String get actionRecommendRestaurant => 'Recomendar un restaurante';
+
+  @override
+  String get actionPostJob => 'Publicar un empleo';
+
+  @override
+  String get actionCreateEvent => 'Crear un evento';
+
+  @override
+  String get seeAll => 'Ver todo';
+
+  @override
+  String get tapForWeatherAlertDetails => 'Toca para ver detalles de la alerta';
+
+  @override
+  String get weatherForecastTitle => 'Pronóstico del tiempo';
+
+  @override
+  String get weatherPreferences => 'Preferencias del clima';
+
+  @override
+  String get savedAcrossDevices =>
+      'Guardado en tu cuenta en todos tus dispositivos.';
+
+  @override
+  String get useFahrenheit => 'Usar Fahrenheit (°F)';
+
+  @override
+  String get showingFahrenheit => 'Mostrando °F';
+
+  @override
+  String get showingCelsius => 'Mostrando °C (métrico)';
+
+  @override
+  String get useMphForWind => 'Usar mph para la velocidad del viento';
+
+  @override
+  String get showingMph => 'Mostrando mph';
+
+  @override
+  String get showingKmh => 'Mostrando km/h';
+
+  @override
+  String get unitsSignIn => 'Unidades (Iniciar sesión)';
+
+  @override
+  String observedAtLabel(String time) {
+    return 'Observado: $time';
+  }
+
+  @override
+  String couldNotLoadWeather(String error) {
+    return 'No se pudo cargar el clima: $error';
+  }
+
+  @override
+  String get hourlyForecastHeading => 'Pronóstico por hora';
+
+  @override
+  String get hourlyForecastUnavailable =>
+      'Pronóstico por hora no disponible. No hay horas próximas ahora.';
+
+  @override
+  String get sevenDayForecastHeading => 'Pronóstico de 7 días';
+
+  @override
+  String get weatherAlertFallback => 'Alerta meteorológica';
+
+  @override
+  String get tempLegend => 'Temp';
+
+  @override
+  String get feelsLikeLegend => 'Sensación';
+
+  @override
+  String get tapForDetails => 'Toca para detalles';
+
+  @override
+  String untilDateTime(String time) {
+    return 'hasta $time';
+  }
+
+  @override
+  String issuedLabel(String time) {
+    return 'Emitida: $time';
+  }
+
+  @override
+  String inEffectUntilLabel(String time) {
+    return 'Vigente hasta: $time';
+  }
+
+  @override
+  String get sourceEnvCanada => 'Fuente: Environment and Climate Change Canada';
+
+  @override
+  String get viewFullEnvCanadaDetails =>
+      'Ver detalles completos de Environment Canada';
+
+  @override
+  String get scrollLeft => 'Desplazar a la izquierda';
+
+  @override
+  String get scrollRight => 'Desplazar a la derecha';
+
+  @override
+  String get weatherRelatedPosts => 'Publicaciones del clima';
+
+  @override
+  String get postUpdate => 'Publicar aviso';
+
+  @override
+  String get signInToPostWeather =>
+      'Inicia sesión para publicar una actualización del clima.';
+
+  @override
+  String couldNotLoadWeatherPosts(String error) {
+    return 'No se pudieron cargar las publicaciones del clima: $error';
+  }
+
+  @override
+  String get noWeatherPostsYet =>
+      'Aún no hay publicaciones del clima. Comparte las condiciones locales con tus vecinos.';
+
+  @override
+  String postedAtLabel(String time) {
+    return 'Publicado $time';
+  }
+
+  @override
+  String get notSpecified => 'No especificado';
+
+  @override
+  String get justNow => 'Ahora mismo';
+
+  @override
+  String distanceKmAway(String distance) {
+    return 'a $distance km';
+  }
+
+  @override
+  String providerSummary(String category, String rating, String count) {
+    return '$category · $rating ★ ($count reseñas)';
+  }
 }

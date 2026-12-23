@@ -5,6 +5,7 @@ import 'package:provider/provider.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import 'package:url_launcher/url_launcher.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/user_preferences_service.dart';
 import '../services/weather_service.dart';
 import '../utils/weather_colors.dart';
@@ -58,6 +59,7 @@ class WeatherForecastPage extends StatelessWidget {
       context: context,
       showDragHandle: true,
       builder: (sheetContext) {
+        final l10n = AppLocalizations.of(sheetContext)!;
         final livePrefs = sheetContext.watch<UserPreferencesService>();
         return Padding(
           padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -66,24 +68,24 @@ class WeatherForecastPage extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Text(
-                'Weather preferences',
+                l10n.weatherPreferences,
                 style: Theme.of(
                   sheetContext,
                 ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               const SizedBox(height: 4),
               Text(
-                'Saved to your account across devices.',
+                l10n.savedAcrossDevices,
                 style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
               ),
               const SizedBox(height: 12),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Use Fahrenheit (°F)'),
+                title: Text(l10n.useFahrenheit),
                 subtitle: Text(
                   livePrefs.weatherUseFahrenheit
-                      ? 'Showing °F'
-                      : 'Showing °C (metric)',
+                      ? l10n.showingFahrenheit
+                      : l10n.showingCelsius,
                 ),
                 value: livePrefs.weatherUseFahrenheit,
                 onChanged: (value) {
@@ -92,9 +94,9 @@ class WeatherForecastPage extends StatelessWidget {
               ),
               SwitchListTile(
                 contentPadding: EdgeInsets.zero,
-                title: const Text('Use mph for wind speed'),
+                title: Text(l10n.useMphForWind),
                 subtitle: Text(
-                  livePrefs.weatherUseMph ? 'Showing mph' : 'Showing km/h',
+                  livePrefs.weatherUseMph ? l10n.showingMph : l10n.showingKmh,
                 ),
                 value: livePrefs.weatherUseMph,
                 onChanged: (value) {
@@ -110,13 +112,14 @@ class WeatherForecastPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final weatherService = WeatherService();
     final prefs = context.watch<UserPreferencesService>();
     final useFahrenheit = prefs.weatherUseFahrenheit;
     final useMph = prefs.weatherUseMph;
 
     return Scaffold(
-      appBar: const BrandedAppBar(title: 'Weather forecast'),
+      appBar: BrandedAppBar(title: l10n.weatherForecastTitle),
       body: SafeArea(
         child: FutureBuilder<WeatherInfo>(
           future: weatherService.fetchCurrentWeather(),
@@ -130,7 +133,7 @@ class WeatherForecastPage extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(24),
                   child: Text(
-                    'Could not load weather: ${snapshot.error}',
+                    l10n.couldNotLoadWeather(snapshot.error.toString()),
                     textAlign: TextAlign.center,
                   ),
                 ),
@@ -202,7 +205,7 @@ class WeatherForecastPage extends StatelessWidget {
                                             Expanded(
                                               child: Text(
                                                 warning['title'] ??
-                                                    'Weather Alert',
+                                                    l10n.weatherAlertFallback,
                                                 maxLines: 1,
                                                 overflow: TextOverflow.ellipsis,
                                                 style: TextStyle(
@@ -235,7 +238,7 @@ class WeatherForecastPage extends StatelessWidget {
                                 children: [
                                   Text(
                                     weather.station.isEmpty
-                                        ? "Calgary Int'l Airport"
+                                        ? l10n.calgaryIntlAirport
                                         : weather.station,
                                     style: Theme.of(context)
                                         .textTheme
@@ -245,7 +248,7 @@ class WeatherForecastPage extends StatelessWidget {
                                   ),
                                   if (weather.observedAt.isNotEmpty)
                                     Text(
-                                      'Observed: ${weather.observedAt}',
+                                      l10n.observedAtLabel(weather.observedAt),
                                       style: Theme.of(context)
                                           .textTheme
                                           .labelSmall
@@ -313,15 +316,23 @@ class WeatherForecastPage extends StatelessWidget {
                               crossAxisAlignment: CrossAxisAlignment.end,
                               children: [
                                 Text(
-                                  'Humidity: ${weather.humidity}%',
+                                  l10n.weatherHumidity(weather.humidity),
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                                 Text(
-                                  'Wind: ${_formatWindString(weather.wind, useMph: useMph)}',
+                                  l10n.weatherWind(
+                                    _formatWindString(
+                                      weather.wind,
+                                      useMph: useMph,
+                                    ),
+                                  ),
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                                 Text(
-                                  'Vis: ${weather.visibility} • Pres: ${weather.pressure}',
+                                  l10n.weatherVisPres(
+                                    weather.visibility,
+                                    weather.pressure,
+                                  ),
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ],
@@ -342,10 +353,8 @@ class WeatherForecastPage extends StatelessWidget {
                             ),
                             label: Text(
                               prefs.isSignedIn
-                                  ? (useFahrenheit ? '°F' : '°C') +
-                                        ' · ' +
-                                        (useMph ? 'mph' : 'km/h')
-                                  : 'Units (Sign in)',
+                                  ? '${useFahrenheit ? '°F' : '°C'} · ${useMph ? 'mph' : 'km/h'}'
+                                  : l10n.unitsSignIn,
                             ),
                           ),
                         ),
@@ -355,7 +364,7 @@ class WeatherForecastPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 16),
                 Text(
-                  'Hourly forecast',
+                  l10n.hourlyForecastHeading,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
@@ -363,9 +372,9 @@ class WeatherForecastPage extends StatelessWidget {
                 ),
                 const SizedBox(height: 8),
                 if (hourly.isEmpty)
-                  const Text(
-                    'Hourly forecast unavailable. The feed has no upcoming hours right now.',
-                    style: TextStyle(fontSize: 16),
+                  Text(
+                    l10n.hourlyForecastUnavailable,
+                    style: const TextStyle(fontSize: 16),
                   )
                 else
                   _HourlyAreaChart(
@@ -375,7 +384,7 @@ class WeatherForecastPage extends StatelessWidget {
                   ),
                 const SizedBox(height: 16),
                 Text(
-                  '7-day forecast',
+                  l10n.sevenDayForecastHeading,
                   style: Theme.of(context).textTheme.titleMedium?.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: 20,
@@ -492,10 +501,11 @@ void showWeatherWarningDetails(
   BuildContext context,
   Map<String, String> warning,
 ) {
+  final l10n = AppLocalizations.of(context)!;
   final palette = weatherWarningPalette(warning);
   final title = warning['title']?.trim().isNotEmpty == true
       ? warning['title']!.trim()
-      : 'Weather Alert';
+      : l10n.weatherAlertFallback;
   final type = (warning['type'] ?? '').trim().toUpperCase();
   final colourLevel = (warning['colourLevel'] ?? '').trim().toUpperCase();
   final badgeParts = <String>[
@@ -563,7 +573,11 @@ void showWeatherWarningDetails(
                 Padding(
                   padding: const EdgeInsets.only(bottom: 6),
                   child: Text(
-                    'Issued: ${issueSummary.isNotEmpty ? issueSummary : _formatWarningDateTime(issueUtc)}',
+                    l10n.issuedLabel(
+                      issueSummary.isNotEmpty
+                          ? issueSummary
+                          : _formatWarningDateTime(issueUtc),
+                    ),
                     style: const TextStyle(fontSize: 14),
                   ),
                 ),
@@ -571,7 +585,7 @@ void showWeatherWarningDetails(
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
                   child: Text(
-                    'In effect until: ${_formatWarningDateTime(expiryUtc)}',
+                    l10n.inEffectUntilLabel(_formatWarningDateTime(expiryUtc)),
                     style: const TextStyle(
                       fontSize: 14,
                       fontWeight: FontWeight.w600,
@@ -587,7 +601,7 @@ void showWeatherWarningDetails(
                 const SizedBox(height: 14),
               ],
               Text(
-                'Source: Environment and Climate Change Canada',
+                l10n.sourceEnvCanada,
                 style: TextStyle(fontSize: 12, color: Colors.grey.shade600),
               ),
               if (urlStr.isNotEmpty) ...[
@@ -603,7 +617,7 @@ void showWeatherWarningDetails(
                     );
                   },
                   icon: const Icon(Icons.open_in_new),
-                  label: const Text('View full Environment Canada details'),
+                  label: Text(l10n.viewFullEnvCanadaDetails),
                 ),
               ],
             ],
@@ -744,6 +758,7 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final scale = _textScale(context);
 
     final points = widget.hourly.map((hour) {
@@ -826,9 +841,9 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
                             ),
                           ),
                           const SizedBox(width: 5),
-                          const Text(
-                            'Temp',
-                            style: TextStyle(
+                          Text(
+                            l10n.tempLegend,
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFF092C4C),
@@ -851,9 +866,9 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
                             color: const Color(0xFFD97706),
                           ),
                           const SizedBox(width: 5),
-                          const Text(
-                            'Feels like',
-                            style: TextStyle(
+                          Text(
+                            l10n.feelsLikeLegend,
+                            style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
                               color: Color(0xFFB45309),
@@ -862,26 +877,26 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
                         ],
                       ),
                     ],
-                    if (hasAnySnow) ...const [
+                    if (hasAnySnow) ...[
                       _SnowLegendChip(
-                        label: 'Light snow',
+                        label: l10n.snowLight,
                         iconCount: 1,
-                        bgColor: Color(0xFFE1F5FE),
-                        borderColor: Color(0xFF29B6F6),
-                        textColor: Color(0xFF0277BD),
+                        bgColor: const Color(0xFFE1F5FE),
+                        borderColor: const Color(0xFF29B6F6),
+                        textColor: const Color(0xFF0277BD),
                       ),
                       _SnowLegendChip(
-                        label: 'Snow',
+                        label: l10n.snowModerate,
                         iconCount: 1,
-                        bgColor: Color(0xFFBBDEFB),
-                        borderColor: Color(0xFF1E88E5),
-                        textColor: Color(0xFF0D47A1),
+                        bgColor: const Color(0xFFBBDEFB),
+                        borderColor: const Color(0xFF1E88E5),
+                        textColor: const Color(0xFF0D47A1),
                       ),
                       _SnowLegendChip(
-                        label: 'Heavy snow',
+                        label: l10n.snowHeavy,
                         iconCount: 2,
-                        bgColor: Color(0xFF283593),
-                        borderColor: Color(0xFF1A237E),
+                        bgColor: const Color(0xFF283593),
+                        borderColor: const Color(0xFF1A237E),
                         textColor: Colors.white,
                       ),
                     ],
@@ -948,13 +963,13 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
                                             );
                                             final title =
                                                 span.warning['title'] ??
-                                                'Weather Alert';
+                                                l10n.weatherAlertFallback;
                                             final expiryUtc = DateTime.tryParse(
                                               span.warning['expiryUtc'] ?? '',
                                             );
                                             final untilLabel = expiryUtc == null
                                                 ? ''
-                                                : ' · until ${_formatLocalDateTime(expiryUtc)}';
+                                                : ' · ${l10n.untilDateTime(_formatLocalDateTime(expiryUtc))}';
 
                                             return Material(
                                               color: palette.bg,
@@ -993,7 +1008,7 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
                                                       const SizedBox(width: 6),
                                                       Expanded(
                                                         child: Text(
-                                                          '$title$untilLabel (Tap for details)',
+                                                          '$title$untilLabel (${l10n.tapForDetails})',
                                                           maxLines: 1,
                                                           overflow: TextOverflow
                                                               .ellipsis,
@@ -1036,7 +1051,7 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
                     child: Center(
                       child: _ChartScrollArrowButton(
                         icon: Icons.chevron_left,
-                        tooltip: 'Scroll left',
+                        tooltip: l10n.scrollLeft,
                         onPressed: () => _scrollBy(-slotWidth * 4),
                       ),
                     ),
@@ -1048,7 +1063,7 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
                     child: Center(
                       child: _ChartScrollArrowButton(
                         icon: Icons.chevron_right,
-                        tooltip: 'Scroll right',
+                        tooltip: l10n.scrollRight,
                         onPressed: () => _scrollBy(slotWidth * 4),
                       ),
                     ),
@@ -1636,6 +1651,7 @@ class _ForecastRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final highText = high.isEmpty ? '–' : high;
     final lowText = low.isEmpty ? '–' : low;
     final iconSize = 34 * _textScale(context).clamp(1.0, 1.6);
@@ -1675,7 +1691,7 @@ class _ForecastRow extends StatelessWidget {
                   runSpacing: 2,
                   children: [
                     Text(
-                      'High $highText',
+                      l10n.weatherHigh(highText),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -1683,7 +1699,7 @@ class _ForecastRow extends StatelessWidget {
                       ),
                     ),
                     Text(
-                      'Low $lowText',
+                      l10n.weatherLow(lowText),
                       style: const TextStyle(
                         fontSize: 20,
                         fontWeight: FontWeight.w800,
@@ -1710,13 +1726,14 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
       showDialog<void>(
         context: context,
         builder: (dialogContext) {
+          final l10n = AppLocalizations.of(dialogContext)!;
           return AlertDialog(
-            title: const Text('Sign in required'),
-            content: const Text('Please sign in to post a weather update.'),
+            title: Text(l10n.signInRequired),
+            content: Text(l10n.signInToPostWeather),
             actions: [
               TextButton(
                 onPressed: () => Navigator.pop(dialogContext),
-                child: const Text('Cancel'),
+                child: Text(l10n.cancel),
               ),
               FilledButton(
                 onPressed: () {
@@ -1726,7 +1743,7 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
                     MaterialPageRoute(builder: (_) => const LoginPage()),
                   );
                 },
-                child: const Text('Sign in'),
+                child: Text(l10n.signIn),
               ),
             ],
           );
@@ -1764,6 +1781,7 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context)!;
     final postsStream = Supabase.instance.client
         .from('forumposts')
         .stream(primaryKey: ['id'])
@@ -1778,7 +1796,7 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
           children: [
             Expanded(
               child: Text(
-                'Weather-related posts',
+                l10n.weatherRelatedPosts,
                 style: Theme.of(context).textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.bold,
                   fontSize: 20,
@@ -1788,7 +1806,7 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
             FilledButton.icon(
               onPressed: () => _openCreateWeatherPost(context),
               icon: const Icon(Icons.add, size: 18),
-              label: const Text('Post update'),
+              label: Text(l10n.postUpdate),
             ),
           ],
         ),
@@ -1801,7 +1819,7 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
                 child: Padding(
                   padding: const EdgeInsets.all(16),
                   child: Text(
-                    'Could not load weather posts: ${snapshot.error}',
+                    l10n.couldNotLoadWeatherPosts(snapshot.error.toString()),
                   ),
                 ),
               );
@@ -1816,12 +1834,10 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
 
             final posts = snapshot.data ?? const [];
             if (posts.isEmpty) {
-              return const Card(
+              return Card(
                 child: Padding(
-                  padding: EdgeInsets.all(16),
-                  child: Text(
-                    'No weather-related posts yet. Share local conditions with your neighbours.',
-                  ),
+                  padding: const EdgeInsets.all(16),
+                  child: Text(l10n.noWeatherPostsYet),
                 ),
               );
             }
@@ -1869,7 +1885,7 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
                             children: [
                               Expanded(
                                 child: Text(
-                                  'Posted ${_formatPosted(createdAt)}',
+                                  l10n.postedAtLabel(_formatPosted(createdAt)),
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
                               ),
@@ -1879,10 +1895,8 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
                                       Supabase.instance.client.auth.currentUser;
                                   if (user == null) {
                                     ScaffoldMessenger.of(context).showSnackBar(
-                                      const SnackBar(
-                                        content: Text(
-                                          'Please sign in to request help.',
-                                        ),
+                                      SnackBar(
+                                        content: Text(l10n.signInToRequestHelp),
                                       ),
                                     );
                                     return;
@@ -1905,7 +1919,7 @@ class _WeatherRelatedPostsSection extends StatelessWidget {
                                   Icons.volunteer_activism_outlined,
                                   size: 16,
                                 ),
-                                label: const Text('Request help'),
+                                label: Text(l10n.requestHelp),
                               ),
                             ],
                           ),
