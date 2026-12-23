@@ -35,7 +35,17 @@ jobs:
         run: flutter pub get
 
       - name: Build web release
-        run: flutter build web --release --base-href /neighbourcare/
+        env:
+          ALBERTA_511_PROXY_URL: ${{ secrets.ALBERTA_511_PROXY_URL }}
+          ALBERTA_511_WINTER_ROADS_PROXY_URL: ${{ secrets.ALBERTA_511_WINTER_ROADS_PROXY_URL }}
+          CARTO_BASEMAPS_API_KEY: ${{ secrets.CARTO_BASEMAPS_API_KEY }}
+          DINING_NEWS_SHEET_URL: ${{ secrets.DINING_NEWS_SHEET_URL }}
+        run: >
+          flutter build web --release --base-href /neighbourcare/
+          --dart-define=ALBERTA_511_PROXY_URL="$ALBERTA_511_PROXY_URL"
+          --dart-define=ALBERTA_511_WINTER_ROADS_PROXY_URL="$ALBERTA_511_WINTER_ROADS_PROXY_URL"
+          --dart-define=CARTO_BASEMAPS_API_KEY="$CARTO_BASEMAPS_API_KEY"
+          --dart-define=DINING_NEWS_SHEET_URL="$DINING_NEWS_SHEET_URL"
 
       - name: Configure Pages
         uses: actions/configure-pages@v5
