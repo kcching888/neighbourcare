@@ -3218,6 +3218,264 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'steady'**
   String get pressureSteady;
+
+  /// No description provided for @myCommunity.
+  ///
+  /// In en, this message translates to:
+  /// **'My community'**
+  String get myCommunity;
+
+  /// No description provided for @showingNearestTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Showing nearest to {name} first'**
+  String showingNearestTo(String name);
+
+  /// No description provided for @liveTrafficCameras.
+  ///
+  /// In en, this message translates to:
+  /// **'Live traffic cameras'**
+  String get liveTrafficCameras;
+
+  /// No description provided for @liveTrafficCamerasDesc.
+  ///
+  /// In en, this message translates to:
+  /// **'Current road-condition images from the City of Calgary. Tap any image to enlarge and swipe between cameras.'**
+  String get liveTrafficCamerasDesc;
+
+  /// No description provided for @cameraError.
+  ///
+  /// In en, this message translates to:
+  /// **'Camera error: {error}'**
+  String cameraError(String error);
+
+  /// No description provided for @noCameraImagesReturned.
+  ///
+  /// In en, this message translates to:
+  /// **'No camera images returned.'**
+  String get noCameraImagesReturned;
+
+  /// No description provided for @pinnedCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Pinned ({count})'**
+  String pinnedCount(String count);
+
+  /// No description provided for @allRoads.
+  ///
+  /// In en, this message translates to:
+  /// **'All roads'**
+  String get allRoads;
+
+  /// No description provided for @noCamerasMatchFilter.
+  ///
+  /// In en, this message translates to:
+  /// **'No cameras match this filter.'**
+  String get noCamerasMatchFilter;
+
+  /// No description provided for @trafficCameraFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic camera'**
+  String get trafficCameraFallback;
+
+  /// No description provided for @pinCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Pin camera'**
+  String get pinCamera;
+
+  /// No description provided for @unpinCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Unpin camera'**
+  String get unpinCamera;
+
+  /// No description provided for @previousCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous camera'**
+  String get previousCamera;
+
+  /// No description provided for @nextCamera.
+  ///
+  /// In en, this message translates to:
+  /// **'Next camera'**
+  String get nextCamera;
+
+  /// No description provided for @pinnedTrafficCamerasFeature.
+  ///
+  /// In en, this message translates to:
+  /// **'pinned traffic cameras'**
+  String get pinnedTrafficCamerasFeature;
+
+  /// No description provided for @trafficIncidentsCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic incidents ({count})'**
+  String trafficIncidentsCount(String count);
+
+  /// No description provided for @showLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Show'**
+  String get showLabel;
+
+  /// No description provided for @hideLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Hide'**
+  String get hideLabel;
+
+  /// No description provided for @roadConditions.
+  ///
+  /// In en, this message translates to:
+  /// **'Road conditions'**
+  String get roadConditions;
+
+  /// No description provided for @trafficIncidentCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic incident ({count})'**
+  String trafficIncidentCount(String count);
+
+  /// No description provided for @constructionDetourCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction / detour ({count})'**
+  String constructionDetourCount(String count);
+
+  /// No description provided for @trafficCameraCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Traffic camera ({count})'**
+  String trafficCameraCount(String count);
+
+  /// No description provided for @roadBare.
+  ///
+  /// In en, this message translates to:
+  /// **'Bare'**
+  String get roadBare;
+
+  /// No description provided for @roadPartlyCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly covered'**
+  String get roadPartlyCovered;
+
+  /// No description provided for @roadSnowCovered.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow covered'**
+  String get roadSnowCovered;
+
+  /// No description provided for @roadIcy.
+  ///
+  /// In en, this message translates to:
+  /// **'Icy'**
+  String get roadIcy;
+
+  /// No description provided for @roadClosed.
+  ///
+  /// In en, this message translates to:
+  /// **'Closed'**
+  String get roadClosed;
+
+  /// No description provided for @roadNotReported.
+  ///
+  /// In en, this message translates to:
+  /// **'Not reported'**
+  String get roadNotReported;
+
+  /// No description provided for @roadConditionsAddKeyHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Add ALBERTA_511_API_KEY in env.json to display 511 Alberta winter road conditions on the map.'**
+  String get roadConditionsAddKeyHint;
+
+  /// No description provided for @roadConditionsCorsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Road conditions unavailable here (511 Alberta blocks direct browser CORS requests on Web). Run on Windows/mobile or set ALBERTA_511_WINTER_ROADS_PROXY_URL in env.json.'**
+  String get roadConditionsCorsHint;
+
+  /// No description provided for @highwayRoadCondition.
+  ///
+  /// In en, this message translates to:
+  /// **'Highway road condition'**
+  String get highwayRoadCondition;
+
+  /// No description provided for @additionalPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Additional: {text}'**
+  String additionalPrefix(String text);
+
+  /// No description provided for @visibilityPrefix.
+  ///
+  /// In en, this message translates to:
+  /// **'Visibility: {text}'**
+  String visibilityPrefix(String text);
+
+  /// No description provided for @constructionDetourFallback.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction detour'**
+  String get constructionDetourFallback;
+
+  /// No description provided for @constructionAndDetoursCount.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction & detours ({count})'**
+  String constructionAndDetoursCount(String count);
+
+  /// No description provided for @constructionSubtitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Scheduled closures from the City of Calgary, updated twice daily.'**
+  String get constructionSubtitle;
+
+  /// No description provided for @constructionError.
+  ///
+  /// In en, this message translates to:
+  /// **'Construction error: {error}'**
+  String constructionError(String error);
+
+  /// No description provided for @noConstructionDetours.
+  ///
+  /// In en, this message translates to:
+  /// **'No construction detours listed right now.'**
+  String get noConstructionDetours;
+
+  /// No description provided for @startsDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Starts {date}'**
+  String startsDate(String date);
+
+  /// No description provided for @untilDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Until {date}'**
+  String untilDate(String date);
+
+  /// No description provided for @endDateNotListed.
+  ///
+  /// In en, this message translates to:
+  /// **'End date not listed'**
+  String get endDateNotListed;
+
+  /// No description provided for @quadrantCalgary.
+  ///
+  /// In en, this message translates to:
+  /// **'{quadrant} Calgary'**
+  String quadrantCalgary(String quadrant);
+
+  /// No description provided for @sourceUpdated.
+  ///
+  /// In en, this message translates to:
+  /// **'{source} · Updated {time}'**
+  String sourceUpdated(String source, String time);
 }
 
 class _AppLocalizationsDelegate

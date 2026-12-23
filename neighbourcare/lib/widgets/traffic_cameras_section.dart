@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:latlong2/latlong.dart';
 import 'package:provider/provider.dart';
 
+import '../l10n/app_localizations.dart';
 import '../services/community_service.dart';
 import '../services/traffic_camera_service.dart';
 import '../services/user_preferences_service.dart';
@@ -156,6 +157,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final prefs = context.watch<UserPreferencesService>();
     final pinnedIds = prefs.trafficPinnedCameraIds.toSet();
 
@@ -171,7 +173,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          'Live traffic cameras',
+          t.liveTrafficCameras,
           style: Theme.of(context).textTheme.titleMedium?.copyWith(
             fontWeight: FontWeight.bold,
             color: const Color(0xFF092C4C),
@@ -179,7 +181,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
         ),
         const SizedBox(height: 4),
         Text(
-          'Current road-condition images from the City of Calgary. Tap any image to enlarge and swipe between cameras.',
+          t.liveTrafficCamerasDesc,
           style: TextStyle(color: Colors.grey.shade700, fontSize: 13),
         ),
         const SizedBox(height: 10),
@@ -195,7 +197,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
 
             if (snapshot.hasError) {
               return SelectableText(
-                'Camera error: ${snapshot.error}',
+                t.cameraError(snapshot.error.toString()),
                 style: const TextStyle(color: Colors.red),
               );
             }
@@ -203,7 +205,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
             final allCameras = List<TrafficCamera>.of(snapshot.data ?? []);
 
             if (allCameras.isEmpty) {
-              return const Text('No camera images returned.');
+              return Text(t.noCameraImagesReturned);
             }
 
             if (widget.center != null) {
@@ -276,7 +278,9 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                             size: 16,
                             color: _pinnedOnly ? Colors.amber.shade800 : null,
                           ),
-                          label: Text('Pinned (${pinnedIds.length})'),
+                          label: Text(
+                            t.pinnedCount(pinnedIds.length.toString()),
+                          ),
                           selected: _pinnedOnly,
                           selectedColor: const Color(0xFFFFF0C2),
                           visualDensity: VisualDensity.compact,
@@ -284,7 +288,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                             if (!prefs.isSignedIn) {
                               promptSignInForPersonalization(
                                 context,
-                                featureName: 'pinned traffic cameras',
+                                featureName: t.pinnedTrafficCamerasFeature,
                               );
                               return;
                             }
@@ -295,10 +299,11 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                       ),
                       ..._quadrantFilters.map((quadrant) {
                         final count = quadrantCounts[quadrant] ?? 0;
+                        final label = quadrant == 'All' ? t.all : quadrant;
                         return Padding(
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
-                            label: Text('$quadrant ($count)'),
+                            label: Text('$label ($count)'),
                             selected:
                                 !_pinnedOnly && _selectedQuadrant == quadrant,
                             visualDensity: VisualDensity.compact,
@@ -332,7 +337,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                           padding: const EdgeInsets.only(right: 8),
                           child: ChoiceChip(
                             label: Text(
-                              'All roads (${quadrantCameras.length})',
+                              '${t.allRoads} (${quadrantCameras.length})',
                             ),
                             selected: effectiveSelectedRoad == 'All roads',
                             visualDensity: VisualDensity.compact,
@@ -364,9 +369,9 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                 ],
                 const SizedBox(height: 12),
                 if (filteredCameras.isEmpty)
-                  const Padding(
-                    padding: EdgeInsets.symmetric(vertical: 16),
-                    child: Text('No cameras match this filter.'),
+                  Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    child: Text(t.noCamerasMatchFilter),
                   )
                 else
                   SizedBox(
@@ -395,7 +400,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                                 final camera = filteredCameras[index];
                                 final km = _distanceFor(camera);
                                 final label = camera.name.isEmpty
-                                    ? 'Traffic camera'
+                                    ? t.trafficCameraFallback
                                     : camera.name;
                                 final title = km.isFinite
                                     ? '$label · ${km.toStringAsFixed(1)} km'
@@ -465,8 +470,8 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                                                     pinnedIds.contains(
                                                       camera.id,
                                                     )
-                                                    ? 'Unpin camera'
-                                                    : 'Pin camera',
+                                                    ? t.unpinCamera
+                                                    : t.pinCamera,
                                                 icon: Icon(
                                                   pinnedIds.contains(camera.id)
                                                       ? Icons.star
@@ -483,8 +488,8 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                                                   if (!prefs.isSignedIn) {
                                                     promptSignInForPersonalization(
                                                       context,
-                                                      featureName:
-                                                          'pinned traffic cameras',
+                                                      featureName: t
+                                                          .pinnedTrafficCamerasFeature,
                                                     );
                                                     return;
                                                   }
@@ -521,7 +526,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                           child: Center(
                             child: _ScrollArrowButton(
                               icon: Icons.chevron_left,
-                              tooltip: 'Scroll left',
+                              tooltip: t.scrollLeft,
                               onPressed: () => _scrollBy(-552),
                             ),
                           ),
@@ -533,7 +538,7 @@ class _TrafficCamerasSectionState extends State<TrafficCamerasSection> {
                           child: Center(
                             child: _ScrollArrowButton(
                               icon: Icons.chevron_right,
-                              tooltip: 'Scroll right',
+                              tooltip: t.scrollRight,
                               onPressed: () => _scrollBy(552),
                             ),
                           ),
@@ -596,13 +601,14 @@ class _CameraFullscreenViewerState extends State<_CameraFullscreenViewer> {
 
   @override
   Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context)!;
     final camera = widget.cameras[_currentIndex];
-    final label = camera.name.isEmpty ? 'Traffic camera' : camera.name;
+    final label = camera.name.isEmpty ? t.trafficCameraFallback : camera.name;
     final quadrant = widget.quadrantOf(camera);
     final km = widget.distanceFor(camera);
     final subtitleParts = <String>[
-      if (quadrant.isNotEmpty) '$quadrant Calgary',
-      if (km.isFinite) '${km.toStringAsFixed(1)} km away',
+      if (quadrant.isNotEmpty) t.quadrantCalgary(quadrant),
+      if (km.isFinite) t.distanceKmAway(km.toStringAsFixed(1)),
     ];
 
     return Dialog.fullscreen(
@@ -750,7 +756,7 @@ class _CameraFullscreenViewerState extends State<_CameraFullscreenViewer> {
                           color: Colors.white,
                           size: 34,
                         ),
-                        tooltip: 'Previous camera',
+                        tooltip: t.previousCamera,
                         onPressed: () => _goTo(_currentIndex - 1),
                       ),
                     ),
@@ -772,7 +778,7 @@ class _CameraFullscreenViewerState extends State<_CameraFullscreenViewer> {
                           color: Colors.white,
                           size: 34,
                         ),
-                        tooltip: 'Next camera',
+                        tooltip: t.nextCamera,
                         onPressed: () => _goTo(_currentIndex + 1),
                       ),
                     ),

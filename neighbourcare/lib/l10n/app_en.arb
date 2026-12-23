@@ -1914,5 +1914,96 @@
   "condLightDrizzle": "Light Drizzle",
   "pressureRising": "rising",
   "pressureFalling": "falling",
-  "pressureSteady": "steady"
+  "pressureSteady": "steady",
+  "myCommunity": "My community",
+  "showingNearestTo": "Showing nearest to {name} first",
+  "@showingNearestTo": {
+    "placeholders": { "name": { "type": "String" } }
+  },
+  "liveTrafficCameras": "Live traffic cameras",
+  "liveTrafficCamerasDesc": "Current road-condition images from the City of Calgary. Tap any image to enlarge and swipe between cameras.",
+  "cameraError": "Camera error: {error}",
+  "@cameraError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "noCameraImagesReturned": "No camera images returned.",
+  "pinnedCount": "Pinned ({count})",
+  "@pinnedCount": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+  "allRoads": "All roads",
+  "noCamerasMatchFilter": "No cameras match this filter.",
+  "trafficCameraFallback": "Traffic camera",
+  "pinCamera": "Pin camera",
+  "unpinCamera": "Unpin camera",
+  "previousCamera": "Previous camera",
+  "nextCamera": "Next camera",
+  "pinnedTrafficCamerasFeature": "pinned traffic cameras",
+  "trafficIncidentsCount": "Traffic incidents ({count})",
+  "@trafficIncidentsCount": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+  "showLabel": "Show",
+  "hideLabel": "Hide",
+  "roadConditions": "Road conditions",
+  "trafficIncidentCount": "Traffic incident ({count})",
+  "@trafficIncidentCount": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+  "constructionDetourCount": "Construction / detour ({count})",
+  "@constructionDetourCount": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+  "trafficCameraCount": "Traffic camera ({count})",
+  "@trafficCameraCount": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+  "roadBare": "Bare",
+  "roadPartlyCovered": "Partly covered",
+  "roadSnowCovered": "Snow covered",
+  "roadIcy": "Icy",
+  "roadClosed": "Closed",
+  "roadNotReported": "Not reported",
+  "roadConditionsAddKeyHint": "Add ALBERTA_511_API_KEY in env.json to display 511 Alberta winter road conditions on the map.",
+  "roadConditionsCorsHint": "Road conditions unavailable here (511 Alberta blocks direct browser CORS requests on Web). Run on Windows/mobile or set ALBERTA_511_WINTER_ROADS_PROXY_URL in env.json.",
+  "highwayRoadCondition": "Highway road condition",
+  "additionalPrefix": "Additional: {text}",
+  "@additionalPrefix": {
+    "placeholders": { "text": { "type": "String" } }
+  },
+  "visibilityPrefix": "Visibility: {text}",
+  "@visibilityPrefix": {
+    "placeholders": { "text": { "type": "String" } }
+  },
+  "constructionDetourFallback": "Construction detour",
+  "constructionAndDetoursCount": "Construction & detours ({count})",
+  "@constructionAndDetoursCount": {
+    "placeholders": { "count": { "type": "String" } }
+  },
+  "constructionSubtitle": "Scheduled closures from the City of Calgary, updated twice daily.",
+  "constructionError": "Construction error: {error}",
+  "@constructionError": {
+    "placeholders": { "error": { "type": "String" } }
+  },
+  "noConstructionDetours": "No construction detours listed right now.",
+  "startsDate": "Starts {date}",
+  "@startsDate": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "untilDate": "Until {date}",
+  "@untilDate": {
+    "placeholders": { "date": { "type": "String" } }
+  },
+  "endDateNotListed": "End date not listed",
+  "quadrantCalgary": "{quadrant} Calgary",
+  "@quadrantCalgary": {
+    "placeholders": { "quadrant": { "type": "String" } }
+  },
+  "sourceUpdated": "{source} · Updated {time}",
+  "@sourceUpdated": {
+    "placeholders": {
+      "source": { "type": "String" },
+      "time": { "type": "String" }
+    }
+  }
 }

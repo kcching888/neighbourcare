@@ -1847,4 +1847,168 @@ class AppLocalizationsFr extends AppLocalizations {
 
   @override
   String get pressureSteady => 'stable';
+
+  @override
+  String get myCommunity => 'Mon quartier';
+
+  @override
+  String showingNearestTo(String name) {
+    return 'Affichage des plus proches de $name en premier';
+  }
+
+  @override
+  String get liveTrafficCameras => 'Caméras de circulation en direct';
+
+  @override
+  String get liveTrafficCamerasDesc =>
+      'Images actuelles de l\'état des routes de la Ville de Calgary. Appuyez sur une image pour l\'agrandir et faire défiler.';
+
+  @override
+  String cameraError(String error) {
+    return 'Erreur caméra : $error';
+  }
+
+  @override
+  String get noCameraImagesReturned => 'Aucune image de caméra disponible.';
+
+  @override
+  String pinnedCount(String count) {
+    return 'Épinglées ($count)';
+  }
+
+  @override
+  String get allRoads => 'Toutes les routes';
+
+  @override
+  String get noCamerasMatchFilter => 'Aucune caméra ne correspond à ce filtre.';
+
+  @override
+  String get trafficCameraFallback => 'Caméra de circulation';
+
+  @override
+  String get pinCamera => 'Épingler la caméra';
+
+  @override
+  String get unpinCamera => 'Désépingler la caméra';
+
+  @override
+  String get previousCamera => 'Caméra précédente';
+
+  @override
+  String get nextCamera => 'Caméra suivante';
+
+  @override
+  String get pinnedTrafficCamerasFeature => 'caméras de circulation épinglées';
+
+  @override
+  String trafficIncidentsCount(String count) {
+    return 'Incidents de circulation ($count)';
+  }
+
+  @override
+  String get showLabel => 'Afficher';
+
+  @override
+  String get hideLabel => 'Masquer';
+
+  @override
+  String get roadConditions => 'État des routes';
+
+  @override
+  String trafficIncidentCount(String count) {
+    return 'Incident de circulation ($count)';
+  }
+
+  @override
+  String constructionDetourCount(String count) {
+    return 'Travaux / déviation ($count)';
+  }
+
+  @override
+  String trafficCameraCount(String count) {
+    return 'Caméra de circulation ($count)';
+  }
+
+  @override
+  String get roadBare => 'Dégagée';
+
+  @override
+  String get roadPartlyCovered => 'Partiellement couverte';
+
+  @override
+  String get roadSnowCovered => 'Enneigée';
+
+  @override
+  String get roadIcy => 'Glacée';
+
+  @override
+  String get roadClosed => 'Fermée';
+
+  @override
+  String get roadNotReported => 'Non signalé';
+
+  @override
+  String get roadConditionsAddKeyHint =>
+      'Ajoutez ALBERTA_511_API_KEY dans env.json pour afficher l\'état des routes de 511 Alberta sur la carte.';
+
+  @override
+  String get roadConditionsCorsHint =>
+      'État des routes indisponible ici (511 Alberta bloque les requêtes CORS sur le Web). Exécutez sur Windows/mobile ou configurez ALBERTA_511_WINTER_ROADS_PROXY_URL.';
+
+  @override
+  String get highwayRoadCondition => 'État de la route';
+
+  @override
+  String additionalPrefix(String text) {
+    return 'Supplémentaire : $text';
+  }
+
+  @override
+  String visibilityPrefix(String text) {
+    return 'Visibilité : $text';
+  }
+
+  @override
+  String get constructionDetourFallback => 'Déviation travaux';
+
+  @override
+  String constructionAndDetoursCount(String count) {
+    return 'Travaux et déviations ($count)';
+  }
+
+  @override
+  String get constructionSubtitle =>
+      'Fermetures prévues par la Ville de Calgary, mises à jour deux fois par jour.';
+
+  @override
+  String constructionError(String error) {
+    return 'Erreur travaux : $error';
+  }
+
+  @override
+  String get noConstructionDetours =>
+      'Aucune déviation de travaux actuellement.';
+
+  @override
+  String startsDate(String date) {
+    return 'Débute $date';
+  }
+
+  @override
+  String untilDate(String date) {
+    return 'Jusqu\'au $date';
+  }
+
+  @override
+  String get endDateNotListed => 'Date de fin non précisée';
+
+  @override
+  String quadrantCalgary(String quadrant) {
+    return '$quadrant Calgary';
+  }
+
+  @override
+  String sourceUpdated(String source, String time) {
+    return '$source · Mis à jour $time';
+  }
 }

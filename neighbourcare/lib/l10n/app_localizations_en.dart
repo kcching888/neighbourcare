@@ -1810,4 +1810,168 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get pressureSteady => 'steady';
+
+  @override
+  String get myCommunity => 'My community';
+
+  @override
+  String showingNearestTo(String name) {
+    return 'Showing nearest to $name first';
+  }
+
+  @override
+  String get liveTrafficCameras => 'Live traffic cameras';
+
+  @override
+  String get liveTrafficCamerasDesc =>
+      'Current road-condition images from the City of Calgary. Tap any image to enlarge and swipe between cameras.';
+
+  @override
+  String cameraError(String error) {
+    return 'Camera error: $error';
+  }
+
+  @override
+  String get noCameraImagesReturned => 'No camera images returned.';
+
+  @override
+  String pinnedCount(String count) {
+    return 'Pinned ($count)';
+  }
+
+  @override
+  String get allRoads => 'All roads';
+
+  @override
+  String get noCamerasMatchFilter => 'No cameras match this filter.';
+
+  @override
+  String get trafficCameraFallback => 'Traffic camera';
+
+  @override
+  String get pinCamera => 'Pin camera';
+
+  @override
+  String get unpinCamera => 'Unpin camera';
+
+  @override
+  String get previousCamera => 'Previous camera';
+
+  @override
+  String get nextCamera => 'Next camera';
+
+  @override
+  String get pinnedTrafficCamerasFeature => 'pinned traffic cameras';
+
+  @override
+  String trafficIncidentsCount(String count) {
+    return 'Traffic incidents ($count)';
+  }
+
+  @override
+  String get showLabel => 'Show';
+
+  @override
+  String get hideLabel => 'Hide';
+
+  @override
+  String get roadConditions => 'Road conditions';
+
+  @override
+  String trafficIncidentCount(String count) {
+    return 'Traffic incident ($count)';
+  }
+
+  @override
+  String constructionDetourCount(String count) {
+    return 'Construction / detour ($count)';
+  }
+
+  @override
+  String trafficCameraCount(String count) {
+    return 'Traffic camera ($count)';
+  }
+
+  @override
+  String get roadBare => 'Bare';
+
+  @override
+  String get roadPartlyCovered => 'Partly covered';
+
+  @override
+  String get roadSnowCovered => 'Snow covered';
+
+  @override
+  String get roadIcy => 'Icy';
+
+  @override
+  String get roadClosed => 'Closed';
+
+  @override
+  String get roadNotReported => 'Not reported';
+
+  @override
+  String get roadConditionsAddKeyHint =>
+      'Add ALBERTA_511_API_KEY in env.json to display 511 Alberta winter road conditions on the map.';
+
+  @override
+  String get roadConditionsCorsHint =>
+      'Road conditions unavailable here (511 Alberta blocks direct browser CORS requests on Web). Run on Windows/mobile or set ALBERTA_511_WINTER_ROADS_PROXY_URL in env.json.';
+
+  @override
+  String get highwayRoadCondition => 'Highway road condition';
+
+  @override
+  String additionalPrefix(String text) {
+    return 'Additional: $text';
+  }
+
+  @override
+  String visibilityPrefix(String text) {
+    return 'Visibility: $text';
+  }
+
+  @override
+  String get constructionDetourFallback => 'Construction detour';
+
+  @override
+  String constructionAndDetoursCount(String count) {
+    return 'Construction & detours ($count)';
+  }
+
+  @override
+  String get constructionSubtitle =>
+      'Scheduled closures from the City of Calgary, updated twice daily.';
+
+  @override
+  String constructionError(String error) {
+    return 'Construction error: $error';
+  }
+
+  @override
+  String get noConstructionDetours =>
+      'No construction detours listed right now.';
+
+  @override
+  String startsDate(String date) {
+    return 'Starts $date';
+  }
+
+  @override
+  String untilDate(String date) {
+    return 'Until $date';
+  }
+
+  @override
+  String get endDateNotListed => 'End date not listed';
+
+  @override
+  String quadrantCalgary(String quadrant) {
+    return '$quadrant Calgary';
+  }
+
+  @override
+  String sourceUpdated(String source, String time) {
+    return '$source · Updated $time';
+  }
 }

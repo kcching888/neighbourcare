@@ -1835,4 +1835,168 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get pressureSteady => 'estable';
+
+  @override
+  String get myCommunity => 'Mi comunidad';
+
+  @override
+  String showingNearestTo(String name) {
+    return 'Mostrando lo más cercano a $name primero';
+  }
+
+  @override
+  String get liveTrafficCameras => 'Cámaras de tráfico en vivo';
+
+  @override
+  String get liveTrafficCamerasDesc =>
+      'Imágenes actuales del estado de las vías de la Ciudad de Calgary. Toca cualquier imagen para ampliar y deslizar entre cámaras.';
+
+  @override
+  String cameraError(String error) {
+    return 'Error de cámara: $error';
+  }
+
+  @override
+  String get noCameraImagesReturned => 'No se encontraron imágenes de cámaras.';
+
+  @override
+  String pinnedCount(String count) {
+    return 'Fijadas ($count)';
+  }
+
+  @override
+  String get allRoads => 'Todas las vías';
+
+  @override
+  String get noCamerasMatchFilter => 'Ninguna cámara coincide con este filtro.';
+
+  @override
+  String get trafficCameraFallback => 'Cámara de tráfico';
+
+  @override
+  String get pinCamera => 'Fijar cámara';
+
+  @override
+  String get unpinCamera => 'Desfijar cámara';
+
+  @override
+  String get previousCamera => 'Cámara anterior';
+
+  @override
+  String get nextCamera => 'Siguiente cámara';
+
+  @override
+  String get pinnedTrafficCamerasFeature => 'cámaras de tráfico fijadas';
+
+  @override
+  String trafficIncidentsCount(String count) {
+    return 'Incidentes de tráfico ($count)';
+  }
+
+  @override
+  String get showLabel => 'Mostrar';
+
+  @override
+  String get hideLabel => 'Ocultar';
+
+  @override
+  String get roadConditions => 'Estado de las vías';
+
+  @override
+  String trafficIncidentCount(String count) {
+    return 'Incidente de tráfico ($count)';
+  }
+
+  @override
+  String constructionDetourCount(String count) {
+    return 'Obra / desvío ($count)';
+  }
+
+  @override
+  String trafficCameraCount(String count) {
+    return 'Cámara de tráfico ($count)';
+  }
+
+  @override
+  String get roadBare => 'Despejada';
+
+  @override
+  String get roadPartlyCovered => 'Parcialmente cubierta';
+
+  @override
+  String get roadSnowCovered => 'Cubierta de nieve';
+
+  @override
+  String get roadIcy => 'Con hielo';
+
+  @override
+  String get roadClosed => 'Cerrada';
+
+  @override
+  String get roadNotReported => 'Sin reporte';
+
+  @override
+  String get roadConditionsAddKeyHint =>
+      'Agrega ALBERTA_511_API_KEY en env.json para mostrar el estado de las vías de 511 Alberta en el mapa.';
+
+  @override
+  String get roadConditionsCorsHint =>
+      'Estado de las vías no disponible aquí (511 Alberta bloquea solicitudes CORS en la web). Usa Windows/móvil o configura ALBERTA_511_WINTER_ROADS_PROXY_URL en env.json.';
+
+  @override
+  String get highwayRoadCondition => 'Estado de carretera';
+
+  @override
+  String additionalPrefix(String text) {
+    return 'Adicional: $text';
+  }
+
+  @override
+  String visibilityPrefix(String text) {
+    return 'Visibilidad: $text';
+  }
+
+  @override
+  String get constructionDetourFallback => 'Desvío por obra';
+
+  @override
+  String constructionAndDetoursCount(String count) {
+    return 'Obras y desvíos ($count)';
+  }
+
+  @override
+  String get constructionSubtitle =>
+      'Cierres programados de la Ciudad de Calgary, actualizados dos veces al día.';
+
+  @override
+  String constructionError(String error) {
+    return 'Error de obras: $error';
+  }
+
+  @override
+  String get noConstructionDetours =>
+      'No hay desvíos por obra en este momento.';
+
+  @override
+  String startsDate(String date) {
+    return 'Inicia $date';
+  }
+
+  @override
+  String untilDate(String date) {
+    return 'Hasta $date';
+  }
+
+  @override
+  String get endDateNotListed => 'Fecha de fin no indicada';
+
+  @override
+  String quadrantCalgary(String quadrant) {
+    return '$quadrant Calgary';
+  }
+
+  @override
+  String sourceUpdated(String source, String time) {
+    return '$source · Actualizado $time';
+  }
 }

@@ -1689,7 +1689,7 @@ class AppLocalizationsZh extends AppLocalizations {
   String get condPartlyCloudy => '局部多云';
 
   @override
-  String get condMostlyCloudy => '大部多云';
+  String get condMostlyCloudy => '多云';
 
   @override
   String get condCloudy => '多云';
@@ -1765,6 +1765,167 @@ class AppLocalizationsZh extends AppLocalizations {
 
   @override
   String get pressureSteady => '稳定';
+
+  @override
+  String get myCommunity => '我的社区';
+
+  @override
+  String showingNearestTo(String name) {
+    return '优先显示距离 $name 最近的记录';
+  }
+
+  @override
+  String get liveTrafficCameras => '实时交通摄像头';
+
+  @override
+  String get liveTrafficCamerasDesc => '来自卡尔加里市的实时路况画面。点击任意图片可放大并左右滑动切换。';
+
+  @override
+  String cameraError(String error) {
+    return '摄像头错误：$error';
+  }
+
+  @override
+  String get noCameraImagesReturned => '暂无摄像头画面。';
+
+  @override
+  String pinnedCount(String count) {
+    return '已置顶 ($count)';
+  }
+
+  @override
+  String get allRoads => '所有道路';
+
+  @override
+  String get noCamerasMatchFilter => '没有符合此筛选条件的摄像头。';
+
+  @override
+  String get trafficCameraFallback => '交通摄像头';
+
+  @override
+  String get pinCamera => '置顶摄像头';
+
+  @override
+  String get unpinCamera => '取消置顶';
+
+  @override
+  String get previousCamera => '上一个摄像头';
+
+  @override
+  String get nextCamera => '下一个摄像头';
+
+  @override
+  String get pinnedTrafficCamerasFeature => '置顶交通摄像头';
+
+  @override
+  String trafficIncidentsCount(String count) {
+    return '交通事件 ($count)';
+  }
+
+  @override
+  String get showLabel => '展开';
+
+  @override
+  String get hideLabel => '收起';
+
+  @override
+  String get roadConditions => '路况';
+
+  @override
+  String trafficIncidentCount(String count) {
+    return '交通事件 ($count)';
+  }
+
+  @override
+  String constructionDetourCount(String count) {
+    return '施工 / 绕行 ($count)';
+  }
+
+  @override
+  String trafficCameraCount(String count) {
+    return '交通摄像头 ($count)';
+  }
+
+  @override
+  String get roadBare => '路面裸露';
+
+  @override
+  String get roadPartlyCovered => '部分积雪';
+
+  @override
+  String get roadSnowCovered => '积雪覆盖';
+
+  @override
+  String get roadIcy => '结冰';
+
+  @override
+  String get roadClosed => '封路';
+
+  @override
+  String get roadNotReported => '暂无报告';
+
+  @override
+  String get roadConditionsAddKeyHint =>
+      '请在 env.json 中添加 ALBERTA_511_API_KEY 以在地图上显示 511 Alberta 冬季路况。';
+
+  @override
+  String get roadConditionsCorsHint =>
+      '当前无法获取路况（511 Alberta 限制网页端直接 CORS 请求）。请在桌面/移动端运行或配置 ALBERTA_511_WINTER_ROADS_PROXY_URL。';
+
+  @override
+  String get highwayRoadCondition => '高速路况';
+
+  @override
+  String additionalPrefix(String text) {
+    return '补充：$text';
+  }
+
+  @override
+  String visibilityPrefix(String text) {
+    return '能见度：$text';
+  }
+
+  @override
+  String get constructionDetourFallback => '施工绕行';
+
+  @override
+  String constructionAndDetoursCount(String count) {
+    return '施工与绕行 ($count)';
+  }
+
+  @override
+  String get constructionSubtitle => '卡尔加里市计划性封路信息，每日更新两次。';
+
+  @override
+  String constructionError(String error) {
+    return '施工信息错误：$error';
+  }
+
+  @override
+  String get noConstructionDetours => '当前没有施工绕行信息。';
+
+  @override
+  String startsDate(String date) {
+    return '开始于 $date';
+  }
+
+  @override
+  String untilDate(String date) {
+    return '截至 $date';
+  }
+
+  @override
+  String get endDateNotListed => '未注明结束日期';
+
+  @override
+  String quadrantCalgary(String quadrant) {
+    return '卡尔加里 $quadrant';
+  }
+
+  @override
+  String sourceUpdated(String source, String time) {
+    return '$source · 更新于 $time';
+  }
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3452,7 +3613,7 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String get condPartlyCloudy => '局部多雲';
 
   @override
-  String get condMostlyCloudy => '大部多雲';
+  String get condMostlyCloudy => '多雲';
 
   @override
   String get condCloudy => '多雲';
@@ -3528,4 +3689,165 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
 
   @override
   String get pressureSteady => '穩定';
+
+  @override
+  String get myCommunity => '我的社區';
+
+  @override
+  String showingNearestTo(String name) {
+    return '優先顯示距離 $name 最近的記錄';
+  }
+
+  @override
+  String get liveTrafficCameras => '即時交通攝影機';
+
+  @override
+  String get liveTrafficCamerasDesc => '來自卡加利市的即時路況畫面。點擊任意圖片可放大並左右滑動切換。';
+
+  @override
+  String cameraError(String error) {
+    return '攝影機錯誤：$error';
+  }
+
+  @override
+  String get noCameraImagesReturned => '暫無攝影機畫面。';
+
+  @override
+  String pinnedCount(String count) {
+    return '已置頂 ($count)';
+  }
+
+  @override
+  String get allRoads => '所有道路';
+
+  @override
+  String get noCamerasMatchFilter => '沒有符合此篩選條件的攝影機。';
+
+  @override
+  String get trafficCameraFallback => '交通攝影機';
+
+  @override
+  String get pinCamera => '置頂攝影機';
+
+  @override
+  String get unpinCamera => '取消置頂';
+
+  @override
+  String get previousCamera => '上一個攝影機';
+
+  @override
+  String get nextCamera => '下一個攝影機';
+
+  @override
+  String get pinnedTrafficCamerasFeature => '置頂交通攝影機';
+
+  @override
+  String trafficIncidentsCount(String count) {
+    return '交通事件 ($count)';
+  }
+
+  @override
+  String get showLabel => '展開';
+
+  @override
+  String get hideLabel => '收起';
+
+  @override
+  String get roadConditions => '路況';
+
+  @override
+  String trafficIncidentCount(String count) {
+    return '交通事件 ($count)';
+  }
+
+  @override
+  String constructionDetourCount(String count) {
+    return '施工 / 繞行 ($count)';
+  }
+
+  @override
+  String trafficCameraCount(String count) {
+    return '交通攝影機 ($count)';
+  }
+
+  @override
+  String get roadBare => '路面乾燥';
+
+  @override
+  String get roadPartlyCovered => '部分積雪';
+
+  @override
+  String get roadSnowCovered => '積雪覆蓋';
+
+  @override
+  String get roadIcy => '結冰';
+
+  @override
+  String get roadClosed => '封路';
+
+  @override
+  String get roadNotReported => '暫無報告';
+
+  @override
+  String get roadConditionsAddKeyHint =>
+      '請在 env.json 中加入 ALBERTA_511_API_KEY 以在地圖上顯示 511 Alberta 冬季路況。';
+
+  @override
+  String get roadConditionsCorsHint =>
+      '目前無法取得路況（511 Alberta 限制網頁端直接 CORS 請求）。請在桌面/行動端執行或設定 ALBERTA_511_WINTER_ROADS_PROXY_URL。';
+
+  @override
+  String get highwayRoadCondition => '公路路況';
+
+  @override
+  String additionalPrefix(String text) {
+    return '補充：$text';
+  }
+
+  @override
+  String visibilityPrefix(String text) {
+    return '能見度：$text';
+  }
+
+  @override
+  String get constructionDetourFallback => '施工繞行';
+
+  @override
+  String constructionAndDetoursCount(String count) {
+    return '施工與繞行 ($count)';
+  }
+
+  @override
+  String get constructionSubtitle => '卡加利市計劃性封路資訊，每日更新兩次。';
+
+  @override
+  String constructionError(String error) {
+    return '施工資訊錯誤：$error';
+  }
+
+  @override
+  String get noConstructionDetours => '目前沒有施工繞行資訊。';
+
+  @override
+  String startsDate(String date) {
+    return '開始於 $date';
+  }
+
+  @override
+  String untilDate(String date) {
+    return '截至 $date';
+  }
+
+  @override
+  String get endDateNotListed => '未註明結束日期';
+
+  @override
+  String quadrantCalgary(String quadrant) {
+    return '卡加利 $quadrant';
+  }
+
+  @override
+  String sourceUpdated(String source, String time) {
+    return '$source · 更新於 $time';
+  }
 }

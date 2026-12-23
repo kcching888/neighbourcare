@@ -1818,4 +1818,167 @@ class AppLocalizationsPa extends AppLocalizations {
 
   @override
   String get pressureSteady => 'ਸਥਿਰ';
+
+  @override
+  String get myCommunity => 'ਮੇਰਾ ਭਾਈਚਾਰਾ';
+
+  @override
+  String showingNearestTo(String name) {
+    return '$name ਦੇ ਸਭ ਤੋਂ ਨੇੜਲੇ ਪਹਿਲਾਂ ਦਿਖਾ ਰਿਹਾ ਹੈ';
+  }
+
+  @override
+  String get liveTrafficCameras => 'ਲਾਈਵ ਟ੍ਰੈਫਿਕ ਕੈਮਰੇ';
+
+  @override
+  String get liveTrafficCamerasDesc =>
+      'ਕੈਲਗਰੀ ਸ਼ਹਿਰ ਤੋਂ ਸੜਕ ਦੀ ਮੌਜੂਦਾ ਸਥਿਤੀ ਦੀਆਂ ਤਸਵੀਰਾਂ। ਵੱਡਾ ਕਰਨ ਅਤੇ ਸਵਾਈਪ ਕਰਨ ਲਈ ਕਿਸੇ ਵੀ ਤਸਵੀਰ \'ਤੇ ਟੈਪ ਕਰੋ।';
+
+  @override
+  String cameraError(String error) {
+    return 'ਕੈਮਰਾ ਗਲਤੀ: $error';
+  }
+
+  @override
+  String get noCameraImagesReturned => 'ਕੋਈ ਕੈਮਰਾ ਤਸਵੀਰ ਨਹੀਂ ਮਿਲੀ।';
+
+  @override
+  String pinnedCount(String count) {
+    return 'ਪਿੰਨ ਕੀਤੇ ($count)';
+  }
+
+  @override
+  String get allRoads => 'ਸਾਰੀਆਂ ਸੜਕਾਂ';
+
+  @override
+  String get noCamerasMatchFilter => 'ਇਸ ਫਿਲਟਰ ਨਾਲ ਕੋਈ ਕੈਮਰਾ ਮੇਲ ਨਹੀਂ ਖਾਂਦਾ।';
+
+  @override
+  String get trafficCameraFallback => 'ਟ੍ਰੈਫਿਕ ਕੈਮਰਾ';
+
+  @override
+  String get pinCamera => 'ਕੈਮਰਾ ਪਿੰਨ ਕਰੋ';
+
+  @override
+  String get unpinCamera => 'ਕੈਮਰਾ ਅਨਪਿੰਨ ਕਰੋ';
+
+  @override
+  String get previousCamera => 'ਪਿਛਲਾ ਕੈਮਰਾ';
+
+  @override
+  String get nextCamera => 'ਅਗਲਾ ਕੈਮਰਾ';
+
+  @override
+  String get pinnedTrafficCamerasFeature => 'ਪਿੰਨ ਕੀਤੇ ਟ੍ਰੈਫਿਕ ਕੈਮਰੇ';
+
+  @override
+  String trafficIncidentsCount(String count) {
+    return 'ਟ੍ਰੈਫਿਕ ਘਟਨਾਵਾਂ ($count)';
+  }
+
+  @override
+  String get showLabel => 'ਦਿਖਾਓ';
+
+  @override
+  String get hideLabel => 'ਛੁਪਾਓ';
+
+  @override
+  String get roadConditions => 'ਸੜਕਾਂ ਦੀ ਸਥਿਤੀ';
+
+  @override
+  String trafficIncidentCount(String count) {
+    return 'ਟ੍ਰੈਫਿਕ ਘਟਨਾ ($count)';
+  }
+
+  @override
+  String constructionDetourCount(String count) {
+    return 'ਨਿਰਮਾਣ / ਮੋੜ ($count)';
+  }
+
+  @override
+  String trafficCameraCount(String count) {
+    return 'ਟ੍ਰੈਫਿਕ ਕੈਮਰਾ ($count)';
+  }
+
+  @override
+  String get roadBare => 'ਸਾਫ਼';
+
+  @override
+  String get roadPartlyCovered => 'ਅੰਸ਼ਕ ਢਕੀ';
+
+  @override
+  String get roadSnowCovered => 'ਬਰਫ਼ ਨਾਲ ਢਕੀ';
+
+  @override
+  String get roadIcy => 'ਬਰਫ਼ੀਲੀ';
+
+  @override
+  String get roadClosed => 'ਬੰਦ';
+
+  @override
+  String get roadNotReported => 'ਰਿਪੋਰਟ ਨਹੀਂ';
+
+  @override
+  String get roadConditionsAddKeyHint =>
+      'ਨਕਸ਼ੇ \'ਤੇ 511 ਅਲਬਰਟਾ ਸੜਕਾਂ ਦੀ ਸਥਿਤੀ ਦਿਖਾਉਣ ਲਈ env.json ਵਿੱਚ ALBERTA_511_API_KEY ਸ਼ਾਮਲ ਕਰੋ।';
+
+  @override
+  String get roadConditionsCorsHint =>
+      'ਇੱਥੇ ਸੜਕ ਦੀ ਸਥਿਤੀ ਉਪਲਬਧ ਨਹੀਂ ਹੈ (511 ਅਲਬਰਟਾ ਵੈੱਬ CORS ਬੇਨਤੀਆਂ ਨੂੰ ਰੋਕਦਾ ਹੈ)।';
+
+  @override
+  String get highwayRoadCondition => 'ਹਾਈਵੇਅ ਸੜਕ ਦੀ ਸਥਿਤੀ';
+
+  @override
+  String additionalPrefix(String text) {
+    return 'ਵਾਧੂ: $text';
+  }
+
+  @override
+  String visibilityPrefix(String text) {
+    return 'ਦਿੱਖ: $text';
+  }
+
+  @override
+  String get constructionDetourFallback => 'ਨਿਰਮਾਣ ਮੋੜ';
+
+  @override
+  String constructionAndDetoursCount(String count) {
+    return 'ਨਿਰਮਾਣ ਅਤੇ ਮੋੜ ($count)';
+  }
+
+  @override
+  String get constructionSubtitle =>
+      'ਕੈਲਗਰੀ ਸ਼ਹਿਰ ਤੋਂ ਨਿਰਧਾਰਤ ਬੰਦ, ਦਿਨ ਵਿੱਚ ਦੋ ਵਾਰ ਅੱਪਡੇਟ।';
+
+  @override
+  String constructionError(String error) {
+    return 'ਨਿਰਮਾਣ ਗਲਤੀ: $error';
+  }
+
+  @override
+  String get noConstructionDetours => 'ਇਸ ਸਮੇਂ ਕੋਈ ਨਿਰਮਾਣ ਮੋੜ ਨਹੀਂ ਹੈ।';
+
+  @override
+  String startsDate(String date) {
+    return '$date ਤੋਂ ਸ਼ੁਰੂ';
+  }
+
+  @override
+  String untilDate(String date) {
+    return '$date ਤੱਕ';
+  }
+
+  @override
+  String get endDateNotListed => 'ਅੰਤਮ ਮਿਤੀ ਸੂਚੀਬੱਧ ਨਹੀਂ';
+
+  @override
+  String quadrantCalgary(String quadrant) {
+    return '$quadrant ਕੈਲਗਰੀ';
+  }
+
+  @override
+  String sourceUpdated(String source, String time) {
+    return '$source · ਅੱਪਡੇਟ $time';
+  }
 }
