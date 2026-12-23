@@ -131,9 +131,27 @@ function refreshDiningNews() {
 }
 
 /**
- * Web App endpoint returning cached dining news as JSON.
+ * Web App endpoint routed by `?feed=dining` vs `?feed=jobs`.
+ *
+ * IMPORTANT: Because Apps Script only allows one `doGet(e)` per project, keep
+ * only this single `doGet(e)` when both dining news and jobs live in the same
+ * spreadsheet project. Rename your jobs script's `doGet` to `handleJobsGet_(e)`
+ * (or adjust `JOBS_SHEET_NAME` below to match your jobs tab name).
  */
-function doGet() {
+function doGet(e) {
+  const feed = (e && e.parameter && e.parameter.feed || '').toLowerCase();
+
+  if (feed === 'jobs') {
+    if (typeof handleJobsGet_ === 'function') {
+      return handleJobsGet_(e);
+    }
+    return jsonResponse_([]);
+  }
+
+  return getDiningNewsJson_();
+}
+
+function getDiningNewsJson_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const sheet = ss.getSheetByName(SHEET_NAME);
   if (!sheet) {

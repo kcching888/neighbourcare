@@ -42,7 +42,9 @@ class JobListService {
       'https://script.google.com/macros/s/AKfycbxv1SqmOjiATjXrXCbWWuhKJ8UMfilrkgo7pWOwEGRVpSI01OTHATcnGAhBFCstog-d/exec';
 
   Future<List<JobItem>> fetchCachedJobs({bool forceRefresh = false}) async {
-    final String requestUrl = forceRefresh ? '$_webAppUrl?action=refresh' : _webAppUrl;
+    final String requestUrl = forceRefresh
+        ? '$_webAppUrl?feed=jobs&action=refresh'
+        : '$_webAppUrl?feed=jobs';
 
     try {
       // Use Client to handle redirects properly
@@ -53,19 +55,22 @@ class JobListService {
 
       final streamedResponse = await client.send(request);
       final response = await http.Response.fromStream(streamedResponse);
-/*
-      if (kDebugMode) {
-        print('Response Status: ${response.statusCode}');
-        print('Response Body: ${response.body}');
-      }
-*/
+
       if (response.statusCode == 200) {
         if (response.body.isEmpty || response.body.trim() == '[]') {
           return [];
         }
 
-        final List<dynamic> jsonList = json.decode(response.body);
-        return jsonList.map((item) => JobItem.fromJson(item)).toList();
+        final decoded = json.decode(response.body);
+        if (decoded is! List) return [];
+
+        return decoded
+            .whereType<Map<String, dynamic>>()
+            // Guard against misrouted dining news RSS rows.
+            .where((item) => !item.containsKey('publishedAt'))
+            .map((item) => JobItem.fromJson(item))
+            .where((job) => job.title.isNotEmpty)
+            .toList();
       } else {
         throw Exception('Server returned status code: ${response.statusCode}');
       }

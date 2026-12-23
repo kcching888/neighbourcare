@@ -65,8 +65,14 @@ class DiningNewsService {
 
   Future<List<DiningNewsItem>> _fetchFromSheet(String url) async {
     try {
+      final parsed = Uri.parse(url);
+      final requestUri = parsed.host.contains('script.google.com')
+          ? parsed.replace(
+              queryParameters: {...parsed.queryParameters, 'feed': 'dining'},
+            )
+          : parsed;
       final response = await http
-          .get(Uri.parse(url))
+          .get(requestUri)
           .timeout(const Duration(seconds: 12));
 
       if (response.statusCode != 200) {
