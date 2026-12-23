@@ -1660,4 +1660,154 @@ class AppLocalizationsEn extends AppLocalizations {
   String providerSummary(String category, String rating, String count) {
     return '$category · $rating ★ ($count reviews)';
   }
+
+  @override
+  String get dayToday => 'Today';
+
+  @override
+  String get dayTonight => 'Tonight';
+
+  @override
+  String get dayTomorrow => 'Tomorrow';
+
+  @override
+  String get weekdayMon => 'Monday';
+
+  @override
+  String get weekdayTue => 'Tuesday';
+
+  @override
+  String get weekdayWed => 'Wednesday';
+
+  @override
+  String get weekdayThu => 'Thursday';
+
+  @override
+  String get weekdayFri => 'Friday';
+
+  @override
+  String get weekdaySat => 'Saturday';
+
+  @override
+  String get weekdaySun => 'Sunday';
+
+  @override
+  String get weekdayMonShort => 'Mon';
+
+  @override
+  String get weekdayTueShort => 'Tue';
+
+  @override
+  String get weekdayWedShort => 'Wed';
+
+  @override
+  String get weekdayThuShort => 'Thu';
+
+  @override
+  String get weekdayFriShort => 'Fri';
+
+  @override
+  String get weekdaySatShort => 'Sat';
+
+  @override
+  String get weekdaySunShort => 'Sun';
+
+  @override
+  String get condClear => 'Clear';
+
+  @override
+  String get condSunny => 'Sunny';
+
+  @override
+  String get condMainlySunny => 'Mainly Sunny';
+
+  @override
+  String get condMostlySunny => 'Mostly Sunny';
+
+  @override
+  String get condMainlyClear => 'Mainly Clear';
+
+  @override
+  String get condMostlyClear => 'Mostly Clear';
+
+  @override
+  String get condPartlyCloudy => 'Partly Cloudy';
+
+  @override
+  String get condMostlyCloudy => 'Mostly Cloudy';
+
+  @override
+  String get condCloudy => 'Cloudy';
+
+  @override
+  String get condOvercast => 'Overcast';
+
+  @override
+  String get condFog => 'Fog';
+
+  @override
+  String get condMist => 'Mist';
+
+  @override
+  String get condHaze => 'Haze';
+
+  @override
+  String get condSmoke => 'Smoke';
+
+  @override
+  String get condLightRain => 'Light Rain';
+
+  @override
+  String get condRain => 'Rain';
+
+  @override
+  String get condHeavyRain => 'Heavy Rain';
+
+  @override
+  String get condShowers => 'Showers';
+
+  @override
+  String get condLightSnow => 'Light Snow';
+
+  @override
+  String get condSnow => 'Snow';
+
+  @override
+  String get condHeavySnow => 'Heavy Snow';
+
+  @override
+  String get condFlurries => 'Flurries';
+
+  @override
+  String get condLightFlurries => 'Light Flurries';
+
+  @override
+  String get condFreezingRain => 'Freezing Rain';
+
+  @override
+  String get condSleet => 'Sleet';
+
+  @override
+  String get condThunderstorm => 'Thunderstorm';
+
+  @override
+  String get condWindy => 'Windy';
+
+  @override
+  String get condBlowingSnow => 'Blowing Snow';
+
+  @override
+  String get condDrizzle => 'Drizzle';
+
+  @override
+  String get condLightDrizzle => 'Light Drizzle';
+
+  @override
+  String get pressureRising => 'rising';
+
+  @override
+  String get pressureFalling => 'falling';
+
+  @override
+  String get pressureSteady => 'steady';
 }

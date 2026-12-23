@@ -2918,6 +2918,306 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{category} · {rating} ★ ({count} reviews)'**
   String providerSummary(String category, String rating, String count);
+
+  /// No description provided for @dayToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Today'**
+  String get dayToday;
+
+  /// No description provided for @dayTonight.
+  ///
+  /// In en, this message translates to:
+  /// **'Tonight'**
+  String get dayTonight;
+
+  /// No description provided for @dayTomorrow.
+  ///
+  /// In en, this message translates to:
+  /// **'Tomorrow'**
+  String get dayTomorrow;
+
+  /// No description provided for @weekdayMon.
+  ///
+  /// In en, this message translates to:
+  /// **'Monday'**
+  String get weekdayMon;
+
+  /// No description provided for @weekdayTue.
+  ///
+  /// In en, this message translates to:
+  /// **'Tuesday'**
+  String get weekdayTue;
+
+  /// No description provided for @weekdayWed.
+  ///
+  /// In en, this message translates to:
+  /// **'Wednesday'**
+  String get weekdayWed;
+
+  /// No description provided for @weekdayThu.
+  ///
+  /// In en, this message translates to:
+  /// **'Thursday'**
+  String get weekdayThu;
+
+  /// No description provided for @weekdayFri.
+  ///
+  /// In en, this message translates to:
+  /// **'Friday'**
+  String get weekdayFri;
+
+  /// No description provided for @weekdaySat.
+  ///
+  /// In en, this message translates to:
+  /// **'Saturday'**
+  String get weekdaySat;
+
+  /// No description provided for @weekdaySun.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunday'**
+  String get weekdaySun;
+
+  /// No description provided for @weekdayMonShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Mon'**
+  String get weekdayMonShort;
+
+  /// No description provided for @weekdayTueShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Tue'**
+  String get weekdayTueShort;
+
+  /// No description provided for @weekdayWedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Wed'**
+  String get weekdayWedShort;
+
+  /// No description provided for @weekdayThuShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Thu'**
+  String get weekdayThuShort;
+
+  /// No description provided for @weekdayFriShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Fri'**
+  String get weekdayFriShort;
+
+  /// No description provided for @weekdaySatShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sat'**
+  String get weekdaySatShort;
+
+  /// No description provided for @weekdaySunShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Sun'**
+  String get weekdaySunShort;
+
+  /// No description provided for @condClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get condClear;
+
+  /// No description provided for @condSunny.
+  ///
+  /// In en, this message translates to:
+  /// **'Sunny'**
+  String get condSunny;
+
+  /// No description provided for @condMainlySunny.
+  ///
+  /// In en, this message translates to:
+  /// **'Mainly Sunny'**
+  String get condMainlySunny;
+
+  /// No description provided for @condMostlySunny.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly Sunny'**
+  String get condMostlySunny;
+
+  /// No description provided for @condMainlyClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Mainly Clear'**
+  String get condMainlyClear;
+
+  /// No description provided for @condMostlyClear.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly Clear'**
+  String get condMostlyClear;
+
+  /// No description provided for @condPartlyCloudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Partly Cloudy'**
+  String get condPartlyCloudy;
+
+  /// No description provided for @condMostlyCloudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Mostly Cloudy'**
+  String get condMostlyCloudy;
+
+  /// No description provided for @condCloudy.
+  ///
+  /// In en, this message translates to:
+  /// **'Cloudy'**
+  String get condCloudy;
+
+  /// No description provided for @condOvercast.
+  ///
+  /// In en, this message translates to:
+  /// **'Overcast'**
+  String get condOvercast;
+
+  /// No description provided for @condFog.
+  ///
+  /// In en, this message translates to:
+  /// **'Fog'**
+  String get condFog;
+
+  /// No description provided for @condMist.
+  ///
+  /// In en, this message translates to:
+  /// **'Mist'**
+  String get condMist;
+
+  /// No description provided for @condHaze.
+  ///
+  /// In en, this message translates to:
+  /// **'Haze'**
+  String get condHaze;
+
+  /// No description provided for @condSmoke.
+  ///
+  /// In en, this message translates to:
+  /// **'Smoke'**
+  String get condSmoke;
+
+  /// No description provided for @condLightRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Rain'**
+  String get condLightRain;
+
+  /// No description provided for @condRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Rain'**
+  String get condRain;
+
+  /// No description provided for @condHeavyRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy Rain'**
+  String get condHeavyRain;
+
+  /// No description provided for @condShowers.
+  ///
+  /// In en, this message translates to:
+  /// **'Showers'**
+  String get condShowers;
+
+  /// No description provided for @condLightSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Snow'**
+  String get condLightSnow;
+
+  /// No description provided for @condSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Snow'**
+  String get condSnow;
+
+  /// No description provided for @condHeavySnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Heavy Snow'**
+  String get condHeavySnow;
+
+  /// No description provided for @condFlurries.
+  ///
+  /// In en, this message translates to:
+  /// **'Flurries'**
+  String get condFlurries;
+
+  /// No description provided for @condLightFlurries.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Flurries'**
+  String get condLightFlurries;
+
+  /// No description provided for @condFreezingRain.
+  ///
+  /// In en, this message translates to:
+  /// **'Freezing Rain'**
+  String get condFreezingRain;
+
+  /// No description provided for @condSleet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sleet'**
+  String get condSleet;
+
+  /// No description provided for @condThunderstorm.
+  ///
+  /// In en, this message translates to:
+  /// **'Thunderstorm'**
+  String get condThunderstorm;
+
+  /// No description provided for @condWindy.
+  ///
+  /// In en, this message translates to:
+  /// **'Windy'**
+  String get condWindy;
+
+  /// No description provided for @condBlowingSnow.
+  ///
+  /// In en, this message translates to:
+  /// **'Blowing Snow'**
+  String get condBlowingSnow;
+
+  /// No description provided for @condDrizzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Drizzle'**
+  String get condDrizzle;
+
+  /// No description provided for @condLightDrizzle.
+  ///
+  /// In en, this message translates to:
+  /// **'Light Drizzle'**
+  String get condLightDrizzle;
+
+  /// No description provided for @pressureRising.
+  ///
+  /// In en, this message translates to:
+  /// **'rising'**
+  String get pressureRising;
+
+  /// No description provided for @pressureFalling.
+  ///
+  /// In en, this message translates to:
+  /// **'falling'**
+  String get pressureFalling;
+
+  /// No description provided for @pressureSteady.
+  ///
+  /// In en, this message translates to:
+  /// **'steady'**
+  String get pressureSteady;
 }
 
 class _AppLocalizationsDelegate

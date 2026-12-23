@@ -1697,4 +1697,154 @@ class AppLocalizationsFr extends AppLocalizations {
   String providerSummary(String category, String rating, String count) {
     return '$category · $rating ★ ($count avis)';
   }
+
+  @override
+  String get dayToday => 'Aujourd\'hui';
+
+  @override
+  String get dayTonight => 'Ce soir';
+
+  @override
+  String get dayTomorrow => 'Demain';
+
+  @override
+  String get weekdayMon => 'Lundi';
+
+  @override
+  String get weekdayTue => 'Mardi';
+
+  @override
+  String get weekdayWed => 'Mercredi';
+
+  @override
+  String get weekdayThu => 'Jeudi';
+
+  @override
+  String get weekdayFri => 'Vendredi';
+
+  @override
+  String get weekdaySat => 'Samedi';
+
+  @override
+  String get weekdaySun => 'Dimanche';
+
+  @override
+  String get weekdayMonShort => 'Lun';
+
+  @override
+  String get weekdayTueShort => 'Mar';
+
+  @override
+  String get weekdayWedShort => 'Mer';
+
+  @override
+  String get weekdayThuShort => 'Jeu';
+
+  @override
+  String get weekdayFriShort => 'Ven';
+
+  @override
+  String get weekdaySatShort => 'Sam';
+
+  @override
+  String get weekdaySunShort => 'Dim';
+
+  @override
+  String get condClear => 'Dégagé';
+
+  @override
+  String get condSunny => 'Ensoleillé';
+
+  @override
+  String get condMainlySunny => 'Généralement ensoleillé';
+
+  @override
+  String get condMostlySunny => 'Majoritairement ensoleillé';
+
+  @override
+  String get condMainlyClear => 'Généralement dégagé';
+
+  @override
+  String get condMostlyClear => 'Majoritairement dégagé';
+
+  @override
+  String get condPartlyCloudy => 'Partiellement nuageux';
+
+  @override
+  String get condMostlyCloudy => 'Majoritairement nuageux';
+
+  @override
+  String get condCloudy => 'Nuageux';
+
+  @override
+  String get condOvercast => 'Couvert';
+
+  @override
+  String get condFog => 'Brouillard';
+
+  @override
+  String get condMist => 'Brume';
+
+  @override
+  String get condHaze => 'Brume sèche';
+
+  @override
+  String get condSmoke => 'Fumée';
+
+  @override
+  String get condLightRain => 'Pluie faible';
+
+  @override
+  String get condRain => 'Pluie';
+
+  @override
+  String get condHeavyRain => 'Pluie forte';
+
+  @override
+  String get condShowers => 'Averses';
+
+  @override
+  String get condLightSnow => 'Neige faible';
+
+  @override
+  String get condSnow => 'Neige';
+
+  @override
+  String get condHeavySnow => 'Neige forte';
+
+  @override
+  String get condFlurries => 'Averses de neige';
+
+  @override
+  String get condLightFlurries => 'Faibles averses de neige';
+
+  @override
+  String get condFreezingRain => 'Pluie verglaçante';
+
+  @override
+  String get condSleet => 'Grésil';
+
+  @override
+  String get condThunderstorm => 'Orage';
+
+  @override
+  String get condWindy => 'Venteux';
+
+  @override
+  String get condBlowingSnow => 'Poudrerie';
+
+  @override
+  String get condDrizzle => 'Bruine';
+
+  @override
+  String get condLightDrizzle => 'Bruine faible';
+
+  @override
+  String get pressureRising => 'en hausse';
+
+  @override
+  String get pressureFalling => 'en baisse';
+
+  @override
+  String get pressureSteady => 'stable';
 }

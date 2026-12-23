@@ -9,6 +9,7 @@ import '../l10n/app_localizations.dart';
 import '../services/user_preferences_service.dart';
 import '../services/weather_service.dart';
 import '../utils/weather_colors.dart';
+import '../utils/weather_l10n.dart';
 import '../widgets/app_logo.dart';
 import '../widgets/sign_in_prompt.dart';
 import 'login_page.dart';
@@ -237,9 +238,7 @@ class WeatherForecastPage extends StatelessWidget {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    weather.station.isEmpty
-                                        ? l10n.calgaryIntlAirport
-                                        : weather.station,
+                                    localizeStationName(l10n, weather.station),
                                     style: Theme.of(context)
                                         .textTheme
                                         .titleSmall
@@ -273,7 +272,10 @@ class WeatherForecastPage extends StatelessWidget {
                                 ),
                                 const SizedBox(width: 4),
                                 Text(
-                                  weather.condition,
+                                  localizeWeatherCondition(
+                                    l10n,
+                                    weather.condition,
+                                  ),
                                   style: Theme.of(context).textTheme.labelMedium
                                       ?.copyWith(fontWeight: FontWeight.w700),
                                 ),
@@ -331,7 +333,7 @@ class WeatherForecastPage extends StatelessWidget {
                                 Text(
                                   l10n.weatherVisPres(
                                     weather.visibility,
-                                    weather.pressure,
+                                    localizePressure(l10n, weather.pressure),
                                   ),
                                   style: Theme.of(context).textTheme.bodySmall,
                                 ),
@@ -786,7 +788,7 @@ class _HourlyAreaChartState extends State<_HourlyAreaChart> {
 
       return _HourPoint(
         time: hour['time'] ?? '',
-        day: hour['day'] ?? '',
+        day: localizeShortWeekday(l10n, hour['day'] ?? ''),
         hour24: int.tryParse(hour['hour24'] ?? ''),
         utc: DateTime.tryParse(hour['utc'] ?? ''),
         temp: convertedTemp,
@@ -1677,7 +1679,7 @@ class _ForecastRow extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  day,
+                  localizeDayName(l10n, day),
                   style: const TextStyle(
                     fontSize: 20,
                     fontWeight: FontWeight.w700,

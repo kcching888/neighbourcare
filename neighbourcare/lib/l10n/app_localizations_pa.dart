@@ -1668,4 +1668,154 @@ class AppLocalizationsPa extends AppLocalizations {
   String providerSummary(String category, String rating, String count) {
     return '$category · $rating ★ ($count ਸਮੀਖਿਆਵਾਂ)';
   }
+
+  @override
+  String get dayToday => 'ਅੱਜ';
+
+  @override
+  String get dayTonight => 'ਅੱਜ ਰਾਤ';
+
+  @override
+  String get dayTomorrow => 'ਕੱਲ੍ਹ';
+
+  @override
+  String get weekdayMon => 'ਸੋਮਵਾਰ';
+
+  @override
+  String get weekdayTue => 'ਮੰਗਲਵਾਰ';
+
+  @override
+  String get weekdayWed => 'ਬੁੱਧਵਾਰ';
+
+  @override
+  String get weekdayThu => 'ਵੀਰਵਾਰ';
+
+  @override
+  String get weekdayFri => 'ਸ਼ੁੱਕਰਵਾਰ';
+
+  @override
+  String get weekdaySat => 'ਸ਼ਨੀਵਾਰ';
+
+  @override
+  String get weekdaySun => 'ਐਤਵਾਰ';
+
+  @override
+  String get weekdayMonShort => 'ਸੋਮ';
+
+  @override
+  String get weekdayTueShort => 'ਮੰਗਲ';
+
+  @override
+  String get weekdayWedShort => 'ਬੁੱਧ';
+
+  @override
+  String get weekdayThuShort => 'ਵੀਰ';
+
+  @override
+  String get weekdayFriShort => 'ਸ਼ੁੱਕਰ';
+
+  @override
+  String get weekdaySatShort => 'ਸ਼ਨੀ';
+
+  @override
+  String get weekdaySunShort => 'ਐਤ';
+
+  @override
+  String get condClear => 'ਸਾਫ਼';
+
+  @override
+  String get condSunny => 'ਧੁੱਪ';
+
+  @override
+  String get condMainlySunny => 'ਮੁੱਖ ਤੌਰ \'ਤੇ ਧੁੱਪ';
+
+  @override
+  String get condMostlySunny => 'ਜ਼ਿਆਦਾਤਰ ਧੁੱਪ';
+
+  @override
+  String get condMainlyClear => 'ਮੁੱਖ ਤੌਰ \'ਤੇ ਸਾਫ਼';
+
+  @override
+  String get condMostlyClear => 'ਜ਼ਿਆਦਾਤਰ ਸਾਫ਼';
+
+  @override
+  String get condPartlyCloudy => 'ਅੰਸ਼ਕ ਬੱਦਲਵਾਈ';
+
+  @override
+  String get condMostlyCloudy => 'ਜ਼ਿਆਦਾਤਰ ਬੱਦਲਵਾਈ';
+
+  @override
+  String get condCloudy => 'ਬੱਦਲਵਾਈ';
+
+  @override
+  String get condOvercast => 'ਘਣੇ ਬੱਦਲ';
+
+  @override
+  String get condFog => 'ਧੁੰਦ';
+
+  @override
+  String get condMist => 'ਹਲਕੀ ਧੁੰਦ';
+
+  @override
+  String get condHaze => 'ਧੁੰਦਲਾਪਨ';
+
+  @override
+  String get condSmoke => 'ਧੂੰਆਂ';
+
+  @override
+  String get condLightRain => 'ਹਲਕਾ ਮੀਂਹ';
+
+  @override
+  String get condRain => 'ਮੀਂਹ';
+
+  @override
+  String get condHeavyRain => 'ਭਾਰੀ ਮੀਂਹ';
+
+  @override
+  String get condShowers => 'ਬੌਛਾਰਾਂ';
+
+  @override
+  String get condLightSnow => 'ਹਲਕੀ ਬਰਫ਼';
+
+  @override
+  String get condSnow => 'ਬਰਫ਼';
+
+  @override
+  String get condHeavySnow => 'ਭਾਰੀ ਬਰਫ਼';
+
+  @override
+  String get condFlurries => 'ਬਰਫ਼ ਦੀਆਂ ਫੁਹਾਰਾਂ';
+
+  @override
+  String get condLightFlurries => 'ਹਲਕੀਆਂ ਬਰਫ਼ ਦੀਆਂ ਫੁਹਾਰਾਂ';
+
+  @override
+  String get condFreezingRain => 'ਜੰਮਣ ਵਾਲਾ ਮੀਂਹ';
+
+  @override
+  String get condSleet => 'ਬਰਫ਼ੀਲਾ ਮੀਂਹ';
+
+  @override
+  String get condThunderstorm => 'ਤੂਫ਼ਾਨ';
+
+  @override
+  String get condWindy => 'ਤੇਜ਼ ਹਵਾ';
+
+  @override
+  String get condBlowingSnow => 'ਉੱਡਦੀ ਬਰਫ਼';
+
+  @override
+  String get condDrizzle => 'ਬੂੰਦਾਬਾਂਦੀ';
+
+  @override
+  String get condLightDrizzle => 'ਹਲਕੀ ਬੂੰਦਾਬਾਂਦੀ';
+
+  @override
+  String get pressureRising => 'ਵਧ ਰਿਹਾ';
+
+  @override
+  String get pressureFalling => 'ਘਟ ਰਿਹਾ';
+
+  @override
+  String get pressureSteady => 'ਸਥਿਰ';
 }

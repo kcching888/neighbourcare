@@ -1615,6 +1615,156 @@ class AppLocalizationsZh extends AppLocalizations {
   String providerSummary(String category, String rating, String count) {
     return '$category · $rating ★（$count 条评价）';
   }
+
+  @override
+  String get dayToday => '今天';
+
+  @override
+  String get dayTonight => '今晚';
+
+  @override
+  String get dayTomorrow => '明天';
+
+  @override
+  String get weekdayMon => '星期一';
+
+  @override
+  String get weekdayTue => '星期二';
+
+  @override
+  String get weekdayWed => '星期三';
+
+  @override
+  String get weekdayThu => '星期四';
+
+  @override
+  String get weekdayFri => '星期五';
+
+  @override
+  String get weekdaySat => '星期六';
+
+  @override
+  String get weekdaySun => '星期日';
+
+  @override
+  String get weekdayMonShort => '周一';
+
+  @override
+  String get weekdayTueShort => '周二';
+
+  @override
+  String get weekdayWedShort => '周三';
+
+  @override
+  String get weekdayThuShort => '周四';
+
+  @override
+  String get weekdayFriShort => '周五';
+
+  @override
+  String get weekdaySatShort => '周六';
+
+  @override
+  String get weekdaySunShort => '周日';
+
+  @override
+  String get condClear => '晴朗';
+
+  @override
+  String get condSunny => '晴';
+
+  @override
+  String get condMainlySunny => '大部分晴朗';
+
+  @override
+  String get condMostlySunny => '多晴';
+
+  @override
+  String get condMainlyClear => '大部分晴朗';
+
+  @override
+  String get condMostlyClear => '多晴';
+
+  @override
+  String get condPartlyCloudy => '局部多云';
+
+  @override
+  String get condMostlyCloudy => '大部多云';
+
+  @override
+  String get condCloudy => '多云';
+
+  @override
+  String get condOvercast => '阴天';
+
+  @override
+  String get condFog => '雾';
+
+  @override
+  String get condMist => '薄雾';
+
+  @override
+  String get condHaze => '霾';
+
+  @override
+  String get condSmoke => '烟雾';
+
+  @override
+  String get condLightRain => '小雨';
+
+  @override
+  String get condRain => '雨';
+
+  @override
+  String get condHeavyRain => '大雨';
+
+  @override
+  String get condShowers => '阵雨';
+
+  @override
+  String get condLightSnow => '小雪';
+
+  @override
+  String get condSnow => '雪';
+
+  @override
+  String get condHeavySnow => '大雪';
+
+  @override
+  String get condFlurries => '阵雪';
+
+  @override
+  String get condLightFlurries => '零星小雪';
+
+  @override
+  String get condFreezingRain => '冻雨';
+
+  @override
+  String get condSleet => '雨夹雪';
+
+  @override
+  String get condThunderstorm => '雷暴';
+
+  @override
+  String get condWindy => '大风';
+
+  @override
+  String get condBlowingSnow => '吹雪';
+
+  @override
+  String get condDrizzle => '毛毛雨';
+
+  @override
+  String get condLightDrizzle => '小毛毛雨';
+
+  @override
+  String get pressureRising => '上升';
+
+  @override
+  String get pressureFalling => '下降';
+
+  @override
+  String get pressureSteady => '稳定';
 }
 
 /// The translations for Chinese, using the Han script (`zh_Hant`).
@@ -3228,4 +3378,154 @@ class AppLocalizationsZhHant extends AppLocalizationsZh {
   String providerSummary(String category, String rating, String count) {
     return '$category · $rating ★（$count 則評價）';
   }
+
+  @override
+  String get dayToday => '今天';
+
+  @override
+  String get dayTonight => '今晚';
+
+  @override
+  String get dayTomorrow => '明天';
+
+  @override
+  String get weekdayMon => '星期一';
+
+  @override
+  String get weekdayTue => '星期二';
+
+  @override
+  String get weekdayWed => '星期三';
+
+  @override
+  String get weekdayThu => '星期四';
+
+  @override
+  String get weekdayFri => '星期五';
+
+  @override
+  String get weekdaySat => '星期六';
+
+  @override
+  String get weekdaySun => '星期日';
+
+  @override
+  String get weekdayMonShort => '週一';
+
+  @override
+  String get weekdayTueShort => '週二';
+
+  @override
+  String get weekdayWedShort => '週三';
+
+  @override
+  String get weekdayThuShort => '週四';
+
+  @override
+  String get weekdayFriShort => '週五';
+
+  @override
+  String get weekdaySatShort => '週六';
+
+  @override
+  String get weekdaySunShort => '週日';
+
+  @override
+  String get condClear => '晴朗';
+
+  @override
+  String get condSunny => '晴';
+
+  @override
+  String get condMainlySunny => '大部分晴朗';
+
+  @override
+  String get condMostlySunny => '多晴';
+
+  @override
+  String get condMainlyClear => '大部分晴朗';
+
+  @override
+  String get condMostlyClear => '多晴';
+
+  @override
+  String get condPartlyCloudy => '局部多雲';
+
+  @override
+  String get condMostlyCloudy => '大部多雲';
+
+  @override
+  String get condCloudy => '多雲';
+
+  @override
+  String get condOvercast => '陰天';
+
+  @override
+  String get condFog => '霧';
+
+  @override
+  String get condMist => '薄霧';
+
+  @override
+  String get condHaze => '霾';
+
+  @override
+  String get condSmoke => '煙霧';
+
+  @override
+  String get condLightRain => '小雨';
+
+  @override
+  String get condRain => '雨';
+
+  @override
+  String get condHeavyRain => '大雨';
+
+  @override
+  String get condShowers => '陣雨';
+
+  @override
+  String get condLightSnow => '小雪';
+
+  @override
+  String get condSnow => '雪';
+
+  @override
+  String get condHeavySnow => '大雪';
+
+  @override
+  String get condFlurries => '陣雪';
+
+  @override
+  String get condLightFlurries => '零星小雪';
+
+  @override
+  String get condFreezingRain => '凍雨';
+
+  @override
+  String get condSleet => '雨夾雪';
+
+  @override
+  String get condThunderstorm => '雷暴';
+
+  @override
+  String get condWindy => '大風';
+
+  @override
+  String get condBlowingSnow => '吹雪';
+
+  @override
+  String get condDrizzle => '毛毛雨';
+
+  @override
+  String get condLightDrizzle => '小毛毛雨';
+
+  @override
+  String get pressureRising => '上升';
+
+  @override
+  String get pressureFalling => '下降';
+
+  @override
+  String get pressureSteady => '穩定';
 }

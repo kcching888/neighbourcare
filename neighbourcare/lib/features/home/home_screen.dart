@@ -18,6 +18,7 @@ import '../../services/dining_news_service.dart';
 import '../../services/job_list_service.dart';
 import '../../services/local_savings_service.dart' as savings;
 import '../../services/weather_service.dart';
+import '../../utils/weather_l10n.dart';
 import '../../widgets/app_logo.dart';
 import '../../widgets/community_picker_dialog.dart';
 
@@ -657,9 +658,12 @@ class _StatusTiles extends StatelessWidget {
                       : weather == null
                       ? '–'
                       : _tempLabel(weather.temp),
-                  subtitle:
-                      weather?.condition ??
-                      AppLocalizations.of(context)!.weather,
+                  subtitle: weather == null
+                      ? AppLocalizations.of(context)!.weather
+                      : localizeWeatherCondition(
+                          AppLocalizations.of(context)!,
+                          weather.condition,
+                        ),
                   color: Colors.orange,
                   borderColor: warningPalette?.border,
                   alertIcon: warningPalette?.icon,
@@ -1030,7 +1034,7 @@ class _WeatherCard extends StatelessWidget {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
-                      '${_tempLabel(weather.temp)} · ${weather.condition}',
+                      '${_tempLabel(weather.temp)} · ${localizeWeatherCondition(l10n, weather.condition)}',
                       style: Theme.of(context).textTheme.titleLarge,
                     ),
                   ),
